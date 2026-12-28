@@ -1,30 +1,35 @@
 {
-  "name": "private-chess-platform",
+  "name": "react-example",
   "private": true,
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test verification/p0/*.test.mjs",
-    "test:auth": "node verification/auth/run-tests.mjs",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "dev": "wrangler dev",
-    "build": "node scripts/build-web.mjs",
-    "predev": "npm run build",
-    "test:chess": "node --test verification/chess/*.test.mjs",
-    "test:p9": "node --test verification/chess/bots-daily.test.mjs",
-    "test:p10": "node --test verification/analysis/engine.test.mjs",
-    "test:analysis": "node --test verification/analysis/*.test.mjs",
-    "test:learning:browser": "npm run build && node verification/learning/browser.mjs",
-    "test:openings": "node --test verification/openings/*.test.mjs",
-    "test:profile:browser": "npm run build && node verification/profile/browser.mjs",
-    "test:chess:browser": "npm run build && node verification/chess/browser.mjs",
-    "test:chess:worker": "npm run build && node verification/chess/worker-smoke.mjs"
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "better-auth": "1.7.32",
-    "chess.js": "1.4.0",
-    "cm-chessboard": "8.15.8"
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0",
+    "express": "^4.21.2",
+    "dotenv": "^17.2.3"
   },
   "devDependencies": {
-    "wrangler": "4.177.0"
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
   }
 }

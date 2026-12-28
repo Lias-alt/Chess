@@ -1,10 +1,8 @@
-.wrangler/
-verification/p0/wrangler-state/
-verification/p0/wrangler-home/
-verification/auth/state*/
-verification/auth/wrangler-home/
 node_modules/
-verification/**/node_modules/
-.dev.vars
-
+build/
 dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
