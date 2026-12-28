@@ -1,0 +1,10 @@
+{
+  "name": "private-chess-auth-spike",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Better Auth and local Cloudflare D1 compatibility spike",
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "wrangler": "4.177.0"
+  }
+}
