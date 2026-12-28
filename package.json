@@ -1,0 +1,30 @@
+{
+  "name": "private-chess-platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test verification/p0/*.test.mjs",
+    "test:auth": "node verification/auth/run-tests.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "dev": "wrangler dev",
+    "build": "node scripts/build-web.mjs",
+    "predev": "npm run build",
+    "test:chess": "node --test verification/chess/*.test.mjs",
+    "test:p9": "node --test verification/chess/bots-daily.test.mjs",
+    "test:p10": "node --test verification/analysis/engine.test.mjs",
+    "test:analysis": "node --test verification/analysis/*.test.mjs",
+    "test:learning:browser": "npm run build && node verification/learning/browser.mjs",
+    "test:openings": "node --test verification/openings/*.test.mjs",
+    "test:profile:browser": "npm run build && node verification/profile/browser.mjs",
+    "test:chess:browser": "npm run build && node verification/chess/browser.mjs",
+    "test:chess:worker": "npm run build && node verification/chess/worker-smoke.mjs"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "chess.js": "1.4.0",
+    "cm-chessboard": "8.15.8"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

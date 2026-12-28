@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101a20" />
+    <meta name="description" content="Karo — Schach, Analyse und Lernen im privaten Kreis." />
+    <title>Karo — Schach im eigenen Kreis</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/vendor/cm-chessboard/assets/chessboard.css" />
+    <link rel="stylesheet" href="/vendor/cm-chessboard/assets/extensions/markers/markers.css" />
+    <script type="importmap">{"imports":{"chess.js":"/vendor/chess.js/chess.js","cm-chessboard/":"/vendor/cm-chessboard/"}}</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Hauptnavigation">
+        <a class="brand" href="#home" aria-label="Karo Startseite">
+          <span class="brand-mark" aria-hidden="true">K</span>
+          <span>Karo</span>
+        </a>
+        <nav class="nav-list" aria-label="Bereiche">
+          <a class="nav-item" href="#home" data-route="home"><span class="nav-icon" aria-hidden="true">⌂</span>Startseite</a>
+          <a class="nav-item" href="#play" data-route="play"><span class="nav-icon" aria-hidden="true">♞</span>Spielen</a>
+          <a class="nav-item" href="#puzzles" data-route="puzzles"><span class="nav-icon" aria-hidden="true">◇</span>Rätsel</a>
+          <a class="nav-item" href="#learn" data-route="learn"><span class="nav-icon" aria-hidden="true">▤</span>Lernen</a>
+          <a class="nav-item" href="#openings" data-route="openings"><span class="nav-icon" aria-hidden="true">♙</span>Eröffnungen</a>
+          <a class="nav-item" href="#analysis" data-route="analysis"><span class="nav-icon" aria-hidden="true">⌕</span>Analyse</a>
+          <a class="nav-item" href="#profile" data-route="profile"><span class="nav-icon" aria-hidden="true">◉</span>Profil</a>
+          <a class="nav-item" href="#friends" data-route="friends"><span class="nav-icon" aria-hidden="true">♧</span>Freunde</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <a class="nav-item" href="#settings" data-route="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Einstellungen</a>
+          <div class="privacy-note"><span class="privacy-dot"></span>Privater Spielkreis</div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">K</span>Karo</div>
+          <div class="topbar-spacer"></div>
+          <a class="profile-button" href="#profile" aria-label="Profil öffnen"><span class="avatar" aria-hidden="true">P</span><span class="profile-label">Profil</span></a>
+        </header>
+
+        <div class="app-view" id="view-home" data-view="home">
+          <header class="view-heading">
+            <div><p class="eyebrow">DEIN PRIVATER SCHACHRAUM</p><h1 tabindex="-1">Willkommen zurück.</h1><p class="welcome-copy">Spielen, lernen und eigene Fortschritte im Blick behalten.</p></div>
+          </header>
+          <div class="dashboard-grid">
+            <div class="dashboard-main">
+              <section class="hero-card" aria-labelledby="play-title">
+                <div class="hero-copy"><span class="section-kicker">DEIN NÄCHSTER ZUG</span><h2 id="play-title">Eine Partie beginnt mit einer Idee.</h2><p>Spiele lokal zu zweit, gegen einen Bot oder setze eine Daily-Chess-Partie fort.</p><div class="hero-actions"><a class="button button-primary" href="#play">Spielmodi ansehen <span aria-hidden="true">→</span></a></div><p class="phase-hint">Onlinepartien sind derzeit nicht verfügbar.</p></div>
+                <div class="board-art" aria-hidden="true"><div class="board-grid"><span>♜</span><span></span><span></span><span>♞</span><span></span><span>♟</span><span></span><span></span><span></span><span></span><span>♙</span><span></span><span>♘</span><span></span><span></span><span>♖</span></div></div>
+              </section>
+              <section aria-labelledby="shortcuts-title"><div class="panel-heading"><h2 id="shortcuts-title">Schnellzugriff</h2></div><div class="quick-links">
+                <a class="quick-card" href="#puzzles"><span class="feature-icon" aria-hidden="true">◇</span><h3>Rätsel</h3><p>Taktiktraining und Puzzle-Modi.</p><span class="text-link">Zum Bereich →</span></a>
+                <a class="quick-card" href="#learn"><span class="feature-icon" aria-hidden="true">▤</span><h3>Lernen</h3><p>Interaktive Kurse, Brettaufgaben und Lernfortschritt.</p><span class="text-link">Zum Bereich →</span></a>
+                <a class="quick-card" href="#openings"><span class="feature-icon" aria-hidden="true">♙</span><h3>Eröffnungen</h3><p>Eröffnungen untersuchen und eigenes Repertoire trainieren.</p><span class="text-link">Zum Bereich →</span></a>
+                <a class="quick-card" href="#analysis"><span class="feature-icon" aria-hidden="true">⌕</span><h3>Analyse</h3><p>Stellungen und Partien untersuchen.</p><span class="text-link">Zum Bereich →</span></a>
+              </div></section>
+            </div>
+            <aside class="dashboard-side" aria-label="Aktivität und Status">
+              <div id="dashboard-data" aria-live="polite"></div>
+            </aside>
+          </div>
+        </div>
+
+        <section class="app-view route-view" id="view-play" data-view="play" hidden aria-labelledby="play-page-title">
+          <header class="view-heading"><div><p class="eyebrow">SPIELRAUM</p><h1 id="play-page-title" tabindex="-1">Spielen</h1><p class="page-lead">Lokale Partien zu zweit, gegen einen Bot oder im Daily-Modus.</p></div><span class="status-pill">Lokal</span></header>
+          <section id="local-match-controls" class="panel" aria-label="Lokale Spielverwaltung"></section>
+          <div class="chess-workspace">
+            <div class="chess-board-wrap"><div id="local-board" class="local-board" role="group" aria-label="Interaktives Schachbrett" aria-describedby="game-status move-feedback"></div><p id="board-load-error" class="muted" hidden>Das Brett konnte nicht geladen werden. Die Zugauswahl bleibt nutzbar.</p></div>
+            <div class="chess-controls">
+              <section class="panel"><p class="eyebrow">PARTIESTATUS</p><h2 id="game-status" role="status" aria-live="polite">Weiß am Zug</h2><p id="move-feedback" class="small muted" role="status" aria-live="polite"></p>
+                <div class="chess-actions"><button id="game-new" class="button button-primary" type="button">Neues Spiel</button><button id="game-reset" class="button button-secondary" type="button">Zurücksetzen</button><button id="game-undo" class="button button-secondary" type="button">Zug zurück</button><button id="game-flip" class="button button-secondary" type="button">Brett drehen</button><button id="game-claim" class="button button-secondary" type="button">Remis beanspruchen</button><button id="game-agree" class="button button-secondary" type="button">Remis vereinbaren</button></div>
+              </section>
+              <section class="panel"><h2>Zughistorie</h2><ol id="move-history" class="move-history"></ol><p id="history-empty" class="small muted">Noch keine Züge.</p></section>
+              <section class="panel"><h2>Zug per Tastatur</h2><p class="small muted">Startfeld und Zielfeld auswählen, dann den Zug ausführen. Ein angekündigter Zug kann auch für einen Remisanspruch verwendet werden.</p><form id="keyboard-move" class="chess-form"><label>Von<select id="move-from" required></select></label><label>Nach<select id="move-to" required></select></label><label>Umwandlung<select id="move-promotion"><option value="q">Dame</option><option value="r">Turm</option><option value="b">Läufer</option><option value="n">Springer</option></select></label><button class="button button-secondary" type="submit">Zug ausführen</button><button id="claim-intended" class="button button-secondary" type="button">Remis mit angekündigtem Zug beanspruchen</button></form></section>
+              <section class="panel"><h2>Position und Notation</h2><form id="fen-form" class="chess-form"><label>FEN-Position<input id="fen-input" required spellcheck="false" autocomplete="off"></label><button class="button button-secondary" type="submit">FEN laden</button></form><div class="chess-actions"><button id="fen-export" class="button button-secondary" type="button">FEN anzeigen</button><button id="pgn-export" class="button button-secondary" type="button">PGN anzeigen</button></div><label class="notation-label">Export<textarea id="notation-output" rows="4" readonly></textarea></label></section>
+            </div>
+          </div>
+          <dialog id="promotion-dialog" aria-labelledby="promotion-title"><form method="dialog"><h2 id="promotion-title">Bauernumwandlung</h2><p>Wähle die neue Figur.</p><div class="chess-actions"><button value="q">Dame</button><button value="r">Turm</button><button value="b">Läufer</button><button value="n">Springer</button><button value="cancel">Abbrechen</button></div></form></dialog>
+        </section>
+        <section class="app-view route-view" id="view-puzzles" data-view="puzzles" hidden aria-labelledby="puzzles-page-title">
+          <header class="view-heading"><div><p class="eyebrow">TAKTIKTRAINING</p><h1 id="puzzles-page-title" tabindex="-1">Rätsel</h1><p class="page-lead">Trainiere taktische Ideen am Brett.</p></div></header>
+          <div id="puzzle-module" class="learning-module"></div>
+          <noscript>Für die interaktiven Rätsel ist JavaScript erforderlich.</noscript>
+        </section>
+        <section class="app-view route-view" id="view-learn" data-view="learn" hidden aria-labelledby="learn-page-title">
+          <header class="view-heading"><div><p class="eyebrow">WISSEN AUFBAUEN</p><h1 id="learn-page-title" tabindex="-1">Lernen</h1><p class="page-lead">Übe Schachideen Schritt für Schritt am Brett.</p></div></header>
+          <div id="learning-module" class="learning-module"></div>
+          <div class="opening-entry"><button class="button button-secondary" type="button" id="opening-entry-button">Eröffnungsbereich öffnen</button></div>
+          <div id="opening-module" class="learning-module" hidden></div>
+          <noscript>Für die interaktiven Lektionen ist JavaScript erforderlich.</noscript>
+        </section>
+        <section class="app-view route-view" id="view-analysis" data-view="analysis" hidden aria-labelledby="analysis-page-title">
+          <header class="view-heading"><div><p class="eyebrow">PARTIEN VERSTEHEN</p><h1 id="analysis-page-title" tabindex="-1">Analyse</h1><p class="page-lead">Untersuche Stellungen, Varianten und Partien.</p></div></header>
+          <div id="analysis-module" class="learning-module"></div>
+          <noscript>Für die Analyse ist JavaScript erforderlich.</noscript>
+        </section>
+        <section class="app-view route-view" id="view-profile" data-view="profile" hidden aria-labelledby="profile-page-title">
+          <header class="view-heading"><div><p class="eyebrow">DEIN PRIVATER BEREICH</p><h1 id="profile-page-title" tabindex="-1">Profil</h1><p class="page-lead">Anmeldung und persönliche Kontoeinstellungen für deinen privaten Spielkreis.</p></div><span class="status-pill" id="auth-status">Status wird geladen</span></header>
+          <section id="local-profiles" class="learning-module" aria-label="Lokale Spielerprofile"></section>
+          <section id="server-social" class="learning-module" aria-label="Serverprofile und Freundschaften"></section>
+          <section id="local-history" class="learning-module" aria-label="Lokaler PGN-Verlauf"></section>
+          <div id="auth-message" class="auth-message" role="status" aria-live="polite" hidden></div>
+          <section class="auth-card" id="auth-panel" aria-labelledby="auth-title">
+            <div class="auth-tabs" role="tablist" aria-label="Kontooptionen"><button class="auth-tab active" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-form">Anmelden</button><button class="auth-tab" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-form">Mit Einladung registrieren</button></div>
+            <h2 id="auth-title">Willkommen zurück</h2>
+            <section id="first-invite-box" class="first-invite-box" hidden aria-labelledby="first-invite-title"><h3 id="first-invite-title">Erste Einladung ausstellen</h3><p class="small muted">Nur für den einmaligen Plattformstart. Nutze den Bootstrap-Schlüssel, den du lokal außerhalb der Anwendung konfiguriert hast. Es wird genau eine Einladung ausgestellt.</p><form id="first-invite-form" class="auth-form"><label>E-Mail-Adresse des ersten Kontos<input name="email" type="email" required maxlength="254"></label><label>Bootstrap-Schlüssel<input name="bootstrapToken" type="password" autocomplete="off" required minlength="32"></label><button class="button button-secondary" type="submit">Einladung erzeugen</button><output id="first-invite-token" class="invite-token" hidden></output></form></section>
+            <form id="login-form" class="auth-form">
+              <label>E-Mail-Adresse<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+              <label>Passwort<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+              <button class="button button-primary" type="submit">Anmelden</button>
+              <p class="small muted">Passwort vergessen? Die Wiederherstellung ist derzeit nicht verfügbar, da kein sicherer Zustellweg eingerichtet ist.</p>
+            </form>
+            <form id="register-form" class="auth-form" hidden>
+              <label>Anzeigename<input name="name" autocomplete="name" required minlength="1" maxlength="80"></label>
+              <label>E-Mail-Adresse<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+              <label>Einladungscode<input name="invite" autocomplete="off" required minlength="32" maxlength="256" spellcheck="false"></label>
+              <label>Passwort<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+              <button class="button button-primary" type="submit">Konto erstellen</button>
+              <p class="small muted">Registrierung ist nur mit einer gültigen, für diese E-Mail ausgestellten Einladung möglich.</p>
+            </form>
+          </section>
+          <section id="account-panel" class="account-panel" hidden>
+            <div class="account-summary panel"><div><p class="eyebrow">KONTO</p><h2 id="account-name">Profil</h2><p id="account-handle" class="muted"></p></div><button id="logout-button" class="button button-secondary" type="button">Abmelden</button></div>
+            <form id="profile-form" class="panel profile-form">
+              <div class="panel-heading"><div><h2>Profil bearbeiten</h2><p class="small muted">Nur dein eigenes Profil ist hier bearbeitbar.</p></div><span class="status-pill" id="account-state">Aktiv</span></div>
+              <label>Anzeigename<input name="displayName" required maxlength="80"></label>
+              <label>Avatar<select name="avatarKey"><option value="♞">♞ Springer</option><option value="♟">♟ Bauer</option><option value="♜">♜ Turm</option><option value="♝">♝ Läufer</option><option value="♛">♛ Dame</option><option value="♚">♚ König</option></select></label>
+              <label>Bevorzugte Spielmodi<select name="preferredModes" multiple size="5"><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapid</option><option value="classical">Klassisch</option><option value="daily">Daily Chess</option></select></label>
+              <label>Kurzbeschreibung<textarea name="bio" rows="3" maxlength="500"></textarea></label>
+              <label>Profil sichtbar für<select name="visibility"><option value="group">Eingeladene Gruppenmitglieder</option><option value="hidden">Nur ich</option></select></label>
+              <label class="check-label"><input name="showPresence" type="checkbox"> Anwesenheit anzeigen</label>
+              <button class="button button-primary" type="submit">Änderungen speichern</button>
+            </form>
+            <section id="admin-panel" class="panel admin-panel" hidden aria-labelledby="admin-title"><div class="panel-heading"><div><p class="eyebrow">VERWALTUNG</p><h2 id="admin-title">Adminbereich</h2></div><span class="status-pill">Servergeschützt</span></div>
+              <div id="bootstrap-box" hidden><p>Es ist noch kein Admin eingerichtet. Der einmalige Bootstrap-Schlüssel wird außerhalb der Anwendung konfiguriert.</p><form id="bootstrap-form" class="inline-form"><label>Einmaliger Bootstrap-Schlüssel<input name="token" type="password" autocomplete="off" minlength="32" required></label><button class="button button-primary" type="submit">Mich als ersten Admin einrichten</button></form></div>
+              <div id="admin-tools" hidden><form id="invite-form" class="inline-form"><h3>Einladung erstellen</h3><label>E-Mail-Adresse<input name="email" type="email" required maxlength="254"></label><label>Gültig für<select name="expiresInDays"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option></select></label><button class="button button-primary" type="submit">Einladung erzeugen</button><p class="small muted">Der Einladungscode wird nur einmal angezeigt. Zustellung erfolgt manuell über einen sicheren Weg.</p><output id="new-invite-token" class="invite-token" hidden></output></form>
+                <div class="admin-section"><h3>Einladungen</h3><div id="invite-list" class="admin-list"></div></div><div class="admin-section"><h3>Konten</h3><div id="user-list" class="admin-list"></div></div></div>
+            </section>
+          </section>
+          <div class="route-grid" id="profile-placeholder"><article class="route-card"><h2>Bewertungen</h2><p>Es gibt noch keine Partien oder privaten Gruppenbewertungen.</p></article><article class="route-card"><h2>Spielhistorie</h2><p>Abgeschlossene Partien erscheinen hier erst, wenn Onlinepartien und Archivierung verfügbar sind.</p></article></div>
+        </section>
+        <section class="app-view route-view" id="view-settings" data-view="settings" hidden aria-labelledby="settings-page-title">
+          <header class="view-heading"><div><p class="eyebrow">PERSÖNLICHE EINSTELLUNGEN</p><h1 id="settings-page-title" tabindex="-1">Einstellungen</h1><p class="page-lead">Darstellung, Bedienung und lokale Benachrichtigungen verwalten.</p></div><span class="status-pill">Lokal auf diesem Gerät</span></header>
+          <div id="settings-module" class="learning-module"></div>
+          <section id="notifications-module" class="learning-module" aria-label="Benachrichtigungen"></section>
+        </section>
+
+        <footer class="footer"><span>Karo · Schach im eigenen Kreis</span><span>Eigenständig gestaltet · Privat gedacht</span></footer>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
+      <a class="mobile-nav-item" href="#home" data-route="home"><span aria-hidden="true">⌂</span>Start</a>
+      <a class="mobile-nav-item" href="#play" data-route="play"><span aria-hidden="true">♞</span>Spielen</a>
+      <a class="mobile-nav-item" href="#puzzles" data-route="puzzles"><span aria-hidden="true">◇</span>Rätsel</a>
+      <a class="mobile-nav-item" href="#learn" data-route="learn"><span aria-hidden="true">▤</span>Lernen</a>
+          <a class="mobile-nav-item" href="#openings" data-route="openings"><span aria-hidden="true">♙</span>Eröffnungen</a>
+      <a class="mobile-nav-item" href="#analysis" data-route="analysis"><span aria-hidden="true">⌕</span>Analyse</a>
+      <a class="mobile-nav-item" href="#profile" data-route="profile"><span aria-hidden="true">◉</span>Profil</a>
+          <a class="mobile-nav-item" href="#friends" data-route="friends"><span aria-hidden="true">♧</span>Freunde</a>
+      <a class="mobile-nav-item" href="#settings" data-route="settings"><span aria-hidden="true">⚙</span>Einst.</a>
+    </nav>
+    <script type="module" src="/src/app.mjs"></script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
