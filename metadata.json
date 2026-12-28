@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Karo — Schach im eigenen Kreis",
+  "description": "Karo — Schach, Analyse und Lernen im privaten Kreis.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

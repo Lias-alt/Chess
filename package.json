@@ -4,22 +4,28 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "predev": "npm run build",
+    "dev": "node server.mjs",
+    "build": "node scripts/build-web.mjs",
+    "start": "node server.mjs",
+    "preview": "node server.mjs",
+    "clean": "rm -rf dist",
+    "lint": "node --check server.mjs && node --check scripts/build-web.mjs && node --check src/app.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
+    "better-auth": "1.7.32",
+    "chess.js": "1.4.0",
+    "cm-chessboard": "8.15.8",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^8.3.0",
-    "express": "^4.21.2",
-    "dotenv": "^17.2.3"
+    "wrangler": "4.177.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

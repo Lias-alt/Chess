@@ -1,0 +1,35 @@
+# Local-first configuration. The all-zero database ID is intentionally a placeholder;
+# never replace it with a real Cloudflare database ID without explicit owner approval.
+name = "karo-private-chess-local"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-28"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_ENV = "local"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "karo-local-test"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "GAME_ROOMS"
+class_name = "GameRoomObject"
+
+[[durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "PresenceObject"
+
+[[migrations]]
+tag = "v1-game-rooms"
+new_sqlite_classes = ["GameRoomObject"]
+
+[[migrations]]
+tag = "v2-presence"
+new_sqlite_classes = ["PresenceObject"]
