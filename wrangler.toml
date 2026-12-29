@@ -1,5 +1,6 @@
-# Local-first configuration. The all-zero database ID is intentionally a placeholder;
-# never replace it with a real Cloudflare database ID without explicit owner approval.
+# Local-development configuration. The all-zero D1 ID is intentionally a placeholder
+# and will be rejected by Cloudflare on deploy. Run `npm run check:d1-deploy` before a
+# deploy; the remote Worker requires an owner-provisioned D1 database and its real UUID.
 name = "karo-private-chess-local"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-28"

@@ -10,7 +10,8 @@
     "start": "node server.mjs",
     "preview": "node server.mjs",
     "clean": "rm -rf dist",
-    "lint": "node --check server.mjs && node --check scripts/build-web.mjs && node --check src/app.mjs"
+    "lint": "node --check server.mjs && node --check scripts/build-web.mjs && node --check src/app.mjs",
+    "check:d1-deploy": "node scripts/check-d1-deploy.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

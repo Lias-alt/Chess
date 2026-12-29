@@ -1,5 +1,11 @@
 # Operations runbook (planning)
 
+## Cloudflare D1 deploy gate
+
+The checked-in `wrangler.toml` is a local-development template and deliberately contains the all-zero D1 placeholder. Cloudflare cannot deploy that binding: the API rejects it because no D1 database has that UUID. Run `npm run check:d1-deploy` before a manual Worker deploy; it fails early with this explanation instead of uploading assets first. A successful check only validates the UUID shape, not database existence or schema readiness.
+
+The connected Cloudflare account was checked read-only on 2026-12-29 for a D1 database named `karo-local-test`; the API returned zero matches. No D1 resource was created and no deployment was attempted. A project owner must provision the intended D1 database, replace the placeholder with its returned UUID, apply migrations in the approved environment, then rerun the preflight. Until then, the full Better Auth and server-profile API cannot be deployed safely. Do not copy a made-up or local UUID into this configuration.
+
 This document records the intended operational procedure for D12. It is a plan only; no backup job, R2 bucket, credential, or database has been created.
 
 ## Backup destinations and current gate
