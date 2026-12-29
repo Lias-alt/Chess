@@ -1,539 +1,585 @@
-# Karo – UX- und Designspezifikation: Live-Schach & Partieanalyse
+# Karo – Design- und UX-Spezifikation (Vorlage: Chess.com-Aufnahmen)
 
-> **Status**: Spezifikation / Konzept (noch **keine** Implementierung)  
-> **Stand**: 2026-12-28  
-> **Grundlage**: Bildschirmaufnahme `public/assets/aistudio/Video_Project_4__1__4abf1ca1.mp4` + vollständige Prüfung des Karo-Quellcodes (`src/*`, `index.html`, `docs/design-system.md`, `verification/*`)  
-> **Verbindliches Barrierefreiheitsziel**: WCAG 2.2 AA gemäß `docs/design-system.md`  
-> **Designprinzip**: Eigenständige Karo-Identität (`#101714` / `#19231e` / `#c8ed83` / `#d7ddc6` & `#66836b`) – keine Übernahme von Chess.com-Branding, Logos, Werbeformaten, geschützten Symbolen oder exakten Formulierungen.
+> **Status**: Verbindliche Design-Spezifikation (in diesem Schritt **keine** Implementierung, **keine** Codeänderungen)  
+> **Stand**: 2026-12-29  
+> **Grundlage**: Bildschirmaufnahmen in `public/assets/aistudio/` + vollständige Bestandsprüfung des aktuellen Karo-Quellcodes (`src/*`, `index.html`, `src/style.css`, `scripts/build-web.mjs`)  
+> **Verbindliche Leitlinie**: Die Gestaltung, visuelle Hierarchie, Proportionen, Bedienlogik, Spiel- und Analyseoberfläche sowie die mobile Navigation orientieren sich **sehr nah an den gezeigten Chess.com-Aufnahmen**. Eigenständig bleiben ausschließlich Karos Markenidentität (Name `Karo`, Logo-Kachel `K`, eigene deutsche Texte, eigene Bildassets, Werbefreiheit, privater Kreis, Barrierefreiheit WCAG 2.2 AA).  
+> **Keine Übernahme**: Geschützte Logos, Markennamen, Diamanten-/Paywall-Banner, Werbe-Interstitials, fremde Fotos/Illustrationen oder Fake-Chat/Fake-TV.
 
 ---
 
-## Wichtiger Hinweis zur Medienlage (Video 1 & Video 2)
+## 1. Analyse der drei Videos
 
-Vor der Auswertung wurde der Medienordner geprüft (`public/assets/aistudio/`):
+### 1.1 Medienbestand in `public/assets/aistudio/` (Transparenz-Check)
 
-| Zuordnung | Datei / MD5 | Befund |
+Vor der Auswertung wurde der Medienordner geprüft:
+
+| Zuordnung | Vorliegende Datei | Status & Umfang |
 |---|---|---|
-| **Video 1 – Live-Schachpartie** | `Video_Project_4__1__4abf1ca1.mp4` (`d007369349b3adee45397b98cb2be624`, ca. 2:50 Min., Hochformat Smartphone) | **Vollständig ausgewertet.** Zeigt Startseite, Spielen-Hub, Zeitauswahl, ein Werbe-Interstitial (wird bewusst **nicht** übernommen), Match-Suche, VS-Intro und eine laufende 5-Minuten-Live-Partie inkl. Zugband-Navigation (`Zurück`/`Vor`). |
-| **Video 2 – Partieanalyse / Game Review** | *(identische Datei `Video_Project_4__1__4abf1ca1.mp4`)* | **Nicht separat vorhanden.** Beide Anhänge der Anfrage verweisen auf exakt dieselbe MP4-Datei. In dieser Aufnahme ist **kein** Game-Review- oder Analyse-Bildschirm enthalten (lediglich bei `00:01` auf der Startseite erscheint im Spielverlauf ein kleiner Genauigkeitswert wie `84,0`). |
-| **Desktop-Aufnahme** | *(nicht enthalten)* | Beide Anhänge sind Smartphone-Aufnahmen. Desktop-Vorgaben in diesem Dokument werden daher als eigenständige, responsive Erweiterung des bestehenden Karo-Shell-Layouts (`--sidebar-width: 232px`, `main-content` max. `1500px`) spezifiziert. |
+| **Video 1 – Live-Schachpartie** | `Video_Project_4__1__4abf1ca1.mp4` (`~02:50`, Smartphone Hochformat) | **Vollständig ausgewertet.** Zeigt Startseite, Spielen-Hub, Zeitauswahl, Werbe-Interstitial (ausgeschlossen), Match-Suche, VS-Intro und eine laufende 5-Minuten-Live-Partie mit Zugband und Rückblick-Navigation. |
+| **Video 2 – Partieanalyse / Game Review** | *(keine separate Video-Datei im Ordner `public/assets/aistudio/` vorhanden)* | **Ehrlicher Befund**: Es liegt aktuell keine eigenständige Game-Review-MP4 vor. Abschnitt 4 kombiniert daher die belegten Analyse-Elemente aus Video 1/3 (u. a. Genauigkeitsanzeige im Spielverlauf, Coach-Avatar + Sprechblase, brillante Zug-Markierungen `!!` im Feed) mit dem **bereits implementierten Karo-Analyse-/Coach-Flow** (`src/analysis-ui.mjs`, `src/coach-voice.mjs`, `src/ai-core.mjs`). Es werden keine ungesehenen Video-Szenen erfunden. Sobald eine separate Game-Review-Aufnahme ergänzt wird, kann Abschnitt 4 gezielt nachgeschärft werden. |
+| **Video 3 – Mobile Navigation & weitere Oberflächen** | `WhatsApp_Video_2026-12-28_at_22.24.09_bf5b86b9.mp4` (`00:00–01:53`, Smartphone Hochformat) | **Vollständig ausgewertet.** Zeigt Splash, Startseite inkl. Bewertungen/Freunde/Spielverlauf/Aktivitätsfeed, Taktik-/Lernpfade, Zusehen-Tab, gruppiertes `Mehr`-Menü, Spielen-Hub, `Zeit wählen`-Bottom-Sheet, Turniere, `Gegen einen Freund spielen`, `Spiel gegen Bots` und `Play Coach`-Setup. |
 
-**Konsequenz**: Abschnitt 1 basiert direkt auf den konkreten Beobachtungen aus Video 1. Abschnitt 2 basiert auf dem aktuellen Karo-Analysemodul (`src/analysis-*.mjs`) und bewährten UX-Prinzipien moderner Schachanalysen – **ohne** vorzugeben, ein nicht übermitteltes Video 2 gesehen zu haben. Sobald Video 2 separat bereitgestellt wird, lässt sich Abschnitt 2 gezielt nachschärfen.
+*(Hinweis: Im Ordner liegt außerdem eine einzelne Bilddatei `image_453b46ea.png`. Eine separate Desktop-Bildschirmaufnahme liegt nicht vor; Desktop-Ansichten übertragen exakt dieselbe Hierarchie, Farbgebung und Komponentenlogik auf Karos Sidebar-Shell.)*
 
 ---
 
-## 1. Analyse des Live-Spielinterfaces (Video 1: `00:00`–`02:50`)
+### 1.2 Detailanalyse Video 1 – Live-Schachpartie (`00:00–02:50`)
 
-### 1.1 Zeitlicher Ablauf und Zustandswechsel
+| Zeitmarke | Ansicht / Zustand | Beobachtete UX- & Design-Details |
+|---|---|---|
+| `00:00–00:01` | Startseite (Mobil) | Dunkler, warmer Anthrazit-Hintergrund (`~#262421`/`#302e2b`), Profilkopf oben, Aufgaben-Karte, empfohlener Gegner, Bewertungs-Kacheln, Online-Freunde, Spielverlauf mit Ergebnis-Quadrat und Genauigkeitswert (`84,0`), großer grüner CTA `Spielen` über der unteren Tab-Leiste. |
+| `00:02–00:08` | Spielen-Hub & Zeitauswahl | Zentrierter Zeitwähler (`5 min`), dominanter grüner Start-Button, gestapelte dunkle Modus-Karten (`Turniere`, `Gegen einen Freund spielen`, `Spiel gegen Bots`, `Play Coach`, `More v`). Das `Zeit wählen`-Sheet gruppiert `Bullet`, `Blitz`, `Schnellschach`, `Täglich` und markiert die aktive Wahl deutlich grün. |
+| `00:09–00:24` | Vollbild-Werbung | Unterbricht den Spielfluss für ca. 15 Sekunden. → **In Karo strikt weglassen.** |
+| `00:25–00:27` | Suche / Warteansicht | Ruhige Brett-Vorschau, mittiger Status (`Suche..`), eigener Name/Rating/Zeit unten fixiert, klares `×`/Abbrechen unten. |
+| `00:28` | VS-Startoverlay | Beide Spieler (Avatar, Name, Rating, Farbe) erscheinen kurz zentriert über dem Brett (`~1 s`), danach sofortiger Übergang in die aktive Partie. |
+| `00:29–00:38` | Erster Zug & Auto-Abbruch | Über der eigenen Spielerzeile läuft ein klarer Hinweis-Countdown bis zum ersten Zug. Beim Antippen einer Figur (`e2`) erscheinen ruhige Zielfeld-Punkte/Ringe; nach `e2–e4` wechselt die Uhr sofort auf Schwarz. |
+| `00:38–02:04` | Aktive Live-Partie | **Dauerhaft sichtbar**: (1) kompakter Top-Header (Marke + Verbindungsicon), (2) einzeiliges horizontales **Zugband** direkt über der Gegnerzeile, (3) **Gegner-Spielerleiste** (Avatar, Name, Rating, geschlagene Figuren + Materialvorteil `♙+9`, Uhr rechts im Kontrastkasten), (4) **vollbreites quadratisches Brett**, (5) **eigene Spielerleiste** (gleicher Aufbau), (6) **untere Aktionsleiste** (`Optionen`, `Chat`, `Zurück`, `Vor`). |
+| `02:05–02:20` | Stellungs-Rückblick während der Partie | `Zurück`/`Vor` blättern durch bereits gespielte Züge, Start- und Zielfeld sind klar hervorgehoben. **Die Live-Uhr läuft im Hintergrund sichtbar weiter.** Ein eigener Zug erfordert den Rücksprung zur Live-Stellung. |
+| `02:30–02:49` | Rochade, Schlagen & Fehlerfeedback | Sanfte Figurengleitbewegung, sofortiges Update von Materialvorteil (`+12`) und Uhren. Unzulässiger Zugversuch löst eine kurze, eindeutige Rot-Markierung aus. |
 
-| Zeitmarke | Ansicht / Ereignis | UX-Beobachtung | Relevanz für Karo |
+---
+
+### 1.3 Detailanalyse Video 3 – Mobile Navigation & weitere Oberflächen (`00:00–01:53`)
+
+| Zeitmarke | Oberfläche | Beobachtete Gestaltung, Anordnung & Interaktion |
+|---|---|---|
+| `00:00–00:03` | Splash & App-Shell | Warmer dunkelgrauer Hintergrund, zentrierte grüne Figur über dezenter Brett-Silhouette; danach sofortige Shell mit Ladeindikator, dauerhaftem grünem CTA (`Spielen`) und **5-Tab-Navigation** (`Startseite`, `Taktikaufgaben`, `Lernen`, `Zusehen`, `Mehr` mit rotem Zähler-Badge `7`). |
+| `00:04–00:05` | Startseite (oberer Bereich) | Top-Bar: Avatar + Streak-Badge (`5`) links, Wortmarke mittig, Diamant/Einstellungen/Nachrichten rechts (Diamant entfällt in Karo). Darunter: horizontal scrollbares Aufgaben-Karussell (`Taktikaufgaben` mit goldener Fortschrittsleiste + grünem `Solve!`, rechts angeschnitten `Tägliche`), `Empfohlener Gegner`-Karte (Avatar, Name, Rating + `3 Tage`, grüner quadratischer Herausfordern-Button), horizontal scrollbare `Bewertungen`-Kacheln (`Schnellschach`, `Bullet`, `Blitz`, `Täglich`, `Taktikaufgaben`, `Vollständige Statistiken`) mit farbigem Icon + fetter Zahl (`tabular-nums`). Über der Tab-Leiste klebt die **geteilte CTA-Leiste**: links Zeitpill (`5 min`), rechts breiter grüner **`Spielen`**-Button mit dezenter dunkler 3D-Unterkante. |
+| `00:06–00:29` | Taktikaufgaben- & Lernpfade | Vertikaler illustrierter Stufenpfad mit nummerierten Knoten (aktiver Knoten grün mit `Nächste`-Badge darüber), **Coach-Porträt + weiße Sprechblase** (`„Lerne, wie man Figuren schlägt.“`), farblich abgesetzte Kapitel-Header (Teal `Lerne zu spielen`, Orange `Intermediate`, Blau/Violett `Eröffnungen`/`Strategie`/`Fortgeschrittene Taktik`/`Fortgeschrittene Endspiele`/`Fortgeschrittene Strategie`). Unten fixe Aktionsleiste: links quadratisches Listen-Icon, rechts breiter grüner Primär-Button (`Solve Puzzles` / `Nächste Lektion`). *(iOS-Batteriewarnung bei `00:08` ignoriert.)* |
+| `00:30–00:35` | Zusehen (Watch) | Events, News, Streamer-Avatare, laufende GM/IM-Partien, Zeitplan-Leiste. → **Für Karos privaten Kreis nicht erforderlich** (siehe 1.4). |
+| `00:36–00:43` | **`Mehr`-Menü (Drawer/Sheet)** | Sehr saubere, gruppierte Icon+Label-Listen: **Konto** (Jahresrückblick, Profil, Statistiken, Design, Auszeichnungen, Freunde, Nachrichten mit rotem Kreis-Badge `7` synchron zum `Mehr`-Tab, Einstellungen, Support; *Mitgliedschaft entfällt*), **Lernen** (**Analyse**, Explorer, Tiefe Einblicke, Vision, Videos, Solo-Schach, Training), **Verbinden** (Events, Bestenlisten, Clubs, Neuigkeiten etc.). **Haupt-Vorbild für Karos mobile Navigation!** |
+| `00:44–00:59` | Startseite (gescrollt) | `Freunde`-Karussell (`Alle ansehen`, Avatar, `Online vor 1 Stunde`, dunkler `Herausford...`-Button), `Spielverlauf 85` (rechts `Genauigkeit`-Link, einzeilige Zeilen mit Modus-Icon, Gegner + `(Rating)`, Ergebnis-Quadrat `+` grün / `-` rot / `=` grau, rechts grüner Stern-Button **oder** numerische Genauigkeit wie `84,0`), `Aktivitätsfeed` (`+ Beitrag erstellen` + Zahnrad, Karten mit Rating-Meilensteinen, Streaks, Mini-Brettern inkl. `!! d4` / `!! xf6`, Gefällt-mir/Kommentar/Teilen). |
+| `01:00–01:05` | Spielen-Hub & **`Zeit wählen`**-Sheet | Header mit Zurück-Pfeil + zentriertem `Spielen`, Illustration oben, breite Zeit-Schaltfläche (`5 min` / `1 min` / `3 Tage` mit Chevron `▾`), massiver grüner **`Partie starten`**-Button mit dunklerer Unterkante. Darunter dunkle Karten (`Turniere`, `Gegen einen Freund spielen`, `Spiel gegen Bots`, `Play Coach`, `More v`). Das modale Bottom-Sheet **`Zeit wählen`** (`×` links, zentrierter Titel) gruppiert `Bullet` (`1 min`, `1+1`, `2+1`), `Blitz` (`3 min`, `3+2`, `5 min` mit **grünem 2px-Aktivrahmen**), `Schnellschach` (`10 min`, `10+5`, `15+10`), `Täglich` (`1 Tag`, `3 Tage`, `7 Tage`), `Mehr Bedenkzeiten v`. |
+| `01:06–01:14` | Turniere & Gegen einen Freund | `Turniere`: 2 Unterstrich-Tabs (`Jetzt` mit grüner Linie / `Täglich`), kompakte Zeilen mit Modus-Icon, Titel (`5 + 0 Blitz Arena`), Spielerzahl, Countdown (`Endet in 1:10`) + Chevron `>`. `Gegen einen Freund spielen`: Schnell-Aktionen (Kontakte, Einladen, QR, Herausforderungslink; *Facebook entfällt in Karo*), Suchfeld, Freundesliste (`Freunde 9` + `Bestenlisten`) mit Avatar, Rating, `···`-Menü und quadratischem Brett-Herausfordern-Icon. |
+| `01:15–01:28` | Bots-Auswahl & Play Coach Setup | `Spiel gegen Bots`: oben gewählter Bot-Avatar + Name/Rating + **weiße Sprechblase** (`Hi, I'm Zach! Let's play!`), kategorisiertes **5-Spalten-Raster** aus Bot-Karten (gewählte Karte mit grünem Rahmen), **2-zeilige sticky Bottom-Bar**: Zeile 1 = `Optionen ▾` links + **3-fach Farbwahl-Segment (`Weiß | ? | Schwarz`)** mit weißem Aktivrahmen; Zeile 2 = vollbreiter grüner **`Spielen`**-Button. `Play Coach`: oben Coach-Avatar + **weiße Sprechblase**, Zahnrad rechts, darunter **vollbreite Brett-Vorschau (`#eeeed2` / `#769656`)**, gleiche 2-zeilige sticky Bottom-Bar (`Neu im Schach ▾` + `Weiß | ? | Schwarz` / **`Spielen`**). |
+| `01:36–01:53` | Paywall & Rücknavigation | Kurz gezeigter Abo-/Paywall-Screen (`01:42–01:43`) → **in Karo strikt weglassen**. Rücksprung über `Mehr`, Lernpfad und Startseite bestätigt die schnelle, konsistente Tab-Struktur. |
+
+---
+
+### 1.4 Übernahme-Entscheidung für Karo
+
+| Bereich | Direkt übernehmen (nah an der Vorlage) | Für Karo anpassen | Bewusst weglassen |
 |---|---|---|---|
-| `00:00–00:01` | Startseite (Mobil) | Profil-Header oben; Karten für Aufgaben, empfohlenen Freund (mit Schnell-Herausfordern-Aktion), Bewertungs-Kacheln (Blitz/Bullet/Rapid), Online-Freunde (horizontal scrollbar), Spielverlauf (mit Ergebnis-Indikator und Wert), großer primärer `Spielen`-CTA über der unteren Navigationsleiste. | **Übernehmen (Prinzip)**: Klare Einstiegskarte „Spielen“, schnelle Freundes-Herausforderung, kompakte Rating-Übersicht. **Weglassen**: Rabatt-/Premium-Banner. |
-| `00:02–00:03` | Spielen-Hub | Zentrierter Fokus auf einen primären Zeitkontroll-Wähler (`5 min`), großen Start-Button und klare Listenpunkte (Turniere, Gegen einen Freund, Bots, Training/Lokal über `More`). | **Übernehmen (Prinzip)**: Im Spielraum zuerst Modus + Zeitkontrolle klar bündeln, statt alle Formulare gleichzeitig auszuklappen. |
-| `00:04` | Zeitauswahl-Sheet | Modale Overlay-Ansicht gruppiert in `Bullet` (`1 min`, `1+1`, `2+1`), `Blitz` (`3 min`, `3+2`, `5 min`), `Schnellschach` (`10 min`, `10+5`, `15+10`), `Täglich` (`1/3/7 Tage`) + `Mehr Bedenkzeiten`. Aktive Wahl deutlich gerahmt. | **Übernehmen**: Exakt passend zu Karos `timePresets` + `custom` in `src/local-matches.mjs` und `src/online-protocol.mjs`. |
-| `00:05–00:08` | Zurück im Hub, `More` aufklappen | Sekundäre Spielmodi werden progressiv aufgedeckt, die Primäraktion bleibt ruhig oben stehen. | **Übernehmen**: Progressive Disclosure für Lokal/Daily/Turnier/Eigene Zeitkontrolle. |
-| `00:09–00:24` | Vollbild-Werbeunterbrechung | Blockiert den Spielfluss um ~15 s. | **Strikt ausschließen**: Karo ist eine werbefreie, private Plattform. |
-| `00:25–00:27` | Suche / Warte-Zustand | Ruhige Brett-Vorschau, klare Statusanzeige (`Suche..`), eigener Name/Rating/Zeit unten fixiert, Abbrechen-Button (`×`) unten. | **Anpassen für Karo**: Keine anonyme Matchmaking-Queue nötig – stattdessen **„Warte auf Annahme durch [Freund]“** bzw. **„Warte auf Gegner im Spielraum“** mit Abbrechen-/Zurückziehen-Button. |
-| `00:28` | Spielstart / VS-Overlay | Kurze Einblendung beider Spieler (Avatar, Name, Farbe, Rating) mittig über dem Brett (~1 s), danach nahtloser Übergang in die Partie. | **Dezent übernehmen**: Kurze, nicht-blockierende Begrüßungszeile/Einblendung (≤ 900 ms, bei `reduced-motion` aus). |
-| `00:29–00:38` | Erster Zug & Auto-Abbruch-Countdown | Unmittelbar über der eigenen Spielerzeile erscheint ein Timer („Automatischer Abbruch in 0:14…“). Nach Berührung von `e2` werden Zielfelder als dezente Punkte/Ringe gezeigt; nach `e2–e4` wechselt die Uhr sofort auf Schwarz. | **Wichtiges UX-Muster**: Vor dem ersten Zug eine klare Statusinfo „Warte auf ersten Zug · Abbruch möglich“ (optional serverseitig später mit Timeout). Sofortiges visuelles Feedback beim Antippen einer Figur. |
-| `00:38–02:04` | Laufende Partie (Züge 1–12) | **Dauerhaft sichtbar**: Schmaler Top-Header (Marke + Verbindungsbalken-Icon), horizontales einzeiliges Zugband direkt über der Gegnerzeile, Gegnerzeile (Avatar, Name, Rating, Flagge, Materialvorteil z. B. `♙+9`, Uhr rechts), vollbreites quadratisches Brett, eigene Spielerzeile (identischer Aufbau, Uhr rechts), 4-Button-Bottom-Bar (`Optionen`, `Chat`, `Zurück`, `Vor`). | **Kern-Referenz** für Karos mobiles Live-Layout! |
-| `02:05–02:20` | Rückwärts- & Vorwärts-Navigation im Live-Spiel | Mit `Zurück`/`Vor` lässt sich während der laufenden Partie durch bereits gespielte Züge blättern (Start- und Zielfelder gelb hervorgehoben). Die Live-Uhr läuft im Hintergrund sichtbar weiter. Eigene Eingabe auf dem Brett erfordert den Rücksprung zur Live-Stellung. | **Sehr wertvoll für Karo**: Lokaler „Stellungs-Rückblick“ (View-Cursor) unabhängig vom autoritativen Server-`sequence`-Stand. Mit klarem Hinweis-Banner + Button „Zur aktuellen Stellung“. |
-| `02:30–02:49` | Weiteres Spiel inkl. Rochade & Schlagen | Kurze Figurengleitbewegung, Markierung von Start- und Zielfeld, sofortiges Update von Materialvorteil (`+12`) und Uhren. Kurze Rot-Markierung bei unzulässigem/abgebrochenem Versuch (`02:31`, `02:34`, `02:38`) als sofortiges Feedback. | **Übernehmen**: Dezente Fehler-Markierung bei unzulässigem Zug + kurze, sanfte Zughervorhebung statt Voll-Re-Render des Bretts. |
-
-### 1.2 Was in Video 1 gut gelöst ist – und was wir für Karo verbessern
-
-| Aspekt | Beobachtung in Video 1 | Verbesserung / Anpassung für Karo |
-|---|---|---|
-| **Brett-Dominanz (Mobil)** | Brett nimmt ~100 % der Viewport-Breite ein; keine überladene Textwüste. | Beibehalten. Auf Mobilgeräten innerhalb von `#view-play` (bei aktiver Online-Partie) **ein dedizierter Fokusmodus**, der die globale Karo-`mobile-nav` und die Hero-Überschrift vorübergehend reduziert/einklappbar macht. |
-| **Uhren-Lesbarkeit** | Großes, ruhiges Kontrastfeld rechts neben dem Spielernamen; aktive Uhr invertiert/aufgehellt + kleines Uhr-Icon. | Übernehmen mit Karo-Tokens (`--accent` Rahmen / heller Surface-Wechsel + `tabular-nums` + zusätzliches Icon/Text `Am Zug` wegen WCAG 2.2 AA – nicht nur Farbe!). Bei < 20 s dezenter Warnzustand (`--warm` + Pulsen nur ohne `reduced-motion`). |
-| **Materialvorteil** | Direkt unter dem Namen des führenden Spielers (kleine Figuren-Silhouetten + `+9`). | Rein clientseitig aus der aktuellen FEN berechenbar (geschlagene Figuren + Differenz in Bauernwerten `P=1, N=3, B=3, R=5, Q=9`). Null Server-Änderung nötig. |
-| **Zugband (Mobil)** | Horizontales Band scrollt automatisch zum aktuellen Halbzug. | Sehr gut! In Karo als semantische Liste mit horizontalem Snap-Scroll und `aria-current="step"` auf dem betrachteten Halbzug. |
-| **Verbindungsanzeige** | Kleines Signal-Icon oben rechts. | In Karo **expliziter**: Bei guter Verbindung nur ein ruhiger, kaum sichtbarer Indikator; bei Problemen (`reconnecting`, `error`, `4001`, `4003`, `4009`) ein klares, zugängliches Banner mit Text und Reconnect-/Anmelde-Aktion. |
-| **Aktionen in der Bottom-Bar** | `Optionen` (öffnet Menü für Aufgabe/Remis/Einstellungen), `Chat`, `Zurück`, `Vor`. | In Karo **ohne Chat im MVP** (kein Chat-Backend vorhanden – keine Attrappe bauen!). Stattdessen: `Optionen`, `Brett drehen`, `Zurück`, `Vor`, `Live` (wenn im Rückblick). Auf Desktop sind Aufgabe/Remis/Abbruch direkt im rechten Panel sichtbar. |
-| **Tastatur- & Barrierefreiheit** | Video zeigt reine Touch-Bedienung. | Karo behält **vollständige Tastaturbedienung** (einklappbares `Zug per Tastatur`-Panel, Pfeiltasten `←`/`→` für Rückblick, sichtbarer Fokusring, `aria-live` für Züge/Schach/Zeitwarnungen ohne Screenreader-Flut). |
-| **Werbefreiheit & Datenschutz** | Video enthält Vollbildwerbung, Diamanten, Länderflaggen. | Karo bleibt 100 % werbefrei, ohne Flaggenzwang, mit bestehenden Datenschutzregeln (`show_presence`, `visibility = 'hidden'`). |
+| **Farb- & Kontrastsystem** | Warmer dunkler Anthrazit-Aufbau (`#262421` / `#302e2b` / `#21201d`), starker grüner Primär-CTA (`#81b64c`), hohe Kontraste, abgerundete dunkle Karten, fette `tabular-nums`-Zahlen. | Karo-Wortmarke & `K`-Zeichen; alle Text-/Button-Kombinationen auf **WCAG 2.2 AA (≥ 4,5:1)** prüfen; High-Contrast-Modus beibehalten. | Chess.com-Grün-Bauernlogo, fremdes Wordmark, Diamant-Akzente. |
+| **Mobile Navigation** | **5-Tab-Bottom-Bar** + gruppiertes **`Mehr`**-Sheet mit rotem/klarem Benachrichtigungs-Badge; auf Startseite **geteilte Sticky-CTA-Leiste** (`5 min | Spielen`). | 5 Tabs passend zu Karo: **`Start`**, **`Spielen`**, **`Rätsel`**, **`Lernen`**, **`Mehr`** (öffnet `Analyse`, `Eröffnungen`, `Profil`, `Freunde`, `Einstellungen`, `Turniere`). | `Zusehen / Watch`-Tab (kein Live-TV im privaten Kreis). |
+| **Spielen-Hub & Zeitwahl** | Zentrierter Hub mit `Zeit-Button`, großem grünem **`Partie starten`**, gestapelten Modus-Karten, modalem **`Zeit wählen`**-Bottom-Sheet mit grünem Aktivrahmen. | Kartentexte auf Karo abgestimmt (`Online-Partie`, `Gegen Freund`, `Gegen KI-Bots`, `Mit Karo-Coach`, `Turniere`, `Lokal / Mehr`). | Vollbild-Werbung, Paywall-Hinweise, anonyme Matchmaking-Queue. |
+| **Bot- & Coach-Setup** | Top-Avatar + Sprechblase, Kategoriekarten (Bots) bzw. Brettvorschau (Coach), sticky Bottom-Bar mit Farbwahl **`Weiß | ? | Schwarz`** und grünem **`Spielen`**-Button. | Nutzt Karos bestehende Bots (`LocalBotEngine` & KI-Bots in `src/ai-core.mjs`) und den **vorhandenen Karo-Coach-Avatar** (`/src/assets/images/karo_coach_avatar_1798491945103.jpg`). | Externe Marken-Bot-Namen/Porträts. |
+| **Live-Partie** | Vollbreites Brett, horizontales **Zugband**, Gegner-/Eigen-**PlayerBar** mit eingebettetem **Uhrkasten rechts** & Materialvorteil, `Optionen`/`Zurück`/`Vor` unten, laufende Uhr beim Rückblick, kurzes VS-Overlay. | **Kein Attrappen-Chat** im MVP (stattdessen `Brett drehen` / `Live`-Sprung); explizites Verbindungsbanner bei `reconnecting`/`4001`/`4003`/`4009`; Tastatur-Zugpanel aufklappbar. | Werbe-Popups, Diamanten, Länderflaggen-Zwang. |
+| **Analyse / Game Review** | Coach-Porträt + Sprechblase als zentraler Begleiter, **Bewertungsbalken**, kompakte 2-spaltige Zugliste, farbige Zug-Badges, Ergebnis-/Genauigkeits-Übersicht, Klick-Kurve. | Karos bereits laufender **Zug-1-Coach-Walkthrough** mit **automatischer Sprachausgabe (ohne `Vorlesen`-Button)**; klare **`≈`-Kennzeichnung** bei der lokalen Alpha-Beta-Suche; austauschbarer Engine-Vertrag. | Bezahl-Badges („Freischalten“), irreführende Profi-Engine-Versprechen. |
+| **Startseite** | `Taktikaufgaben`-Fortschrittskarte, `Freund herausfordern`-Karte, `Bewertungen`-Kacheln, `Freunde`-Reihe, kompakter `Spielverlauf` (`+`/`-`/`=` Quadrat). | Ratings nur anzeigen, wenn echte Werte existieren (keine Fake-Zahlen!); private Gruppen-Aktivität statt öffentlichem Welt-Feed. | Promo-Banner, Affiliate-/Shop-Karten, öffentliche Streamer-Kacheln. |
 
 ---
 
-## 2. Analyse des Analyseinterfaces (Bestandsprüfung & Zielkonzept)
+## 2. Konkrete Designvorgaben für Karo
 
-> **Transparenz-Hinweis**: Da kein separates Video 2 übermittelt wurde, beschreibt dieser Abschnitt die **Analyse des bestehenden Karo-Analysemoduls** sowie das **eigenständige Zielkonzept für Karo** auf Basis bewährter Analyse-UX-Muster.
+### 2.1 Visuelle Identität & Farbwechsel
 
-### 2.1 Stärken und Schwächen des aktuellen Karo-Analysemoduls (`src/analysis-ui.mjs`)
+Der bisherige Karo-Stand nutzt ein dunkelgrünes Wald-Theme (`--page: #101714`, `--surface: #19231e`, `--accent: #c8ed83`). Um die **gewünschte Nähe zu Chess.com** klar und konsistent umzusetzen, wird die Palette auf ein **warmes dunkles Anthrazit-System mit kräftigem Schach-Grün** umgestellt. Alle bestehenden CSS-Variablennamen bleiben erhalten, damit keine vorhandene Ansicht bricht:
 
-| Bereich | Aktueller Stand im Code | UX-Problem |
-|---|---|---|
-| **Layout & Brettgröße** | `.learning-workspace` (`480px` + `1fr`) oben; darunter vertikal gestapelt: FEN-Karte, Varianten-Karte, Bewertungsverlauf-SVG, PGN-Import/Export-Karte (`max-width: 900px`). | Bei Desktop wird das Brett auf `480px` gedeckelt; wichtige Werkzeuge (Variantenbaum, Bewertungsverlauf, PGN) liegen weit unterhalb des Viewports, sodass Brett und Varianten **nicht gleichzeitig sichtbar** sind. |
-| **Bewertungsbalken & Pfeile** | **Nicht vorhanden.** Es gibt nur Textzeilen (`Bewertung: +0.34 aus Sicht Weiß`) und einfache Feld-`Markers`. `Arrows` ist in `cm-chessboard` bereits installiert, wird aber nicht genutzt. | Stellungstendenz und bester Kandidatenzug lassen sich nicht auf einen Blick erfassen. |
-| **Brett-Re-Rendering** | `render()` zerstört bei **jeder** Aktion (`move`, `go`, Engine-Ergebnis, `flipped`) das komplette `Chessboard` (`board.destroy()`) und baut den gesamten DOM-Baum neu auf. | Flackern, Verlust von Scrollposition/Fokus, keine flüssige Figurenanimation, teurer DOM-Neuaufbau. |
-| **Auto-Analyse** | Zeile 80 startet per `queueMicrotask` automatisch `startAnalysis(2, 700)` bei jedem unbewerteten Knoten. | Gut für einzelne Stellungen, aber beim schnellen Blättern durch eine Partie startet/abbricht es permanent den Worker; fehlender Schalter „Auto-Analyse“. |
-| **Zugliste & Varianten** | Flache eingerückte Button-Liste (`.analysis-tree`), zeigt pro Zeile `SAN · Hauptvariante / Nebenvariante`. | Bei 40+ Zügen sehr lang und schwer zu scannen; kein `Anfang`/`Ende`-Sprung, keine `←`/`→`-Tastaturkürzel, keine klassische Paarung (`1. e4 e5`). |
-| **Partie-Zusammenfassung & Zugbewertung** | **Nicht vorhanden.** Der Graph zeigt nur manuelle oder einzeln berechnete Knoten (einfaches `<polyline>` ohne Null-Linie, ohne Klick-Navigation). | Es fehlt ein strukturierter Durchlauf („Partie-Rückblick“), der alle Halbzüge nacheinander mit der lokalen Engine bewertet, grobe Veränderungen markiert und auf Klick anspringt. |
-| **Stellungs-Editor** | Direkte Bearbeitung über Dropdowns (`K`, `Q`, …) + Klick auf Brett. | Functional, aber nimmt im Normalbetrieb Platz ein – gehört in einen eigenen **Tab/Drawer** („Stellung bearbeiten“). |
-| **Übergang Partie → Analyse** | `queueAnalysisPgn(pgn)` + `takeAnalysisPgn()` existiert bereits in `src/profile-history.mjs` und wird aus `online-ui.mjs` und `profile-history-ui.mjs` genutzt. | Guter vorhandener Vertrag! Es fehlt jedoch der Rückweg („Zurück zur Partie“ bei Übergang aus einer Online-/Lokalpartie) und eine sofortige Zusammenfassung nach dem Öffnen. |
-| **Engine-Kennzeichnung** | `localSearchInfo.name` = `"Karo Suchengine (Zwischenlösung)"`; Hinweis „nicht kalibriert“ ist vorhanden. | **Unbedingt beibehalten und noch klarer in die UI-Komponenten einbetten** (Symbol `≈`, Tooltip/Hinweistext, keine unhaltbaren Genauigkeits-%). |
+| Token | Bisher (Karo Waldgrün) | Neu (Vorlage-nah Anthrazit + Grün) | Verwendung | Kontrast zu `--text` / Ink |
+|---|---|---|---|---|
+| `--page` | `#101714` | **`#262421`** | App-Hintergrund | `13,8 : 1` mit `#f0efec` |
+| `--sidebar` | `#141d19` | **`#21201d`** | Desktop-Sidebar & mobile Tab-Bar | `14,6 : 1` |
+| `--surface` | `#19231e` | **`#302e2b`** | Karten, Panels, Bottom-Sheets | `11,6 : 1` |
+| `--surface-raised` | `#202c25` | **`#3c3934`** | Hover, aktive Zeilen, Eingabefelder, Modals | `9,6 : 1` |
+| `--surface-soft` | `#1b2721` | **`#2a2825`** | PlayerBar, Zugband, ruhige Unterflächen | `12,8 : 1` |
+| `--line` | `#2a3730` | **`#45423d`** | Trennlinien & dezente Kartenrahmen | — |
+| `--line-strong` | *(neu)* | **`#5c5851`** | Sekundärbutton-Rahmen, Sheet-Trenner | — |
+| `--text` | `#eef2ec` | **`#f0efec`** | Primärtext | — |
+| `--muted` | `#a4b0a7` | **`#bdb8b0`** | Sekundärtext, Labels | `6,8 : 1` auf `--surface` |
+| `--quiet` | `#7f8d83` | **`#9c968d`** | Zugnummern, dezente Zeitstempel | `4,7 : 1` auf `--surface` |
+| `--accent` | `#c8ed83` | **`#81b64c`** | Primärer CTA (`Spielen`, `Partie starten`), Aktivrahmen, Fokus-Highlight | `>= 4,5 : 1` prüfen! |
+| `--accent-hover` | *(neu)* | **`#96c860`** | Hover/Press auf Primär-Buttons | — |
+| `--accent-shadow` | *(neu)* | **`#4f7827`** | 3D-Unterkante bei Haupt-CTA (dezenter Chess.com-Stil: `border-bottom: 3px solid`) | — |
+| `--accent-ink` | `#172116` | **`#111c08`** | Text auf `--accent`-Buttons (weißer Text hätte auf `#81b64c` nur `2,5:1` → **für WCAG 2.2 AA dunkler Ink `#111c08` = `7,6:1`!**) | **`7,6 : 1`** |
+| `--danger` | *(neu)* | **`#ca3431`** | Verlust-Quadrat `-`, Aufgabe-Bestätigung, Fehler, ungelesen-Badge | `5,1 : 1` mit `#ffffff` |
+| `--warm` / `--warning` | `#e7ae89` | **`#e6a64c`** | Zeitwarnung (< 20 s), Ungenau/Fehler-Akzente, Hinweise | `7,4 : 1` auf `--surface` |
+| `--win` | *(neu)* | **`#81b64c`** | Gewinn-Quadrat `+` | — |
+| `--draw` | *(neu)* | **`#7d7973`** | Remis-Quadrat `=` | — |
 
-### 2.2 Technische Grenze der aktuellen Engine (`src/analysis-search.mjs`)
+> **Wichtige Kontrast-Entscheidung (WCAG 2.2 AA)**: Auf den grünen Hauptbuttons (`#81b64c`) wird **kein** weißer Text verwendet (zu geringer Kontrast). Entweder dunkler Text `#111c08` (`7,6:1`) **oder** dunkleres sattes Grün `#4d7c27` mit weißem Text `#ffffff` (`5,1:1`). Empfehlung: **`#81b64c` mit `#111c08`** für hohe Leuchtkraft und maximale Lesbarkeit (alternativ optionales dunkleres Button-Grün `#53852a` + `#ffffff` im High-Contrast-Modus testen).
 
-Die aktuelle Such-Engine ist eine reine JavaScript-Negamax-/Alpha-Beta-Suche mit:
-- Materialwerten (`p=100, n=320, b=335, r=500, q=900`),
-- einfacher Zentralisierungs-Heuristik (`center()`),
-- Sortierung nur nach Schlagzügen und Figurenwert,
-- keiner Transpositionstabelle, keiner Ruhesuche (Quiescence Search), keiner Bauernstruktur-, Königsicherheits- oder Endspielbewertung,
-- begrenzter Tiefe `1..5` und Zeitlimit `50..5000 ms`.
+### 2.2 Schachbrett-Farben (`.cm-chessboard.karo`)
 
-**Verbindliche Produkt- und UX-Regeln daraus:**
-1. **Keine Profi-Anmutung**: Bewertungen werden **immer** mit Näherungskennzeichnung dargestellt (z. B. `≈ +0.40` bzw. `Näherung · Tiefe 3`).
-2. **Keine „Genauigkeit 94,2 %“-Fiktion**: Statt einer scheinexakten Prozentzahl zeigt die Zusammenfassung **zählbare Such-Hinweise** (z. B. „3 deutliche Schwankungen laut lokaler Suche · Tiefe 2“) und listet den jeweils größten Verlust (`Δ`) auf.
-3. **Nüchterne, ehrliche Zug-Kategorien** (statt Marketing-Begriffen wie „Brillant“ oder „Buchzug“, sofern keine Eröffnungsdatenbank abgeglichen wird):
-   - **`Bester Suchzug`** (`★`, `Δ ≈ 0` / entspricht bestem Suchkandidat)
-   - **`Solide`** (`✓`, `Δ ≤ 0,35` Bauernwerte)
-   - **`Ungenau`** (`?!`, `0,35 < Δ ≤ 1,00`)
-   - **`Fehler`** (`?`, `1,00 < Δ ≤ 2,50`)
-   - **`Patzer`** (`??`, `Δ > 2,50` oder übersehenes Matt)
-   - Optional separat (nur bei exaktem Abgleich mit `src/openings-data.mjs`): **`Bekannter Theoriezug`** (`📖`).
-   *(Schwellenwerte gelten für Weiß-/Schwarz-Perspektive des Ziehenden und werden als heuristische Richtwerte dokumentiert, nicht als objektive Wahrheit.)*
-4. **Austauschbarer Engine-Vertrag (`AnalysisEngine`)**: Alle UI-Komponenten beziehen Daten ausschließlich über ein klares, engine-agnostisches Result-Objekt:
+Vorlage-nah an das klassische grüne Chess.com-Brett, mit sehr guter Figurenerkennbarkeit:
+- Helle Felder (`.square.white`): **`#eeeed2`** (bisher `#d7ddc6` – optional per Design-Voreinstellung `Salbei` beibehalten).
+- Dunkle Felder (`.square.black`): **`#769656`** (bisher `#66836b`).
+- Letzter Zug (`.marker-square`): **`#f6f669`** mit `opacity: 0.55` (überdeckt Hell und Dunkel gleich gut sichtbar).
+- Ausgewählte Figur (`.marker-frame-primary`): **`#f6f669`** mit `opacity: 0.95`.
+- Mögliche Zielfelder (`.marker-dot`): **`#141a0d`** mit `opacity: 0.28` (ruhige Punkte wie im Video).
+- Unzulässiger Zug / Schach: **`#e04a3f`** (kurzer Blitz/Rahmen).
+- Pfeile (`Arrows`): Bester Zug **`#81b64c`** (`0.88`), Alternative **`#5a9cf0`** (`0.78`), Drohung/Fehler **`#e04a3f`** (`0.82`), Hinweis **`#e6a64c`** (`0.80`).
+
+### 2.3 Kategorie-Farben (Bewertungs-Kacheln & Navigation)
+
+| Kategorie | Akzentfarbe (nur Icon/Akzentlinie) |
+|---|---|
+| Schnellschach / Rapid | `#81b64c` (Grün) |
+| Bullet | `#e6a64c` (Bernstein/Gold) |
+| Blitz | `#f0c419` (Gelb-Gold) |
+| Täglich / Daily | `#d6a46b` (Warmes Holz) |
+| Taktikaufgaben / Rätsel | `#e8944f` (Orange) |
+| Lernen / Coach | `#5a9cf0` (Blau) |
+| Analyse | `#26b8a8` (Teal) |
+
+### 2.4 Typografie, Radien, Schatten & Button-Hierarchie
+
+- **Schriftfamilie**: `Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` (keine kostenpflichtigen Webfonts nötig!).
+- **Zahlen**: Überall bei Uhren, Ratings, Genauigkeit, Zughistorie und Differenzen zwingend **`font-variant-numeric: tabular-nums`**.
+- **Hierarchie**:
+  - Haupt-Überschrift (`h1`): `clamp(24px, 2.8vw, 34px)`, `750`, `letter-spacing: -0.03em`.
+  - Abschnitts-Titel (`h2`): `18–20px`, `750`.
+  - Karten-Titel (`h3`): `15px`, `700`.
+  - Body: `14–15px`, `line-height: 1.5`.
+  - Uhren (PlayerBar): `clamp(18px, 4.5vw, 22px)`, `800`, `tabular-nums`.
+  - Meta/Badges: `11–12px`, `700`.
+- **Radien**:
+  - Karten / Bottom-Sheets: `14px` (kompakter & dichter als bisher `18px`, näher an Video 1/3).
+  - Buttons / Eingabefelder / Uhrenkasten: `10px`.
+  - Kleine Chips / Ergebnis-Quadrate (`+`/`-`/`=`): `6px`.
+  - Avatare: `8px` abgerundetes Quadrat (Spieler) bzw. `999px` Kreis (Karo-Coach-Avatar).
+- **Button-Stufen**:
+  1. **Hero-CTA** (`.button-cta`): `--accent`, `border-bottom: 3px solid var(--accent-shadow)`, `min-height: 52px`, `font-size: 16px`, `font-weight: 800`. Nur 1× pro Viewport (z. B. `Spielen`, `Partie starten`, `Nächster Zug`).
+  2. **Primär** (`.button-primary`): `--accent`, `min-height: 44px`, `font-weight: 750`.
+  3. **Sekundär** (`.button-secondary`): `--surface-raised`, `1px solid var(--line-strong)`, `min-height: 44px`.
+  4. **Ghost / Icon** (`.icon-button`, `.nav-bar-btn`): transparent oder `--surface-soft`, `min-height: 44px`, `min-width: 44px`.
+  5. **Gefahr** (`.button-danger`): `--danger` (nur in Bestätigungsdialogen wie `Partie aufgeben`).
+
+---
+
+## 3. Aufbau der Live-Spieloberfläche
+
+### 3.1 Spielen-Hub (vor dem Spielstart)
+
+Ersetzt innerhalb von `#view-play` das gleichzeitige Untereinander-Stapeln von Online-Lobby, lokalem Match-Formular und Brett (nur sichtbar, wenn **keine** aktive Partie im Fokus ist):
+
+1. **Kompakter Header**: Zurück-Link (auf Mobilgeräten) + zentrierter Titel `Spielen`.
+2. **Primärblock (wie Video 3 `01:00–01:02`)**:
+   - Große Zeitkontroll-Schaltfläche (`Blitz · 5 min` mit Kategorie-Icon und Chevron `v`) → öffnet **`<dialog>` / Bottom-Sheet `Zeit wählen`**.
+   - Darunter voller Breite **`Partie starten`** (Hero-CTA `.button-cta`).
+3. **Modus-Karten (vertikale Stack-Liste auf Mobil, 2-Spalten-Grid auf Desktop)**:
+   - `Gegen einen Freund spielen` (öffnet kompakte Freundes-/Einladungsliste inkl. Suche & Direkt-Herausfordern)
+   - `Gegen Bots spielen` (öffnet Bot-Auswahl)
+   - `Mit Karo-Coach spielen` (öffnet Coach-Setup)
+   - `Turniere` (führt zu Turnier-Übersicht `Jetzt` / `Täglich` / Lokal)
+   - `Mehr v` (klappt progressiv `Lokal am Gerät`, `Korrespondenz / Daily`, `Eigene Bedenkzeit` auf)
+4. **Aktive & offene Partien** (nur wenn vorhanden): kompakte Zeilen mit direktem `Weiter spielen`-Button.
+
+### 3.2 `Zeit wählen`-Bottom-Sheet (`<dialog id="time-control-dialog">`)
+
+Direkt nach Vorlage Video 3 (`01:03–01:05`):
+- **Header**: Titel `Zeit wählen` + `×`-Schließenbutton.
+- **Kategorien** (jeweils 3-Spalten-Grid gleich großer Tasten, `min-height: 46px`, aktive Wahl mit **2px `--accent`-Rahmen** und leicht aufgehelltem Hintergrund):
+  - `Bullet`: `1 min`, `1+1`, `2+1`
+  - `Blitz`: `3 min`, `3+2`, `5 min` *(Standard aktiv)*
+  - `Schnellschach`: `10 min`, `10+5`, `15+10`
+  - `Täglich`: `1 Tag`, `3 Tage`, `7 Tage`
+- **Akkordeon `Mehr Bedenkzeiten v`**: `5+3`, `15 min`, `30 min`, plus Formular für **Eigene Zeit** (`Grundzeit + Inkrement`).
+- **Footer**: `Übernehmen` (schließt Sheet und aktualisiert Hub- & Home-CTA-Zeitpill).
+
+### 3.3 Bot- & Coach-Setup (wie Video 3 `01:15–01:28`)
+
+- **`Spiel gegen Bots`**:
+  - Oben: gewählter Bot (Avatar, Name, Spielstärke-Stufe, **helle Sprechblase mit dunklem Text** bzw. kontraststarkem Bubble-Rand).
+  - Mitte: scrollbares **5-Spalten-Kartenraster** (Mobil; Desktop entsprechend breiter), kategorisiert nach Spielstärke; ausgewählte Karte mit **2px `--accent`-Rahmen**.
+  - Unten (**2-zeilige sticky Bottom-Bar**, exakt nach Video 3 `01:16–01:19`):
+    - Zeile 1: `Optionen ▾` links + **3-fach Farbwahl-Segment (`Weiß | ? | Schwarz`)** mit deutlichem Aktivrahmen.
+    - Zeile 2: vollbreiter grüner Hero-CTA **`Spielen`**.
+- **`Mit Karo-Coach spielen`**:
+  - Oben: **Karo-Coach-Avatar** (`karo_coach_avatar_1798491945103.jpg`) + Sprechblase (nutzt bestehende `createCoachBubble`).
+  - Mitte: quadratische Live-Brettvorschau (`#eeeed2` / `#769656`) mit allen Startfiguren.
+  - Unten (**2-zeilige sticky Bottom-Bar**, exakt nach Video 3 `01:27`):
+    - Zeile 1: Stufen-Dropdown (`Einsteiger` / `Geübt` / `Fortgeschritten`) + **3-fach Farbwahl-Segment (`Weiß | ? | Schwarz`)**.
+    - Zeile 2: vollbreiter grüner Hero-CTA **`Spielen`**.
+  - Respektiert Einstellung `liveMoveBadges` (Standard: nur gegen Bots).
+
+### 3.4 Suche / Warte-Overlay & VS-Startintro
+
+- **Warte-Zustand**: Brett bleibt im Hintergrund sichtbar; dezente Karte darüber zeigt „Warte auf Annahme durch [Name]“ bzw. „Spielraum offen – warte auf Gegner“, gewählte Zeitkontrolle und `Abbrechen`-Button (kein Fake-Matchmaking).
+- **VS-Overlay** (`≤ 900 ms`, bei `prefers-reduced-motion` / `data-reduced-motion="true"` **deaktiviert**): Zeigt beide Avatare, Namen, echte Ratings (nur falls vorhanden) und Farbe zentriert über dem Brett, danach nahtloser Übergang.
+- **Vor dem 1. Zug**: Kompakte Statuszeile über der eigenen Spielerleiste („Warte auf ersten Zug · Abbruch möglich“).
+
+### 3.5 Aktive Live-Partie (Fokus-Workspace)
+
+Wenn eine Online-Partie aktiv ist, setzt `online-ui.mjs` `data-live-focus="true"` auf `#view-play`:
+
+1. **Verbindungs-Banner** (nur bei Problemen sichtbar):
+   - `open`: nur ruhiger, dezenter Punkt im Header (keine Textzeile, keine Unruhe).
+   - `reconnecting`: Banner „Verbindung unterbrochen – verbinde neu…“ + manueller `Neu verbinden`-Button.
+   - `4001` / `4003`: Banner „Sitzung abgelaufen / kein Zugriff“ + `Zur Anmeldung`.
+   - `4009`: Banner „Partie ist in einem anderen Tab/Gerät geöffnet“ + `Hier übernehmen`.
+   - `503` (Express-Vorschau ohne DO): ruhige Hinweiskarte „Live-Server im Vorschau-Modus nicht aktiv“ (keine Mock-Daten).
+2. **Horizontales Zugband (`MoveStrip`, Mobil)** bzw. **2-spaltige Zugliste (Desktop)**:
+   - Mobil direkt über der Gegner-`PlayerBar`, einzeilig scrollbar mit Snap, aktueller Halbzug hervorgehoben (`aria-current="step"`).
+   - Desktop als 2-spaltige Tabelle (`1. | e4 | d5`) mit Scroll-Lock auf den neuesten Zug (pausiert während Rückblick).
+3. **Spielerleisten (`PlayerBar` oben = Gegner, unten = eigener Spieler)**:
+   - Links: `Avatar` (36×36px, `border-radius: 8px`), Name (`700`), darunter Rating (nur falls echt vorhanden) + geschlagene Figuren + Materialvorteil (`+3`, rein clientseitig aus FEN berechnet).
+   - Rechts: eingebetteter **Uhrkasten** (`min-width: 82px`, `min-height: 40px`, `tabular-nums`).
+     - Inaktiv: `--surface-soft`, gedimmter Text.
+     - **Am Zug**: heller Kontrast (`#f0efec` mit `#111c08` Text **oder** `--accent`-Rahmen + kleines Uhr-Icon + Screenreader-Label `Am Zug`).
+     - **< 20 s**: `--danger`-Akzentrahmen + warnendes Icon (Pulsieren nur ohne `reduced-motion`).
+4. **Persistentes Schachbrett (`cm-chessboard`)**:
+   - **Wird genau einmal pro Container gemountet** – kein `destroyBoard()` mehr bei jedem `render()`!
+   - Updates laufen ausschließlich über `setPosition(fen, animate)`, `setOrientation(color)`, `removeMarkers()` / `addMarker()`, `removeArrows()` / `addArrow()`.
+   - Optional (wenn `liveMoveBadges === "always"` bzw. Bot-Partie): bestehende `board-overlays.mjs`-Abzeichen direkt am Zielfeld.
+5. **Rückblick-Navigation (`viewPly`)**:
+   - Lokaler Lesekursor getrennt vom autoritativen Server-`snapshot`.
+   - `Zurück` (`◄`) / `Vor` (`►`) / `Anfang` (`|◄`) / `Ende` (`►|`) blättern durch die gespielten Züge.
+   - Die Live-Uhr läuft sichtbar weiter; ein eingehender Gegnerzug aktualisiert `snapshot`, **reißt den Nutzer aber nicht aus dem Rückblick**.
+   - Im Rückblick erscheint ein klarer Hinweis-Button **`Zur Live-Stellung`**; Brett-Zugeingabe ist erst wieder bei `viewPly === null` erlaubt.
+6. **Spielaktionen**:
+   - **Mobil** (5-Slot-Bottom-Bar über dem unteren Rand, `height: 58px + safe-area`): `Optionen`, `Brett drehen`, `Zurück`, `Vor`, `Live` (deaktiviert, wenn bereits live).
+   - `Optionen` öffnet `<dialog id="online-options-dialog">` mit `Remis anbieten`, `Aufgeben`, `Abbruch` (nur vor Zug 1), `Koordinaten`, `Sound`, `Zug per Tastatur`, `PGN kopieren`.
+   - **Desktop**: `Remis anbieten`, `Aufgeben`, `Brett drehen`, `Optionen` direkt im rechten Panel sichtbar.
+   - **Kein `window.confirm()` mehr!** Aufgabe und Remis-Angebot nutzen ein eigenes In-App-`<dialog>` mit klarem Text und `Abbrechen`-Defaultfokus.
+7. **Partieende-Karte (`PostGameCard`)**:
+   - Kompaktes Ergebnis-Header (`Gewonnen` / `Verloren` / `Remis` + Grund: Matt, Zeit, Aufgabe, Einigung).
+   - Zwei klare Hauptaktionen: **`Partie analysieren`** (ruft `queueAnalysisPgn(pgn, { autoReview: true, playerColor, source: "online", returnTo })` auf) und **`Rematch`**.
+   - Sekundär: `Neue Partie`, `Zur Lobby`.
+
+---
+
+## 4. Aufbau der Partieanalyse
+
+> **Wichtiger Bestandshinweis**: Karo verfügt bereits über einen funktionierenden Game-Review-Flow ab **Zug 1** mit **Coach-Avatar**, **Sprechblase**, **automatischer Sprachausgabe (`gemini-3.8-flash-lite-tts` + `de-DE`-Fallback, bewusst ohne `Vorlesen`-Button)** und **schnellen, ehrlichen Verbesserungskommentaren (`gemini-3.5-flash-lite`)**. Dieses Design baut direkt darauf auf und ordnet die Oberfläche nach dem Vorbild einer klaren, ruhigen Chess.com-Analyse neu an.
+
+### 4.1 Kern-Ablauf (Game Review ab Zug 1)
+
+1. **Einstieg**: Klick auf `Partie analysieren` (nach Online-/Bot-/Lokalpartie) oder PGN-Import im Analyse-Tab öffnet `#view-analysis`.
+2. **Startzustand (`Start · 0 / N`)**:
+   - Das Brett zeigt die Startstellung, der Coach begrüßt mit Avatar + Sprechblase + kurzem Einstiegs-Hinweis und den Buttons `Review starten` / `Nächster Zug >`.
+3. **Zug-für-Zug-Durchlauf (`Zug X / N`)**:
+   - Startet gezielt bei **Zug 1** (`reviewOrdered[0].nodeId`).
+   - Im rechten Panel (Desktop) bzw. direkt unter dem Brett (Mobil) steht die **Coach-Sprechblase** prominent ganz oben:
+     - Runder Coach-Avatar (`52px` Desktop / `44px` Mobil) mit sanftem Sprech-Ring (bei `reduced-motion` statisch).
+     - Sprechblasen-Kopf: **Zug-Badge** (Symbol + Farbe + Kategorie) + **Überschrift** (`e4 · Bester Zug` / `Dh5 · Fehler`) + dezenter **Live-Sprech-Punkt** (`.karo-coach-live-dot` `Spricht …`, **kein `Vorlesen`-Button!**).
+     - **Ehrlicher, konkreter KI-Text**: benennt präzise, was am Zug gut oder problematisch war und was besser gewesen wäre (ausschließlich belegte Züge aus `Besser:` / `Alternativen:`, keine erfundenen Notationen).
+     - **Tipp-Leiste** (`.karo-coach-tip`): konkrete Alternative als anklickbarer Button **`Alternative ansehen`** (fügt Nebenvariante im `AnalysisTree` ein).
+     - **Step-Steuerung direkt in der Blase**: `Zug X / N` + `< Zurück` + grüner **`Nächster Zug >`**-Button.
+   - Die Sprachausgabe (`sharedCoachSpeaker`) spricht den Kommentar automatisch, sofern `preferences.coachAutoSpeak` aktiv ist (Standard: `true`). Bei manuellem Weiterklicken wird laufendes Audio sauber abgebrochen und sofort der neue Zug gesprochen.
+4. **Brett-Visualisierung pro Zug**:
+   - **Bewertungsbalken (`EvalBar`)**:
+     - Desktop (`≥ 961px`): vertikal links neben dem Brett (`28px` breit), Weiß unten (bzw. invertiert bei `flipped`), klarer Textwert `≈ +1.2` / `≈ M3`.
+     - Mobil (`≤ 760px`): **horizontal über dem Brett** (`20px` hoch) – spart kostbare Breite, sodass das Brett nahezu vollbreit bleibt!
+   - **Pfeile (`Arrows`)**: zeigt den besten Suchzug (grün) und bei Fehlern/Patzern optional den gespielten Zug (rot) bzw. die Hauptalternative (blau). Umschaltbar über den Toggle `Pfeile`.
+   - **Zielfeld-Badge** (`.karo-board-badge`): rundes Abzeichen in der oberen rechten Ecke des Zielfelds (Farbe + Symbol, identisch zur Zugliste).
+5. **Zusammenfassung & Bericht**:
+   - **Bewertungskurve (`EvalGraph`)**: anklickbares SVG mit Null-Linie, gefüllter Vorteilsfläche, farbig markierten Wendepunkt-Punkten (`Blunder`/`Miss`/`Brilliant`) und hervorgehobenem aktuellem Zug; Tastatur-Slider-Alternative für Barrierefreiheit.
+   - **Genauigkeits- & Zählübersicht**: Weiß vs. Schwarz nebeneinander (2-Spalten-Karte), darunter kompakte Häufigkeitszeilen pro Klassifikation. **Wichtig**: Wenn `engine.meta.calibrated === false`, wird die Anzeige explizit als **`Näherung · lokale Suche`** gekennzeichnet!
+   - **Schlüsselmomente**: anklickbare Chips für die größten Wendepunkte und verpassten Chancen.
+   - **Zurück zur Herkunftspartie**: Bei Übergang aus einer Partie erscheint oben links **`← Zur Partie`**.
+
+### 4.2 Tab-Struktur der rechten Spalte (verhindert langes Scrollen)
+
+Statt alle Karten (Review, Zugliste, Engine, Variantenbaum, Stellungs-Editor, PGN-Import/Export) untereinander zu stapeln, nutzt die Analyse-Spalte **4 kompakte Tabs** (WAI-ARIA `role="tablist"`):
+
+| Tab | Inhalt |
+|---|---|
+| **`Bericht`** *(Standard nach `autoReview`)* | Coach-Sprechblase + `Zug X / N`-Steuerung, Genauigkeit/Zähler (mit Näherungs-Hinweis), klickbare `EvalGraph`-Kurve, Schlüsselmomente, Gesamtfazit. |
+| **`Züge`** | Kompakte 2-spaltige Zugliste (`1. e4 e5`) mit Zug-Badges, Nebenvarianten eingerückt, direkte Klick-Navigation, Sprungbuttons `|◄`, `◄`, `►`, `►|`. |
+| **`Engine`** | Engine-Status & Meta-Info (`Karo Suchengine (Zwischenlösung)` / austauschbar), Tieflauf-/Auto-Analyse-Toggle, Top-3–5-Kandidatenzeilen mit Hover-Pfeilvorschau & Klick zum Einsetzen, `Ganze Partie prüfen` inkl. Fortschritt + `Abbrechen`. |
+| **`Editor & PGN`** | Stellung bearbeiten (`Leeres Brett`, `Stellung übernehmen`, `Bearbeitung abbrechen`), FEN-Anzeige/-Import, `PGN laden`, `PGN exportieren`. *(Hinweis: `textarea[placeholder]` und bestehende Button-Labels exakt erhalten, siehe Abschnitt 8!)* |
+
+### 4.3 Engine-Ehrlichkeit & Austauschbarkeit (`EngineMeta`)
+
+Die lokale Engine (`src/analysis-search.mjs`) ist eine reine JavaScript-Alpha-Beta-Suche (Tiefe `1..5`, einfache Material- & Zentralisierungs-Heuristik, keine Transpositionstabelle, keine Ruhesuche).
+
+Verbindliche Regeln für alle Analyse-Ansichten:
+1. **Präfix `≈` bei unkalibrierter Suche**: Alle Scores der lokalen Suche erscheinen als `≈ +0.40`, `≈ -1.80`, niemals als vermeintlich exakte Stockfish-Bewertung.
+2. **Sichtbares Engine-Badge**: `Näherung · lokale Suche (Tiefe N)` – verschwindet erst automatisch, sobald eine kalibrierte Engine (`calibrated: true`, z. B. Stockfish-WASM) angebunden ist.
+3. **Klare Trennung**: Taktische Suchzahlen kommen aus `AnalysisEngine` (`src/analysis-engine.mjs`); verständliche Erklärungen & Tipps kommen aus dem KI-Coach (`src/ai-core.mjs`, `POST /api/ai/review-moves`) und dürfen **nur belegte Züge** nennen.
+4. **Austauschbarer Vertrag** (abwärtskompatibel ergänzen in `src/analysis-engine.mjs`):
    ```ts
-   // Bereits kompatibel zu src/analysis-engine.mjs, nur um optionale Metadaten ergänzt:
-   interface EngineMeta {
-     id: string;                 // z. B. "karo-alphabeta-v1" | später "stockfish-wasm"
-     label: string;              // z. B. "Karo Suchengine (Zwischenlösung)"
-     calibrated: boolean;        // false für lokale Suche, true für spätere Profi-Engine
-     supportsMultiPv: boolean;   // true (bis zu 5 Kandidaten)
-     maxDepth: number;           // 5 lokal, später konfigurierbar
+   export interface EngineMeta {
+     id: string;                // "karo-alphabeta-v1" | später "stockfish-wasm"
+     label: string;             // "Karo Suchengine (Zwischenlösung)"
+     calibrated: boolean;       // false lokal, true für kalibrierte Engine
+     supportsMultiPv: boolean;  // true
+     maxDepth: number;          // 5 lokal
    }
    ```
-   Dadurch muss beim späteren Austausch gegen Stockfish-WASM (oder eine andere Engine) **keine** UI-Komponente umgebaut werden – `calibrated: true` entfernt automatisch den „Zwischenlösung“-Hinweis und erlaubt feinere Kategorien/Texte.
 
 ---
 
-## 3. Konkreter Zielaufbau für Karo (Desktop & Smartphone)
+## 5. Mobile und Desktop-Layouts
 
-Beide Ansichten nutzen die bestehenden Karo-Tokens (`--page`, `--sidebar`, `--surface`, `--surface-raised`, `--line`, `--text`, `--muted`, `--accent`, `--accent-ink`, `--warm`, `--radius-card`, `--radius-control`) und die bestehende Brett-Farbgebung (`.cm-chessboard.karo`: hell `#d7ddc6`, dunkel `#66836b`).
+### 5.1 Breakpoints & Navigationsmodell
 
-### 3.1 Neue gemeinsame Workspace-Breite
+| Breakpoint | Breite | Globale Navigation | Workspace-Raster |
+|---|---|---|---|
+| **Desktop** | `≥ 961px` | Feste linke Sidebar (`232px`, `≤ 1100px`: `205px`) mit allen Routen (`Startseite`, `Spielen`, `Rätsel`, `Lernen`, `Eröffnungen`, `Analyse`, `Profil`, `Freunde`, unten `Einstellungen`). | `.route-view-wide { max-width: 1280px }`, **2-Spalten-Layout** (Brett links, Panel rechts). |
+| **Tablet** | `761–960px` | Kompakte Sidebar oder Top-Wechsel. | **1-Spalten-Layout** mit zentriertem Brett (max. `560px`), darunter 2-spaltige Steuerpanels. |
+| **Smartphone** | `≤ 760px` | **5-Tab-Bottom-Bar** (ersetzt die überladene 9-Item-Leiste!): **`Start`**, **`Spielen`**, **`Rätsel`**, **`Lernen`**, **`Mehr`**. Auf `Start` direkt darüber: geteilte **Sticky-CTA-Leiste** (`5 min | Spielen`). | **1-Spalten-Layout** mit vollbreitem Brett (`100vw` abzgl. min. `0–8px`), `100dvh` + `env(safe-area-inset-bottom)`. |
+| **Schmal** | `≤ 380px` | Identische 5-Tab-Bar (`min-height: 56px`, lesbare Labels). | Kompakteres Padding (`8px`), PlayerBar-Uhren `min-width: 72px`. |
 
-In `src/style.css` begrenzt `.route-view` aktuell auf `max-width: 960px` (Zeile 103). Für Desktop-Schach und -Analyse wird eine Modifikator-Klasse eingeführt:
-
-- `.route-view-wide { max-width: 1280px; }` (nur für `#view-play` und `#view-analysis`, alle übrigen Routen bleiben unverändert bei `960px`).
-
-### 3.2 Live-Schach – Desktop (`≥ 961px`)
-
-Innerhalb von `#view-play`: Wenn **keine** Online-Partie aktiv ist, zeigt der Bereich den kompakten **Spielen-Hub** (Modus-Umschalter `Online` / `Lokal` / `Bot` / `Daily`, offene Herausforderungen, aktive/letzte Partien). Sobald eine Online-Partie geöffnet ist, wechselt `#online-play-module` in den **Fokus-Spiel-Workspace** (und blendet die doppelte lokale Sektions-Leiste automatisch per `hidden` oder kompaktem Einklapp-Header aus, sofern keine lokale Partie parallel läuft).
-
-```text
-+----------------------------------------------------------------------------------+
-| Sidebar (232px) | Topbar (72px): [Spielen · Online-Partie]        [Verbindung][P]|
-|                 +----------------------------------------------------------------+
-|  Startseite     |  [Verbindungs-Banner – nur bei reconnecting/error/4001/4003]   |
-|  Spielen (akt.) |                                                                |
-|  Rätsel         |  +------------------------------+  +-------------------------+ |
-|  Lernen         |  | [Av] Gegner (Rating)   [04:12]| | Status-Pill / Modus     | |
-|  Eröffnungen    |  |      ♙♙ +2 · Verbunden       | | „Gegner am Zug“         | |
-|  Analyse        |  +------------------------------+  +-------------------------+ |
-|  Profil         |  |                              |  | Zughistorie (2-spaltig) | |
-|  Freunde        |  |                              |  |  1. e4       d6         | |
-|                 |  |      cm-chessboard (1:1)     |  |  2. Dh5      g6         | |
-|                 |  |   clamp(360px, 68vh, 640px)  |  |  ...  [|◄] [◄] [►] [►|] | |
-|                 |  |                              |  +-------------------------+ |
-|                 |  |                              |  | [Live] (nur im Rückbl.) | |
-|                 |  +------------------------------+  +-------------------------+ |
-|                 |  | [Av] Du (Rating)       [04:38]| | Aktionen:               | |
-|                 |  |      Am Zug · Verbunden      |  | [Remis] [Aufgeben]      | |
-|                 |  +------------------------------+  | [Brett drehen][Optionen]| |
-|                 |                                    | ▸ Zug per Tastatur      | |
-|                 |                                    | ▸ PGN / Analyse         | |
-|                 |                                    +-------------------------+ |
-+----------------------------------------------------------------------------------+
-```
-
-**Exakte Grid-Spezifikation (Desktop `≥ 961px`):**
-- `.live-workspace`: `display: grid; grid-template-columns: minmax(360px, min(68vh, 640px)) minmax(280px, 380px); gap: 20px; align-items: start; justify-content: center;`
-- Rechte Spalte (`.live-side`): `display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; max-height: calc(68vh + 124px);` (Brett + beide Spielerzeilen ≈ `board + 2 × 56px + 2 × 6px`).
-- **Tablet (`761px – 960px`)**: `grid-template-columns: minmax(0, 1fr);` (Brett max. `min(100%, 560px)` zentriert; Zugliste & Aktionen darunter in 2-Spalten-Raster).
-
-### 3.3 Live-Schach – Smartphone (`≤ 760px`)
-
-Während einer **aktiven Online-Partie** aktiviert `online-ui.mjs` eine Klasse `data-live-focus="true"` auf `#view-play` (mit explizitem `← Lobby`-Link oben links, sodass der Nutzer jederzeit sofort zur Lobby/Navigation zurückkehrt):
-- Topbar wird schlank (`height: 48px`): `[← Lobby]  Karo  [Verbindungs-Punkt/Icon]  [P]`.
-- `#play-page-title` und `.page-lead` sind im Fokusmodus `hidden` (das `h1` bleibt für Screenreader via `.sr-only` erreichbar!).
-- Die globale `.mobile-nav` bleibt erreichbar **oder** wird im Fokusmodus durch die schlanke 5-Button-Spiel-Aktionsleiste überlagert (beim Verlassen über `← Lobby` sofort wieder normal).
+### 5.2 Smartphone-Startseite & `Mehr`-Sheet (`390×844`)
 
 ```text
-+--------------------------------------+  390px Breite
-| [← Lobby]      Karo       [●]   [P]  |  48px
 +--------------------------------------+
-| [Banner nur bei Reconnect / Fehler]  |  (0px wenn stabil)
+| [Av] 5      K Karo        [Bell] [⚙] |  Topbar (52px)
 +--------------------------------------+
-| 1. e4  d6  2. Dh5  g6  3. De5  dxe5  |  36px  (horizontal scroll, snap)
-+--------------------------------------+
-| [Av] Gegner (Rating) ♙+2     [04:12] |  48px  (Spielerzeile kompakt)
-+--------------------------------------+
+| [Taktikaufgaben]   [Fortschr.] [Lös.]|  Kompakte Aufgaben-Karte
 |                                      |
+| Bewertungen                          |
+| [⚡Blitz] [⏱Schnell] [•Bullet] [☀Tag]|  Horizontal scrollbare Kacheln
 |                                      |
-|       cm-chessboard (100% - 8px)     |  382×382px (aspect-ratio: 1)
-|           (touch-action: none)       |
+| Freunde online                       |
+| [Av Mia] [Av Jonas] [Av ...]  [Forder]| Horizontal scrollbare Avatare
 |                                      |
+| Spielverlauf (24)           Genauig. |
+| [⚡] Mia (1420)      [+]  84,0       |  Einzeilige kompakte Zeilen
+| [⏱] Jonas (1380)    [-]  71,5       |
+| [⚡] Lea (1505)      [=]  79,2       |
 +--------------------------------------+
-| [Av] Du (Rating) · Am Zug    [04:38] |  48px  (aktive Uhr betont)
+| [ ⚡ 5 min ▾ ]  [      Spielen     ] |  Sticky Split-CTA-Bar (54px)
 +--------------------------------------+
-| [Rückblick-Banner + „Zur Live-Pos.“] |  (nur wenn nicht live)
-+--------------------------------------+
-| [Optionen] [Drehen] [◄] [►] [Live/≡] |  56px + env(safe-area-inset-bottom)
+| Start | Spielen | Rätsel | Lernen|Mehr|  5-Tab-Nav (60px + safe-area)
 +--------------------------------------+
 ```
 
-**Höhenbudget auf `390×844` (iPhone-Referenz) & `360×640` (kompakt):**
-- `390×844`: `48 + 36 + 48 + 382 + 48 + 56 = 618px` → passt **vollständig ohne Scrollen** über den Fold, selbst mit Browser-Adressleiste und `safe-area-inset-bottom`!
-- `360×640`: Brett wird über `width: min(100%, calc(100dvh - 250px))` zentriert verkleinert, sodass Uhren und Bottom-Bar **immer** sichtbar bleiben.
+**`Mehr`-Sheet (`<dialog>` Bottom-Sheet bzw. Vollflächen-Drawer auf Mobil)**:
+- **Konto**: `Profil`, `Freunde`, `Benachrichtigungen` (mit Zähler-Badge), `Einstellungen`
+- **Lernen & Werkzeuge**: `Analyse`, `Eröffnungen`, `Turniere`, `Lokal am Gerät`
+- Aktive Route ist klar markiert (`aria-current="page"`).
 
-### 3.4 Partieanalyse – Desktop (`≥ 961px`)
-
-```text
-+----------------------------------------------------------------------------------+
-| Sidebar (232px) | Topbar (72px): [Analyse]           [← Zur Partie*] [P]         |
-|                 +----------------------------------------------------------------+
-|  ...            |  [Kompakte Info-Leiste: Weiß vs. Schwarz · Ergebnis · Engine-  |
-|  Analyse (akt.) |   Hinweis „≈ Lokale Suche (Zwischenlösung)“]                   |
-|                 |                                                                |
-|                 |  +----+-------------------------+  +-------------------------+ |
-|                 |  |    | [Weiß / Schwarz oben]   |  | Tabs:                   | |
-|                 |  | E  |                         |  | [Züge][Engine][Überbl.] | |
-|                 |  | v  |   cm-chessboard (1:1)   |  | [Editor][PGN/FEN]       | |
-|                 |  | a  |   + Arrows + Markers    |  +-------------------------+ |
-|                 |  | l  |  clamp(340px,64vh,600px)|  | Aktiver Zug / Erklärung | |
-|                 |  |    |                         |  | [≈ -1.20 | ?! Ungenau]  | |
-|                 |  |    | [Brett drehen · Pfeile] |  | „Bester Suchzug: Nf3“   | |
-|                 |  +----+-------------------------+  +-------------------------+ |
-|                 |                                    | Zughistorie + Varianten | |
-|                 |  +------------------------------+  |  1. e4       e5         | |
-|                 |  | [|◄] [◄] [►] [►|] [Auto ■/▶] |  |  2. Nf3  Nc6 (2...d6)   | |
-|                 |  +------------------------------+  |  ...                    | |
-|                 |  | SVG-Bewertungsgraph (klickb.)|  | ▸ Notizen & Markierung  | |
-|                 |  +------------------------------+  +-------------------------+ |
-+----------------------------------------------------------------------------------+
-(* „← Zur Partie“ nur sichtbar, wenn Analyse direkt aus einer Live-/Lokalpartie geöffnet wurde)
-```
-
-**Exakte Grid-Spezifikation (Desktop `≥ 961px`):**
-- `.analysis-workspace`: `display: grid; grid-template-columns: minmax(368px, calc(min(64vh, 600px) + 34px)) minmax(320px, 420px); gap: 20px; align-items: start; justify-content: center;`
-- Linke Spalte (`.analysis-board-col`):
-  - Obere Zeile `.analysis-board-row`: `display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: stretch;` (26px vertikaler `EvalBar` exakt in Brett-Höhe!).
-  - Darunter Transportleiste (`|◄`, `◄`, `►`, `►|`, `Brett drehen`, `Pfeile an/aus`, `Auto-Analyse`) und kompakter, klickbarer `EvalGraph` (`height: 76px`).
-- Rechte Spalte (`.analysis-side`): Tabbed Panel mit maximal **einem** sichtbaren Arbeitskontext gleichzeitig – verhindert endloses vertikales Scrollen!
-
-### 3.5 Partieanalyse – Smartphone (`≤ 760px`)
+### 5.3 Live-Partie – Smartphone (`390×844`, `data-live-focus="true"`)
 
 ```text
-+--------------------------------------+  390px Breite
-| [← Zur Partie*] Analyse     [Drehen] |  48px
 +--------------------------------------+
-| ≈ +0.40  ███████████░░░░░░░  Tiefe 3 |  26px  (horizontaler EvalBar!)
+| [← Lobby]    K Karo         [•] [Av] |  44px (schlank)
++--------------------------------------+
+| 1. e4 e5  2. Sf3 Sc6  3. Lb5 ...     |  34px MoveStrip (Snap-Scroll)
++--------------------------------------+
+| [Av] Gegner (1420) ♙+1     [ 04:12 ] |  52px PlayerBar (oben)
 +--------------------------------------+
 |                                      |
-|       cm-chessboard (100% - 8px)     |  382×382px (+ Pfeile/Marker)
+|         cm-chessboard (1:1)          |  390px (100% Breite!)
+|         Hell #eeeed2 / #769656       |
 |                                      |
 +--------------------------------------+
-| [|◄]  [◄]  [►]  [►|]  [Pfeile] [≈]   |  46px  (Transportleiste)
+| [Av] Du (1450)  Am Zug     [ 04:38 ] |  52px PlayerBar (unten)
 +--------------------------------------+
-| [Züge] [Engine] [Überbl.] [Mehr ▾]   |  42px  (Sticky Tab-Leiste)
+| [☰Opt] [↻Dreh] [◄] [►] [Live]        |  58px 5-Slot-Bar (+ safe-area)
 +--------------------------------------+
-| Aktive Tab-Karte (scrollt innerhalb) |
-|  · Erklärungskarte für aktuellen Zug |
-|  · Zugliste / Varianten / Graph / IO |
+Summe: 44 + 34 + 52 + 390 + 52 + 58 = 630px  → passt selbst auf 360×640 / 390×844 komplett ohne Scrollen!
+```
+
+*(Auf sehr kleinen Displays `≤ 680px` Höhe reduziert sich die PlayerBar auf `46px`, MoveStrip auf `30px` und das Brett skaliert über `min(100vw, calc(100dvh - 210px))`.)*
+
+### 5.4 Live-Partie – Desktop (`≥ 961px`, z. B. `1280×900`)
+
+```text
++------------------------------------------------------------------------------+
+| Sidebar  | Topbar (60px): [← Lobby] Spielen · Online-Partie        [•] [Av]  |
+| (232px)  +-------------------------------------------------------------------+
+|          | [Optional: Verbindungs-Banner nur bei Problem]                    |
+| Start    |                                                                   |
+| Spielen* |  +----------------------------+   +----------------------------+  |
+| Rätsel   |  | [Av] Gegner (1420) [04:12] |   | Blitz 5 min · Gegner am Zug|  |
+| Lernen   |  |      ♙+1                   |   +----------------------------+  |
+| Eröffn.  |  +----------------------------+   |  1. e4       e5            |  |
+| Analyse  |  |                            |   |  2. Sf3      Sc6           |  |
+| Profil   |  |     cm-chessboard (1:1)    |   |  3. Lb5      a6            |  |
+| Freunde  |  | clamp(380px, 70vh, 660px)  |   |  ...                       |  |
+|          |  |                            |   |  [|◄] [◄] [►] [►|] [Live]  |  |
+|          |  +----------------------------+   +----------------------------+  |
+|          |  | [Av] Du (1450)     [04:38] |   | [Remis]   [Aufgeben]       |  |
+|          |  |      Am Zug                |   | [Brett drehen] [Optionen]  |  |
+|          |  +----------------------------+   | ▸ Zug per Tastatur         |  |
+| Einst.   |                                   +----------------------------+  |
++------------------------------------------------------------------------------+
+```
+
+**CSS-Grid-Formel**:
+- `.live-workspace`: `display: grid; grid-template-columns: minmax(380px, min(70vh, 660px)) minmax(300px, 380px); gap: 20px; align-items: start; justify-content: center;`
+- Rechte Spalte: `display: grid; grid-template-rows: auto minmax(220px, 1fr) auto; gap: 12px; max-height: calc(70vh + 124px);`
+
+### 5.5 Partieanalyse – Smartphone (`390×844`) & Desktop (`≥ 961px`)
+
+**Smartphone (`≤ 760px`)**:
+```text
++--------------------------------------+
+| [← Zur Partie]  Analyse      [↻] [→] |  44px
++--------------------------------------+
+| [█████████████░░░░░░░░░░░]  ≈ +1.4   |  20px horizontaler EvalBar
++--------------------------------------+
+|         cm-chessboard (1:1)          |  382px (inkl. Arrows + Badge)
++--------------------------------------+
+| [Avatar] (● Spricht…)                |  Kompakte Coach-Sprechblase
+| (!!) 14. Txe6!  Brillanter Zug       |  immer direkt unter dem Brett!
+| Ehrliche Erklärung + Besser-Tipp...  |
+| Zug 27 / 64   [< Zurück] [Nächster >]|
++--------------------------------------+
+| [Bericht*] [Züge] [Engine] [Ed./PGN] |  Tab-Leiste (44px)
+| → Aktiver Tab-Inhalt (scrollt frei)  |
 +--------------------------------------+
 ```
 
-**Besonderheit Mobil**: Der vertikale `EvalBar` wechselt ab `≤ 760px` automatisch auf einen **26px hohen horizontalen Balken direkt über dem Brett** (mit Text `≈ +0.40` links und `Tiefe 3` rechts) – so bleibt die volle Brettbreite von `382px` erhalten!
+**Desktop (`≥ 961px`)**:
+```text
++------------------------------------------------------------------------------+
+| Sidebar  | Topbar: [← Zur Partie]  Partieanalyse   [Näherung · lokale Suche] |
+| (232px)  +-------------------------------------------------------------------+
+|          |  +---+------------------------+   +----------------------------+  |
+|          |  |   |                        |   | [Bericht*][Züge][Eng][PGN] |  |
+|          |  | E |                        |   +----------------------------+  |
+|          |  | v |                        |   | [Av] Coach-Sprechblase     |  |
+|          |  | a |   cm-chessboard (1:1)  |   | Zug 27/64 [<] [Nächster >] |  |
+|          |  | l | clamp(380px,70vh,660px)|   +----------------------------+  |
+|          |  | B |  (Arrows + Badge)      |   | Weiß 78% | Schwarz 65% ≈   |  |
+|          |  | a |                        |   | EvalGraph (klickbar)       |  |
+|          |  | r |                        |   | Schlüsselmomente / Zähler  |  |
+|          |  +---+------------------------+   +----------------------------+  |
+|          |  | [|◄] [◄] [►] [►|] [↻] [↗] |                                   |
++----------+-------------------------------------------------------------------+
+```
+
+**CSS-Grid-Formel (Desktop)**:
+- `.analysis-workspace`: `display: grid; grid-template-columns: minmax(400px, calc(min(70vh, 660px) + 38px)) minmax(320px, 420px); gap: 20px; align-items: start; justify-content: center;`
+- `.karo-analysis-stage`: `display: flex; gap: 10px; align-items: stretch;` (Desktop: vertikal `28px` EvalBar; Mobil `≤ 760px`: `flex-direction: column;` → horizontal `20px` EvalBar über dem Brett).
 
 ---
 
-## 4. Beschreibung der einzelnen UI-Komponenten
+## 6. Komponenten, Farben, Abstände und Interaktionen
 
-Alle Komponenten werden als schlanke Vanilla-ES-Modul-Funktionen/Renderer im Stil von `src/online-ui.mjs` und `src/analysis-ui.mjs` umgesetzt – **ohne Framework, ohne Build-Änderung außer ggf. neuer Datei in `scripts/build-web.mjs`**.
+### 6.1 Abstands- & Größenraster
 
-### 4.1 Live-Schach-Komponenten
-
-#### A. `Spielen-Hub` (wenn keine Online-Partie im Fokus)
-- **Zweck**: Aufgeräumter Einstieg in `#view-play`, ersetzt das jetzige Untereinander aus langem Online-Block + langem Lokal-Block.
-- **Aufbau**:
-  - Segmentierte Modus-Auswahl: `Online` (Standard, wenn angemeldet) · `Lokal` · `Bot` · `Daily` · `Turnier`.
-  - Bei `Online`:
-    - Primärkarte **„Freund herausfordern“** mit: Freund-Auswahl (zeigt Präsenz-Status `Online` / `Im Spiel` / `Offline` aus `GET /api/v1/social`), **Zeitkontroll-Grid** (gleiche Struktur wie im Video: Bullet `1+0 / 1+1 / 2+1`, Blitz `3+0 / 3+2 / 5+0`, Rapid `10+0 / 10+5 / 15+10`, `Eigene`), Farbwahl (`Zufällig / Weiß / Schwarz`), CTA `Herausforderung senden`.
-    - **Eingehende Herausforderungen** (prominent, oben, `Annehmen` primär / `Ablehnen` sekundär).
-    - **Ausgehende Herausforderungen** (`Warte auf Annahme · läuft ab in MM:SS`, Button `Zurückziehen`).
-    - **Laufende & letzte Online-Partien** (kompakte Karten: Gegner, Farbe, Zeitkontrolle, Status, `Fortsetzen` bzw. `Ansehen` + `Analyse`).
-  - Bei nicht angemeldetem Nutzer: Ruhige Hinweiskarte mit `Zum Profil / Anmelden` und direktem Wechsel auf `Lokal` / `Bot`.
-
-#### B. `PlayerBar` (Gegner oben, eigener Spieler unten)
-- **Datenquelle**: `snapshot.white` / `snapshot.black`, `snapshot.connected`, `snapshot.remaining`, `snapshot.turn`, `snapshot.fen`, optional `rating` (Fallback: nichts anzeigen, **keine** erfundenen Zahlen!).
-- **Aufbau** (einzeilig/kompakt, `min-height: 48px`, `padding: 6px 10px`):
-  - Links: Avatar-Quadrat (`32×32`, zeigt `avatarKey` oder Initiale, **niemals** Flagge erzwingen) + kleiner Verbindungs-Punkt (`connected[color]`, mit Screenreader-Text `verbunden` / `getrennt`).
-  - Mitte: Anzeigename (einzeilig mit `ellipsis`) + optional Rating `(1520)` + Unterzeile: Materialvorteil (z. B. geschlagene Figuren als Unicode/Mini-Icons + `+3`) **oder** Textstatus (`Am Zug`, `Im Schach`, `Getrennt`).
-  - Rechts: **Uhr-Box** (`min-width: 78px`, `font-variant-numeric: tabular-nums`, `font-weight: 700`).
-    - Inaktiv: `--surface-soft`, `--muted`.
-    - Aktiv: `--surface-raised`, `1px solid var(--accent)`, `--text`, kleines Uhr-Icon.
-    - Zeitnot (`< 20 s`): Rahmen/Text `--warm` + `aria-live="polite"` einmalig bei Unterschreiten von `20 s` und `10 s` (nicht jede Sekunde!).
-    - Format: `M:SS` (ab `< 10 s` optional `0:09.4` in 100-ms-Schritten nur im eigenen lokalen Display-Intervall; serverautoritativ bleibt `ms`).
-
-#### C. `MoveStrip` (Mobil) & `MoveListPanel` (Desktop)
-- **Funktion**: Zeigt die gespielten Züge aus `snapshot.events.filter(e => e.type === "move")`.
-- **View-Cursor (`viewPly`)**:
-  - Standard `viewPly = null` (= folgt automatisch dem Live-Zug `moves.length`).
-  - Klick auf einen Zug oder `Zurück`/`Vor` setzt `viewPly` lokal auf einen früheren Halbzug (`0 .. moves.length`). Das Brett zeigt dann **nur lesend** diese historische Stellung (Zugeingabe gesperrt!).
-  - Ein ruhiges Inline-Banner unter dem Brett (bzw. im rechten Panel) meldet: `Rückblick: Zug 5 von 12 · Live-Partie läuft weiter` + Button **`Zur Live-Stellung`**.
-  - Trifft ein neuer Gegnerzug ein, während `viewPly !== null`, springt die Anzeige **nicht** abrupt weg; stattdessen zeigt der Button `Zur Live-Stellung (neu)`.
-- **Mobil (`MoveStrip`)**: Einzeilig, `overflow-x: auto`, `scroll-snap-type: x proximity`, aktueller Halbzug zentriert via `scrollIntoView({ block: "nearest", inline: "center" })`.
-- **Desktop (`MoveListPanel`)**: Zweispaltige Tabelle (`Zugnr. | Weiß | Schwarz`), `overflow-y: auto`, sticky Header, kompakte Transportleiste unten (`|◄`, `◄`, `►`, `►|`).
-
-#### D. `GameActionBar` & `GameOptionsDialog`
-- **Desktop**: Direkte Buttons unter der Zugliste: `Remis anbieten` / (`Remis annehmen` + `Ablehnen` bei eingehendem Angebot), `Remis reklamieren` (nur wenn `rules.status().claimable`), `Abbruch` (nur bei `moves.length === 0`), `Aufgeben`, `Brett drehen`, plus aufklappbar `Zug per Tastatur` und `PGN / Analyse`.
-- **Mobil**: Schlanke 5-Slot-Leiste unten (`min-height: 56px`):
-  1. `Optionen` (öffnet `<dialog id="online-options-dialog">` als Bottom-Sheet mit: Remis anbieten/reklamieren, Abbrechen, Aufgeben, Zug per Tastatur öffnen, Ton an/aus, Koordinaten an/aus, PGN kopieren, Neu synchronisieren)
-  2. `Drehen` (Brett drehen)
-  3. `◄` (einen Halbzug zurück)
-  4. `►` (einen Halbzug vor)
-  5. `Live` (nur sichtbar wenn `viewPly !== null`, sonst dezent `Züge` zum Öffnen eines kompakten Zughistorie-Sheets)
-- **Wichtige Verbesserung**: `window.confirm(...)` in `src/online-ui.mjs` (Zeilen 601 & 614) durch ein eigenes, tastaturbedienbares In-App-`<dialog id="online-confirm-dialog">` ersetzen (funktioniert auch in strengen iFrames und passt optisch zu Karo).
-
-#### E. `ConnectionBanner`
-Fünf klar unterschiedene Zustände (Farbe + Icon + Text):
-| Zustand | Auslöser | UI |
+| Kategorie | Wert | Anwendung |
 |---|---|---|
-| `open` | WS offen | Kein Banner. Nur ruhiger grüner/akzentuierter Indikator-Punkt in Topbar/PlayerBar. |
-| `connecting` | Initialer Aufbau | Dezenter Hinweis in Statuszeile: `Verbinde mit Spielraum …` |
-| `reconnecting` | Abbruch mit Backoff (1 s → 15 s) | Kompaktes Warn-Banner (`--warm`-Rand): `Verbindung unterbrochen · Neuer Versuch …` + Button `Sofort neu verbinden`. Brett-Interaktion gesperrt (kein Scheinzug!). |
-| `error` (`4001`/`4003`/`4009`) | Session abgelaufen / kein Zugriff / zu viele Tabs | Klares Banner mit Handlungslink (`Erneut anmelden` / `Zur Lobby` / `Erneut öffnen`). **Kein** Auto-Reconnect (wie im letzten Review bereits gefixt). |
-| `opponent_offline` | `snapshot.connected[opp] === false` | Kein Fehler-Banner, nur ruhiger Hinweis in Gegner-`PlayerBar`: `Getrennt · Uhr läuft weiter`. |
+| Basis-Einheit | `4px` | Raster für alle Abstände (`4`, `8`, `12`, `16`, `20`, `24`, `32`) |
+| Karten-Padding | `16px` Desktop / `14px` Mobil | Panels, Review-Karten, Sheets |
+| Touch-Ziel Minimum | **`44×44px`** (primäre Nav/Bar: `48–56px`) | Alle Buttons, Tabs, Zugzellen (Mobil), Dialog-Schließen |
+| Brett-Spaltenabstand | `20px` Desktop / `0–8px` Mobil | Maximiert die Brettfläche auf Smartphones |
+| Sidebar-Breite | `232px` (≤ 1100px: `205px`) | Desktop-Shell |
+| Split-CTA-Bar | `54px` + `8px` Innenabstand | Home-Screen über der 5-Tab-Nav |
+| Mobile Tab-Bar | `60px` + `env(safe-area-inset-bottom)` | 5 gleich breite Tabs (`grid-template-columns: repeat(5, 1fr)`) |
 
-#### F. `PostGameCard` (Partieende & Übergang zur Analyse)
-Erscheint als ruhige, nicht-verdeckende Karte im Seitenpanel (Desktop) bzw. als kompaktes Bottom-Overlay/Karte unter dem Brett (Mobil), **sodass das Schlussbrett sichtbar bleibt**:
-- Überschrift: Ergebnis (`Weiß gewinnt` / `Schwarz gewinnt` / `Unentschieden` / `Abgebrochen`) + Grund (`Schachmatt`, `Aufgabe`, `Zeitüberschreitung`, `Remis vereinbart`, …).
-- **Primäraktion**: **`Partie analysieren`** → ruft `queueAnalysisPgn(snapshot.pgn)` + merkt Rücksprung-Route (`#play`, `gameId`) und navigiert zu `#analysis`.
-- **Sekundäraktionen**: `Rematch anfragen`, `PGN exportieren`, `Zur Lobby`.
+### 6.2 Die 10 Zug-Klassifikations-Badges (Farbe + Symbol + Text)
 
-#### G. Chat & soziale Funktionen (bewusste Einordnung)
-- **Aktueller Befund**: In den P14-Backend-Modulen (`src/online-api.mjs`, `src/game-room-core.mjs`, `migrations/0011_online_challenges.sql`) existiert **kein** Chat-Endpunkt und keine Chat-Tabelle.
-- **Spezifikation**: **Kein Chat-Button oder Mock-Chat** im MVP ausliefern! Stattdessen in den Freunden-/Herausforderungs-Karten (`src/social-ui.mjs`) die vorhandenen Funktionen (Präsenz-Badge `Online` / `Im Spiel` / `Offline` und `Herausfordern`-Direktlink) optisch schärfen. Falls Chat später gewünscht wird, gehört er als separates, moderiertes P14+/P5-Arbeitspaket mit D1-Retention, Block-Schutz und Rate-Limit.
+Bereits in `src/style.css` (Zeilen 345–354) und `src/move-classification.mjs` angelegt – **100 % wiederverwenden** und immer mit Symbol + Label kombinieren (nie nur Farbe, WCAG 2.2 AA!):
 
----
+| Klasse | Symbol | Deutsches Label | Hintergrund | Textfarbe |
+|---|---|---|---|---|
+| `is-brilliant` | `!!` | Brillant | `#26b8a8` | `#091d1a` |
+| `is-great` | `!` | Großartig | `#5a9cf0` | `#0b1628` |
+| `is-best` | `★` | Bester Zug | `#9bd65e` | `#12200a` |
+| `is-excellent` | `✓` | Exzellent | `#77b86e` | `#0e1e0c` |
+| `is-good` | `●` | Gut | `#8da68d` | `#101a11` |
+| `is-book` | `📖` | Buchzug | `#c9a87a` | `#24190d` |
+| `is-inaccuracy` | `?!` | Ungenauigkeit | `#e6c656` | `#241d06` |
+| `is-mistake` | `?` | Fehler | `#e8944f` | `#261406` |
+| `is-miss` | `×` | Verpasste Chance | `#db6979` | `#260b10` |
+| `is-blunder` | `??` | Patzer | `#dc524d` | `#ffffff` |
 
-### 4.2 Analyse-Komponenten
+### 6.3 Tastaturkürzel, Animationen & Barrierefreiheit
 
-#### A. `EvalBar` (Bewertungsbalken)
-- **Desktop**: `26px` breit, volle Brett-Höhe, links neben dem Brett.
-- **Mobil**: `26px` hoch, volle Brett-Breite, direkt über dem Brett.
-- **Darstellung**:
-  - Zweifarbiger Balken: Weiß-Anteil `#eef2ec` (unten bei Weiß-Orientierung, dreht sich mit `flipped`), Schwarz-Anteil `#202c25` mit `1px solid var(--line)`.
-  - **Sigmoid-Mapping** (sanft, nie extrem abgeschnitten): `whitePct = 50 + 50 * Math.tanh(cp / 450)` (geclampt auf `4%..96%`; bei Matt `0%` bzw. `100%`).
-  - **Pflicht-Textlabel** (WCAG: nicht nur Farbe/Höhe!): `≈ +0.4`, `≈ -1.8`, `M3` (Matt in 3) oder `—` (noch nicht analysiert).
-  - Tooltip / `aria-label`: z. B. `"Näherungsbewertung: +0,40 Bauernwerte für Weiß (Karo Suchengine, Tiefe 3, nicht kalibriert)"`.
+- **Tastaturkürzel** (in Live-Fokus & Analyse, deaktiviert während Fokus in `<input>`/`<textarea>`/`<select>`):
+  - `ArrowLeft` / `ArrowRight`: einen Halbzug zurück / vor (in Live-Partie: `viewPly`, in Analyse: `AnalysisTree`).
+  - `Home` / `End`: Startstellung / letzter Zug (in Live-Partie: Rückkehr zur Live-Stellung).
+  - `f`: Brett drehen (`flipped`).
+  - `a`: Pfeile ein-/ausblenden (Analyse).
+  - `Escape`: aktives `<dialog>` / `Mehr`-Sheet schließen.
+- **Reduzierte Animationen** (`@media (prefers-reduced-motion: reduce)` **und** `:root[data-reduced-motion="true"]`):
+  - VS-Intro wird übersprungen.
+  - Coach-Sprechring bleibt statisch.
+  - Figurengleiten (`animationDuration: 0`), Zeitwarnung ohne Pulsieren, EvalBar ohne Transition.
+- **Fokus & Screenreader**:
+  - Klarer Fokusring (`outline: 3px solid var(--accent); outline-offset: 2px`).
+  - `aria-live="polite"` sparsam nur für: eigenen/gegnerischen Zug, Schach/Matt, Verbindungsstatuswechsel, aktiven Coach-Zugwechsel (keine Sekunden-Ansagen für laufende Uhren!).
+  - Alle `dialog`-Elemente geben den Fokus beim Schließen sauber an den auslösenden Button zurück.
 
-#### B. `AnalysisBoard` mit `Arrows` & `Markers`
-- **Bestehende Abhängigkeit nutzen**: `cm-chessboard/src/extensions/arrows/Arrows.js` + `assets/extensions/arrows/arrows.css` (bereits in `node_modules/` und `dist/vendor/`!).
-- **CSS-Ergänzung** in `index.html`: `<link rel="stylesheet" href="/vendor/cm-chessboard/assets/extensions/arrows/arrows.css" />` + eigene Karo-Farbwerte unter `.cm-chessboard.karo` (mit hoher Lesbarkeit auf `#d7ddc6` und `#66836b`):
-  - **Bester Suchzug** (`ARROW_TYPE.success`): `#2f8a4e` (leicht transparent, mit Karo-Akzent-Kontrast)
-  - **Zweiter Kandidat** (`ARROW_TYPE.info`): `#4c7ca8`
-  - **Letzter gespielter Zug / Bedrohung** (`ARROW_TYPE.warning`): `#d99a38`
-  - **Grobe Gefahr / Patzer-Kontext** (`ARROW_TYPE.danger`): `#c85a4a`
-- **Karten-/Schalterkontrolle**: Toggle `Pfeile` (`an/aus`, Standard: `an`), damit das Brett auf Wunsch komplett ruhig bleibt.
-- **Persistent Instance**: Brett **einmal** pro Mount erstellen und bei Zugwechsel `board.setPosition(fen, animate)` + `removeMarkers()`/`removeArrows()` aufrufen statt `board.destroy()`. Nur bei Orientierungswechsel `board.setOrientation(...)` nutzen.
+### 6.4 Zustände & Interaktionsfeedback
 
-#### C. `EngineControlCard` (Tab „Engine“)
-- Kopfzeile: Engine-Name (`localSearchInfo.name` bzw. künftiges `meta.label`) + Badge **`Näherung · nicht kalibriert`** (sobald `meta.calibrated === false`).
-- Steuerung:
-  - Suchtiefe (`1..5`), Zeitlimit (`300 ms / 700 ms / 1,5 s / 3 s`).
-  - Buttons: `Jetzt analysieren` / `Abbrechen`.
-  - Schalter: **`Auto-Analyse beim Blättern`** (Standard: `aus` bei Vollpartie-Durchlauf, `an` bei Einzelstellung – behebt das ständige Worker-Abbrechen aus Zeile 80 von `src/analysis-ui.mjs`).
-  - Button **`Ganze Partie durchsuchen (lokal)`** → sequentieller Worker-Lauf über alle Halbzüge der Hauptvariante mit Fortschrittsbalken (`Zug 12 / 48 · Abbrechen`). Nutzt **dieselbe** `AnalysisEngine.analyze()`-Methode und schreibt pro Knoten `engineEvaluation` + `engineCandidates` in `AnalysisTree`.
-- **Kandidatenzüge-Liste** (`Multi-PV`, bis zu 5 Züge):
-  - Jede Zeile: `#1  Nf3  ≈ +0.45` (klickbar → spielt Zug im `AnalysisTree` aus; Hover auf Desktop → temporärer Sekundärpfeil auf dem Brett!).
-
-#### D. `MoveClassificationBadge` & `MoveExplanationCard`
-- **Berechnung** (rein deterministisch in einer neuen kleinen Hilfsfunktion, z. B. `src/analysis-review.mjs` – ohne KI, ohne LLM, ohne Halluzinationen):
-  - Vergleicht `evalBefore` (bester Suchzug aus Ausgangsknoten) und `evalAfter` (Bewertung nach gespieltem Zug), jeweils aus Sicht des ziehenden Spielers.
-  - Liefert `{ tier, symbol, label, deltaCp, bestSan }`:
-    - `best`: `★` · `Bester Suchzug` (gespielter Zug === `bestMove.san` oder `Δ ≤ 0.05`)
-    - `solid`: `✓` · `Solide` (`Δ ≤ 0.35`)
-    - `inaccuracy`: `?!` · `Ungenau` (`0.35 < Δ ≤ 1.00`)
-    - `mistake`: `?` · `Fehler` (`1.00 < Δ ≤ 2.50`)
-    - `blunder`: `??` · `Patzer` (`Δ > 2.50` oder Wechsel zu Matt gegen dich)
-    - `unscored`: `·` · `Noch nicht bewertet`
-  - **Farbe + Form/Zeichen + Text**: Jedes Badge kombiniert ein eigenes Symbol, ein kurzes Label und einen dezenten Farbton (`--accent`, `--muted`, `#d9b44a`, `--warm`, `#e07060`) – WCAG-2.2-AA-konform.
-- **Erklärungskarte** über der Zugliste (immer für den aktuellen Knoten sichtbar):
-  - Zeile 1: Zug (z. B. `3. De5`) + Badge (`?? Patzer`) + `Δ ≈ -8,40`
-  - Zeile 2 (regelbasierte Kurzbegründung):
-    - *Wenn bester Suchzug*: `Entspricht dem besten Vorschlag der lokalen Suche.`
-    - *Wenn Abweichung*: `Die lokale Suche (Tiefe 2) bevorzugte stattdessen 3. Nf3 (≈ +0,35).` + Button **`Alternative ansehen`** (fügt den Zug als Nebenvariante im `AnalysisTree` ein oder springt dorthin!).
-    - *Zusätzliche Schachfakten (aus `chess.js`)*: z. B. `„Schlägt Dame (+9 Material)“`, `„Gibt Schach“`, `„Rochade“`, `„Endet in Schachmatt“`.
-  - Fußzeile (klein, `--quiet`): `Hinweis: Lokale Alpha-Beta-Suche – keine kalibrierte Engine-Analyse.`
-
-#### E. `VariantTreePanel` (Tab „Züge“)
-- **Hauptvariante**: Klassisch zweispaltig (`Zugnr. | Weiß | Schwarz`), pro Halbzug kompaktes Mini-Badge (`?!`, `?`, `??` – erst nach Bewertung).
-- **Nebenvarianten**: Direkt unter dem Abzweig als eingerückte, abgrenzbare Chips/Zeilen (`(2... d6 · Nebenvariante)`), mit optionalem `name`.
-- **Aktionen für den aktiven Knoten**: `Zur Hauptvariante machen` (`tree.promote`), `Variante löschen` (`tree.remove`).
-- **Aufklappbarer Block „Anmerkungen & Feldmarkierungen“**: Bestehende Felder `name`, `comment`, `marks` (`[%csl Ge4,Rd5]`), `evaluation` (manuell `-20..20`), Button `Anmerkungen speichern`. *(Bestehendes Regex- und PGN-Format bleibt 100 % erhalten!)*
-
-#### F. `EvalGraph` & `SummaryPanel` (Tab „Überblick“)
-- **Klickbarer `EvalGraph`** (SVG, `viewBox="0 0 600 96"`):
-  - Horizontale Null-Linie (`0.00`), dezente Hilfslinien (`±2`, `±5`), gefüllte Fläche (Weiß oberhalb, Schwarz unterhalb) + Linie.
-  - Markierte Punkte für `??` / `?`-Schwankungen.
-  - Vertikaler Cursor zeigt den aktuellen Halbzug (`tree.cursor`).
-  - **Klickbar** (Pointer & Tastatur-Range-Slider-Alternative direkt darunter/im Kontext), springt per `tree.go(nodeId)` direkt zur Stellung!
-- **Zusammenfassungs-Karte** (Tab „Überblick“):
-  - Header: `Weiß` vs. `Schwarz` · Ergebnis · Zuganzahl · Eröffnung (falls aus `tree.headers.Opening` oder exaktem `openings-data.mjs`-Präfix matchbar).
-  - **Zähler-Tabelle** (ohne erfundene Genauigkeits-%!):
-    - Spalten: `Kategorie` | `Weiß` | `Schwarz`
-    - Zeilen: `Bester Suchzug`, `Solide`, `Ungenau`, `Fehler`, `Patzer`, `Bewertete Züge`.
-  - **„Größte Wendepunkte“**: Top-3-Züge mit größtem `Δ` (klickbar → springt direkt zum Zug).
-  - Klarer Hinweis-Satz: `Auswertung basiert auf der lokalen Karo-Suchengine (Tiefe X, Näherungswerte).`
-
-#### G. `PositionEditorDrawer` & `PgnIoDrawer` (Tabs „Editor“ & „PGN/FEN“)
-- Vollständige Wiederverwendung der bestehenden Funktionen (`fenEditor`, `editorFen`, `importPgn`, `exportPgn`, Multi-Game-Auswahl, Datei-Upload ≤ 1 MB, Kopierfunktion).
-- **Wichtige Test-Kompatibilität**: Siehe Abschnitt 8.1 – alle bestehenden Button-Texte (`PGN laden`, `PGN exportieren`, `Leeres Brett`, `Stellung übernehmen`, `Bearbeitung abbrechen`) und `textarea[placeholder]` beibehalten!
+- **Zeitauswahl**: Antippen öffnet sofort das Bottom-Sheet; Klick auf Zeitfeld hebt den Rahmen grün hervor; `Übernehmen` aktualisiert den Button im Spielen-Hub und auf der Startseite synchron.
+- **Zugabgabe (Live)**: Drag & Drop sowie Tap-to-Move (`Quelle` → `Ziel` mit ruhigen Zielfeld-Punkten). Unzulässiger Zug zeigt kurzes rotes Feld-Feedback ohne Alert-Popup.
+- **Coach-Sprachausgabe**: Startet automatisch beim Zugwechsel im Review (`coachAutoSpeak: true`). Keine `Vorlesen`-Taste; laufende Wiedergabe ist dezent über den pulsierenden Avatar-Ring + `.karo-coach-live-dot` (`Spricht …`) erkennbar.
 
 ---
 
-## 5. Interaktionen, Tastatursteuerung und Animationen
+## 7. Wiederverwendbare vorhandene Komponenten
 
-### 5.1 Tastaturbedienung (durchgängig, WCAG 2.2 AA)
-| Kontext | Taste | Aktion |
+| Datei | Vorhandener Nutzen | Wiederverwendung / Rolle |
 |---|---|---|
-| Live-Partie & Analyse | `ArrowLeft` / `ArrowRight` | Ein Halbzug zurück / vor (in Live-Partie: lokaler Rückblick) |
-| Live-Partie & Analyse | `Home` / `End` | Ausgangsstellung / letzter Zug (Live-Stellung) |
-| Analyse | `f` | Brett drehen (`flipped`) |
-| Analyse | `a` | Pfeile ein-/ausblenden |
-| Dialoge | `Escape` | Schließt Promotion-/Options-/Bestätigungs-Dialog und gibt Fokus an auslösenden Button zurück |
-| Brett-Zugauswahl | Bestehendes Formular (`Von` / `Nach` / `Umwandlung`) | Bleibt in beiden Modi erhalten (im Live-Modus innerhalb `▸ Zug per Tastatur`) |
+| `src/online-game-state.mjs` | Reine autoritative Spielzustand-Logik (`createGameState`, `restoreRules`, `clockAt`, `applyGameAction`) | **Unverändert weiterverwenden.** |
+| `src/online-protocol.mjs` | Zeitvorgaben, Protokoll-/Fehlercodes (`4001`, `4003`, `4009`) | **Unverändert weiterverwenden** (Basis für `Zeit wählen`-Sheet & `ConnectionBanner`). |
+| `src/online-ui.mjs` | Online-Lobby, WebSocket-Reconnection, Zugabgabe, `liveMoveBadges`, `Partie analysieren`-Übergang | **Gezielt umbauen** (kein Neubau): persistentes Brett, `PlayerBar`, `MoveStrip`, `viewPly`, `<dialog>` statt `window.confirm`, Fokusmodus. |
+| `src/chess-ui.mjs` | Bereits persistentes Brett, `PlayerBar`, Coach-Strip für Lokal/Bot | **Referenz & Baustein** für persistente `cm-chessboard`-Handhabung und `PlayerBar`. |
+| `src/analysis-ui.mjs` | Persistentes Brett, `Arrows`, `Markers`, `EvalBar`, `EvalGraph`, Game Review ab **Zug 1**, Coach-Bubble mit automatischer Sprache, Tastatur `←`/`→` | **Weiterverwenden & verfeinern**: mobiles horizontales `EvalBar`, 4-Tab-Panel, `← Zur Partie`, `Home`/`End`/`f`/`a`. |
+| `src/analysis-engine.mjs` | Worker-Client (`AnalysisEngine`, `localSearchInfo`) | **Beibehalten**; nur abwärtskompatibel um `meta: EngineMeta` ergänzen. |
+| `src/analysis-search.mjs` | Lokale Alpha-Beta-Suche (Tiefe `1..5`) | **Unverändert** (weiterhin ehrlich als Näherung markiert). |
+| `src/analysis-tree.mjs` | Variantenbaum & Navigation | **Unverändert weiterverwenden.** |
+| `src/analysis-pgn.mjs` | PGN-Import/-Export inkl. `[%eval]` & `MAX_PGN_BYTES` | **Unverändert weiterverwenden.** |
+| `src/ai-core.mjs` | Schneller KI-Coach (`gemini-3.5-flash-lite`, ~1,5–1,7 s/Batch), `createMoveBatchComments`, `POST /api/ai/tts` (`gemini-3.8-flash-lite-tts`), KI-Bot-Kommentare | **Unverändert weiterverwenden.** |
+| `src/coach-voice.mjs` | `CoachSpeaker`, `sharedCoachSpeaker`, `createCoachBubble`, `syncCoachBubbleSpeaking` (bereits ohne `Vorlesen`-Button!) | **Direkt im Play-Coach-Setup, Live-Bot-Spiel und in der Analyse wiederverwenden.** |
+| `src/move-classification.mjs` | Alle 10 Zug-Klassifikationen inkl. Schwellenwerte | **Unverändert weiterverwenden.** |
+| `src/board-overlays.mjs` | Zielfeld-Badges (`.karo-board-badge`) & Overlay-Positionierung | **Unverändert weiterverwenden.** |
+| `src/profile-history.mjs` & `src/profile-history-ui.mjs` | `queueAnalysisPgn()` / `takeAnalysisPgn()`, PGN-Verlauf | **Erweitern** (optional `returnTo`-Metadaten + kompaktes `Spielverlauf`-Zeilenlayout mit `+`/`-`/`=` Quadrat). |
+| `src/preferences.mjs` | `coachAutoSpeak` (Default `true`), `liveMoveBadges`, `boardCoordinates`, `sound`, `reducedMotion`, `contrast`, `fontScale` | **Unverändert weiterverwenden.** |
+| `src/social-ui.mjs` | Freunde, Einladungen, Herausforderungen (`karo-challenge-friend`) | **Optisch an `Freunde`-Reihe & `Gegen einen Freund`-Liste anpassen.** |
+| `src/local-matches.mjs` | `timePresets` & lokale Match-Logik | **Datenquelle für `Zeit wählen`-Sheet wiederverwenden.** |
+| `src/dashboard-ui.mjs` | Startseiten-Inhalte | **Auf kompakte Karten (`Taktikaufgaben`, `Bewertungen`, `Freunde`, `Spielverlauf`) ausrichten.** |
+| `cm-chessboard` (bereits installiert) | `Arrows`, `Markers`, `Accessibility`, `PromotionDialog` | **Keine neuen npm-Abhängigkeiten nötig.** |
 
-*Hinweis*: Tastaturkürzel greifen **nicht**, wenn der Fokus in `input`, `textarea` oder `select` liegt.
+---
 
-### 5.2 Animationen & Mikro-Interaktionen (dezent, `prefers-reduced-motion`-respektierend)
-In `src/style.css` existiert bereits die Unterstützung für `@media (prefers-reduced-motion: reduce)` und `:root[data-reduced-motion="true"]`. Alle neuen Effekte richten sich strikt danach:
+## 8. Notwendige Änderungen am bestehenden Projekt
 
-| Interaktion | Standard | Bei `reduced-motion` |
+Die Änderungen greifen minimalinvasiv in den bestehenden Stack ein. **Auth, WebSockets, Durable Objects, D1-Tabellen, PGN-Formate, Server-Routen (`/api/*`) und bestehende Custom-Events (`karo-auth-state`, `karo-challenge-friend`, `karo-analysis-import`, `karo-preferences-changed`) bleiben vollständig erhalten.**
+
+| Datei | Geplante Änderung | Nicht antasten / Test-Verträge |
 |---|---|---|
-| Figurenzug auf dem Brett | `cm-chessboard` `animationDuration: 180` ms (Live-Gegnerzug & Analyse-Blättern), `0` ms bei Drag-Drop | `0` ms |
-| Letzter Zug (Start + Ziel) | `MARKER_TYPE.square` (warmer Goldton `#e8bd54`, bereits in `style.css` Z. 164) | identisch |
-| Unzulässiger Zug / Rückmeldung | Kurzer `frameDanger`-Aufblitz (`280 ms`) auf dem Zielfeld + Status-Text | statische Textmeldung |
-| Schach-Warnung | `MARKER_TYPE.circleDangerFilled` hinter dem bedrohten König + Status-Text `Schach` | identisch |
-| `EvalBar`-Änderung | `transition: flex-basis 260ms ease-out` / `width 260ms ease-out` | `0ms` |
-| VS-Einblendung beim Spielstart | Optional, `700 ms` Fade-out, `pointer-events: none` | übersprungen |
-| Uhr unter `20 s` | `--warm` Text/Rahmen + ruhiges Pulsieren (`1s`) | nur Farbe + Icon, kein Puls |
-| Sound (`preferences.sound`) | Bestehender Web-Audio-Generator (Zug, Schlagen, Schach, Partieende) als wiederverwendbare kleine Helper-Funktion | nur wenn `preferences.sound === true` |
-
-### 5.3 Live-Regions (`aria-live`) ohne Screenreader-Flut
-- **Züge**: Ein einziger `role="status" aria-live="polite"`-Knoten kündigt den letzten Zug knapp an (z. B. `„Schwarz zieht e5. Du bist am Zug.“`).
-- **Schach / Spielende**: `role="alert"` bzw. `role="status"` einmalig bei Ereignis.
-- **Laufende Uhr**: **Kein** `aria-live` im Sekundentakt! Nur diskrete Meilensteine (`1 Minute`, `20 Sekunden`, `10 Sekunden`, `Zeit abgelaufen`).
-- **Engine-Fortschritt**: `aria-live="polite"` gedrosselt (max. 1× pro Sekunde bzw. pro abgeschlossener Tiefe).
+| `src/style.css` | 1. Neue Anthrazit+Grün-Tokens in `@layer tokens` (inkl. High-Contrast-Gegenwerte).<br>2. `.cm-chessboard.karo` auf `#eeeed2` / `#769656` + neue Pfeil-/Marker-Kontraste.<br>3. `.route-view-wide`, `.button-cta` (mit 3D-Unterkante), `.live-workspace`, `.player-bar` (mit Uhrkasten rechts), `.move-strip`, `.time-sheet`, `.color-segment`.<br>4. Mobile 5-Tab-`.mobile-nav` + `.home-sticky-cta` + `.more-drawer`.<br>5. Horizontales `.karo-eval-bar` für `≤ 760px` + `.analysis-tabs`. | Keine bestehenden Token-Namen löschen; `@layer`-Reihenfolge erhalten; `data-reduced-motion` & `prefers-reduced-motion` respektieren. |
+| `index.html` | 1. `.mobile-nav` von 9 Links auf **5 Tabs** (`Start`, `Spielen`, `Rätsel`, `Lernen`, `Mehr`) umstellen.<br>2. `<dialog id="more-nav-dialog">` für die ausgelagerten Routen (`Analyse`, `Eröffnungen`, `Profil`, `Freunde`, `Einstellungen`, `Turniere`) ergänzen.<br>3. `.route-view-wide` an `#view-play` und `#view-analysis`.<br>4. Sticky `.home-sticky-cta`-Leiste innerhalb von `#view-home` (nur mobil sichtbar). | Bestehende Section-IDs (`#view-play`, `#view-analysis`, `#online-play-module`, `#analysis-module`), `arrows.css`, `markers.css`, `chessboard.css` & Desktop-Sidebar beibehalten. |
+| `src/app.mjs` | Kleiner Handler für den `Mehr`-Tab (`open`/`close` `<dialog id="more-nav-dialog">`), Sync des `aria-current="page"`-Zustands auf `Mehr` für ausgelagerte Routen, optional `← Zur Partie`-Kontext. | Routing-Vertrag und Auth-Guards unverändert lassen. |
+| `src/dashboard-ui.mjs` | Umstrukturierung der Startseite nach Vorlage Video 3: `Taktikaufgaben`-Karte, `Bewertungen`-Zeile (nur echte Daten!), `Freunde`-Karussell, kompakter `Spielverlauf` (`+`/`-`/`=` Quadrat), Kopplung der Zeitpill in `.home-sticky-cta`. | Keine Promo-/Paywall-Banner, keine erfundenen Ratings. |
+| `src/online-ui.mjs` | 1. **`destroyBoard()` auf jedem `render()` entfernen** → persistente `Chessboard`-Instanz + `setPosition()`.<br>2. **Beide `window.confirm()`** (Aufgabe/Remis) durch eigenes In-App-`<dialog>` ersetzen.<br>3. Spielen-Hub + `<dialog id="time-control-dialog">` + Bot-/Coach-Setup mit `Weiß \| ? \| Schwarz`-Segment.<br>4. Fokusmodus `data-live-focus="true"` mit `← Lobby`, `PlayerBar` (Uhr rechts + Materialvorteil), `MoveStrip` (Mobil) / 2-spaltige Zugliste (Desktop), `viewPly`-Rückblick + `Zur Live-Stellung`.<br>5. 5-Slot-Mobile-Bar + `<dialog id="online-options-dialog">` + klares `ConnectionBanner` + `PostGameCard`. | `online-game-state.mjs`, `online-protocol.mjs`, WebSocket-Sequenzprüfung, `queueAnalysisPgn()`-Aufruf und alle `verification/online/*.test.mjs`-Verträge erhalten. |
+| `src/analysis-engine.mjs` | Abwärtskompatibles `meta: EngineMeta`-Feld ergänzen (`id`, `label`, `calibrated`, `supportsMultiPv`, `maxDepth`). | Bestehende Rückgabefelder & `AbortError`-Verhalten exakt beibehalten. |
+| `src/analysis-ui.mjs` | 1. Desktop-Brett auf `clamp(380px, 70vh, 660px)` vergrößern.<br>2. Horizontales `EvalBar` über dem Brett für `≤ 760px`.<br>3. Rechte Spalte in **4 Tabs** (`Bericht`, `Züge`, `Engine`, `Editor & PGN`) gliedern.<br>4. `← Zur Partie`-Link (falls `returnTo` gesetzt).<br>5. Tastaturkürzel `Home`, `End`, `f`, `a` ergänzen. | Bestehenden Zug-1-Review-Flow, **automatisches Sprechen ohne `Vorlesen`-Button**, `textarea[placeholder]` sowie exakte Button-Texte (`PGN laden`, `PGN exportieren`, `Leeres Brett`, `Stellung übernehmen`, `Bearbeitung abbrechen`) und Fehlermeldungen (`Ungültige Stellung`, `1 Partien geladen`) für `verification/analysis/browser.mjs` erhalten! |
+| `src/profile-history.mjs` & `src/profile-history-ui.mjs` | Optional `returnTo`-Metadaten beim `queueAnalysisPgn()`-Übergang speichern; kompakte `Spielverlauf`-Zeilen mit `+`/`-`/`=` Quadrat. | Abwärtskompatibilität zu bisherigen PGN-Einträgen behalten. |
+| `src/social-ui.mjs` | Kompaktes Herausfordern-Kartenlayout (`Gegen einen Freund spielen`). | `karo-challenge-friend`-Event unverändert lassen. |
+| `scripts/build-web.mjs` | Falls ein kleines reines Hilfsmodul entsteht (z. B. `src/board-helpers.mjs` für Materialberechnung & Uhrformatierung), dort eintragen. | Bestehende Asset-Kopie (inkl. Coach-Avatar!) beibehalten. |
 
 ---
 
-## 6. Bestandsanalyse & Wiederverwendungsmatrix
+## 9. Klare Implementierungsreihenfolge
 
-| Vorhandene Datei / Ressource | Status | Entscheidung für die Umsetzung |
-|---|---|---|
-| `src/online-game-state.mjs` | Sauber, autoritativ, getestet | **Unverändert wiederverwenden.** |
-| `src/online-protocol.mjs` | Sauber, getestet | **Unverändert wiederverwenden.** (Optional später um `rating`-Felder in `buildSnapshotMessage` ergänzen, falls API Ratings liefert.) |
-| `src/online-api.mjs` | Sauber, inkl. Review-Fix (`try/catch` bei Raum-Init) | **Beibehalten.** Optionales kleines Follow-up: Ratings aus `rating_pools` in `GET /api/v1/online/games/:id` ergänzen (Fallback `null`, UI zeigt dann einfach kein Rating). |
-| `src/online-ui.mjs` | Funktioniert, aber überladenes Formular + `board.destroy()` auf jedem Snapshot + `window.confirm` | **Gezielt umbauen** (gleiche Modul-Exports `initOnlinePlay` / `pauseOnlinePlay`, gleiches `#online-play-module` und gleiche Events `karo-auth-state` / `karo-challenge-friend`): Fokus-Workspace, persistente `Chessboard`-Instanz, `PlayerBar`, `MoveStrip`, `viewPly`-Rückblick, In-App-Dialoge, `PostGameCard`. |
-| `src/analysis-engine.mjs` | Sauberer Worker-Contract | **Erweitern (abwärtskompatibel)**: `meta`-Objekt (`id`, `label`, `calibrated`, `supportsMultiPv`, `maxDepth`) hinzufügen, `AnalysisEngine`-API nicht brechen. |
-| `src/analysis-search.mjs` | Alpha-Beta Tiefe 1–5 | **Unverändert lassen.** |
-| `src/analysis-worker.mjs` | Schlanker Worker-Wrapper | **Unverändert lassen** (optional später zweiter Worker-Provider registrierbar). |
-| `src/analysis-tree.mjs` | Baum, FEN-Editor, getestet | **Unverändert lassen** (Knoten speichern bereits `engineEvaluation`, `engineCandidates`, `engineTerminal`, `comment`, `marks`, `name`, `evaluation`). Optional ein Feld `review: null` (nicht-persistiert) bzw. direkt aus `engineEvaluation` ableiten. |
-| `src/analysis-pgn.mjs` | Vollständiger Import/Export inkl. `[%eval]`, `[%csl]`, `[%name]` | **Unverändert wiederverwenden.** |
-| `src/analysis-ui.mjs` | Alles untereinander, zerstört Brett bei jedem Render | **Gezielt umbauen** (gleicher Export `initAnalysis` / `stopAnalysis`, gleiches `#analysis-module` und Event `karo-analysis-import`): 2-Spalten-Layout mit `EvalBar`, persistenter `Chessboard`-Instanz + `Arrows`, Tab-Panel, `MoveExplanationCard`, klickbarem `EvalGraph`, Vollpartie-Durchlauf mit Abbruch. |
-| `src/profile-history.mjs` & `src/profile-history-ui.mjs` | Funktioniert (`queueAnalysisPgn`/`takeAnalysisPgn`) | **Wiederverwenden.** Optional in `queueAnalysisPgn(pgn, meta?)` ein optionales `returnTo` (`{ route: "#play", gameId }`) übergeben, damit „← Zur Partie“ funktioniert. |
-| `src/social-ui.mjs` | Präsenz-Badge + `Herausfordern`-Button vorhanden | **Minimal verfeinern**: Dezente visuelle Präsenz-Klassen (`online` / `in_game` / `offline`) statt reinem Fließtext-Trenner; keine API-Änderung nötig. |
-| `src/local-matches.mjs` | `timePresets` (Bullet/Blitz/Rapid/Classical) | **Wiederverwenden** für die Zeitauswahl-Kacheln im Online-Hub. |
-| `src/preferences.mjs` | `sound`, `boardCoordinates`, `reducedMotion`, `contrast`, `fontScale` | **Wiederverwenden** (Brettkoordinaten und Sound direkt in `online-ui.mjs` und `analysis-ui.mjs` beachten). |
-| `src/style.css` | Starkes Token-System & Layer-Struktur | **Erweitern** (neue Klassen für `.live-workspace`, `.player-bar`, `.move-strip`, `.eval-bar`, `.analysis-tabs`, `.review-badge`, `.karo`-Arrow-Farben, `.route-view-wide`). Keine bestehenden Tokens umbenennen! |
-| `index.html` | Vollständiges Shell-Markup | **Minimal anpassen**: (1) `arrows.css`-Stylesheet ergänzen, (2) optional `route-view-wide` an `#view-play` und `#view-analysis`, (3) veralteten Hinweis auf Zeile 52 (`Onlinepartien sind derzeit nicht verfügbar.`) aktualisieren, sobald gewünscht. |
-| `node_modules/cm-chessboard` | Enthält `Arrows`, `Markers`, `Accessibility`, `PromotionDialog` | **Wiederverwenden – keine neuen npm-Pakete nötig.** |
-| `scripts/build-web.mjs` | Explizite Dateiliste für `dist/src/` | **Ergänzen**, falls neue Hilfsmodule entstehen (z. B. `analysis-review.mjs` oder `board-helpers.mjs`). |
+Jede Phase baut sauber auf der vorherigen auf, ist einzeln prüfbar und hält alle bestehenden Tests grün:
 
-**Keine neuen Abhängigkeiten erforderlich.**
+1. **Phase 1 – Farb-/Design-Tokens & Mobile 5-Tab-Navigation**
+   - `src/style.css` (Anthrazit+Grün-Tokens, `.button-cta`, `.cm-chessboard.karo` `#eeeed2`/`#769656`, High-Contrast-Prüfung, 5-Tab-`.mobile-nav`).
+   - `index.html` + `src/app.mjs` (`Start`, `Spielen`, `Rätsel`, `Lernen`, `Mehr` + `<dialog id="more-nav-dialog">`, `.route-view-wide`).
+   - *Abnahme*: Kein horizontaler Überlauf auf `390×844` und `1280×900`; alle 9 Routen weiterhin erreichbar; Kontrast `≥ 4,5:1`.
 
----
+2. **Phase 2 – Startseite, Spielen-Hub, `Zeit wählen`-Sheet & Bot-/Coach-Setup**
+   - `src/dashboard-ui.mjs` (`Taktikaufgaben`, `Bewertungen`, `Freunde`, `Spielverlauf`, Sticky Split-CTA `5 min | Spielen`).
+   - `src/online-ui.mjs` + `src/social-ui.mjs` (Spielen-Hub, `<dialog id="time-control-dialog">`, `Gegen einen Freund spielen`, Bot- & Coach-Setup mit `Weiß | ? | Schwarz`-Segment und Coach-Sprechblase).
+   - *Abnahme*: Zeitwahl synchron zwischen Home-CTA und Spielen-Hub; `karo-challenge-friend` und Bot-Start funktionieren; keine Promo-/Paywall-Elemente.
 
-## 7. Konkrete Implementierungsreihenfolge (Arbeitspakete für Codex)
+3. **Phase 3 – Live-Spieloberfläche (persistentes Brett, `PlayerBar`, `MoveStrip`, `viewPly`, Dialoge)**
+   - `src/online-ui.mjs` + `src/style.css` (optional `src/board-helpers.mjs` in `scripts/build-web.mjs`):
+     - persistentes `cm-chessboard` (kein `destroyBoard()` pro `render()`),
+     - `data-live-focus="true"` mit `← Lobby`,
+     - `PlayerBar` mit rechtem Uhrkasten & Materialvorteil,
+     - `MoveStrip` (Mobil) / 2-spaltige Zugliste (Desktop),
+     - `viewPly`-Rückblick ohne Uhrstopp/Snapshot-Überschreibung + `Zur Live-Stellung`,
+     - 5-Slot-Bottom-Bar, `<dialog id="online-options-dialog">`, In-App-Bestätigungsdialog statt `window.confirm()`,
+     - `ConnectionBanner` für `reconnecting`/`4001`/`4003`/`4009`/`503`,
+     - `PostGameCard` mit `Partie analysieren` & `Rematch`.
+   - *Abnahme*: Gegner, Brett, eigene Zeile & Aktionen auf `390×844` und `1280×900` vollständig ohne Scrollen sichtbar; alle `verification/online/*.test.mjs` grün.
 
-Jedes Paket ist einzeln prüfbar und hält alle bestehenden Tests grün:
+4. **Phase 4 – Partieanalyse-Layout & Engine-Metadaten-Vertrag**
+   - `src/analysis-engine.mjs` (`meta: EngineMeta` abwärtskompatibel ergänzen).
+   - `src/profile-history.mjs` (`returnTo`-Kontext).
+   - `src/analysis-ui.mjs` + `src/style.css`:
+     - Desktop-Brettgröße `clamp(380px, 70vh, 660px)`,
+     - mobiles horizontales `EvalBar` über dem Brett (`≤ 760px`),
+     - 4-Tab-Panel (`Bericht`, `Züge`, `Engine`, `Editor & PGN`),
+     - `← Zur Partie`-Link,
+     - Erhalt des bestehenden Zug-1-Coach-Walkthroughs inkl. automatischer Sprache (ohne `Vorlesen`-Button) & ehrlicher `≈`-Kennzeichnung.
+   - *Abnahme*: `verification/analysis/*.test.mjs` (inkl. Button-Labels & `textarea[placeholder]`) grün; Analyse-Start, Coach-Sprachausgabe und `Alternative ansehen` funktionieren sauber.
 
-1. **WP-0 – Gemeinsame UI-Grundbausteine & CSS-Tokens**
-   - Dateien: `index.html` (`arrows.css` + `route-view-wide`), `src/style.css` (Tokens/Klassen für PlayerBar, MoveStrip, EvalBar, Tabs, Badges, Karo-Pfeilfarben, High-Contrast), optional `src/board-helpers.mjs` (Materialberechnung aus FEN, Uhrformatierung, Sound-Helper, `In-App-Confirm-Dialog`).
-   - *Build-Pflege*: Neue `.mjs`-Datei in `scripts/build-web.mjs` eintragen.
-   - *Abnahme*: Build + Lint grün, bestehende Ansichten optisch unverändert, Kontrast ≥ 4.5:1 geprüft.
-
-2. **WP-1 – Live-Schach: Fokus-Workspace, `PlayerBar` & persistentes Brett**
-   - Dateien: `src/online-ui.mjs`, `src/style.css`.
-   - Änderungen: Trennung `Spielen-Hub` ↔ `Fokus-Workspace` (`data-live-focus`), einmalige `Chessboard`-Mount + `setPosition(fen, animate)`, `PlayerBar` (Avatar, Name, optional Rating, Materialvorteil, Präsenz, Uhr mit `tabular-nums` + 20-s-Warnung), `preferences.boardCoordinates` & `preferences.sound`.
-   - *Abnahme*: Auf Desktop (`1280×900`) und Smartphone (`390×844`) sind Gegnerzeile, Brett, eigene Zeile und Aktionen ohne Scrollen sichtbar.
-
-3. **WP-2 – Live-Schach: `MoveStrip`, Rückblick (`viewPly`), Aktionen & Dialoge**
-   - Dateien: `src/online-ui.mjs`, `src/style.css`.
-   - Änderungen: Zweispaltige Zugliste (Desktop) + horizontales `MoveStrip` (Mobil), lokaler Rückblick-Cursor inkl. `Zur Live-Stellung`-Banner, 5-Slot-Bottom-Bar (Mobil), `<dialog id="online-options-dialog">` + In-App-Bestätigungsdialog statt `window.confirm`, `ConnectionBanner` für alle 5 Zustände, `PostGameCard` mit `Partie analysieren` + `Rematch`, Tastaturkürzel (`←`/`→`/`Home`/`End`).
-   - *Abnahme*: Zugabgabe im Rückblick gesperrt; eingehender Zug überschreibt Rückblick nicht; `4001`/`4003`/`4009` zeigen klares Banner ohne Reconnect-Schleife; alle `verification/online/*.test.mjs` bleiben grün.
-
-4. **WP-3 – Spielen-Hub & Zeitauswahl + Übergang Partie ↔ Analyse**
-   - Dateien: `src/online-ui.mjs`, `src/profile-history.mjs` (optional `returnTo`-Metadaten), `src/social-ui.mjs` (optische Präsenz-Indikatoren).
-   - Änderungen: Kompakte Modus-Umschaltung im `#view-play`, Zeitkontroll-Grid (`Bullet`/`Blitz`/`Rapid`/`Eigene`), klares `Warte auf Annahme`-Overlay statt langem Listenformular.
-   - *Abnahme*: Bestehende Events (`karo-auth-state`, `karo-challenge-friend`, `karo-analysis-import`) funktionieren unverändert.
-
-5. **WP-4 – Analyse-Grundgerüst: 2-Spalten-Layout, `EvalBar` & `Arrows`**
-   - Dateien: `src/analysis-engine.mjs` (`meta`-Objekt abwärtskompatibel), `src/analysis-ui.mjs`, `src/style.css`.
-   - Änderungen: Persistente `Chessboard`-Instanz, `Arrows`-Extension (Bester Suchzug + Hover-Kandidat + Toggle), vertikaler/horizontaler `EvalBar` (immer mit `≈`-Textwert!), Transportleiste (`|◄`, `◄`, `►`, `►|`, `Drehen`, `Pfeile`, `Auto-Analyse`), Tab-Container (`Züge`, `Engine`, `Überblick`, `Editor`, `PGN/FEN`).
-   - *Abnahme*: `verification/analysis/analysis.test.mjs`, `engine.test.mjs` und `browser.mjs`-Checks bleiben grün (insbes. exakte Button-Labels & `textarea[placeholder]`).
-
-6. **WP-5 – Reine Logik für Zugklassifikation & Erklärungen (`src/analysis-review.mjs`)**
-   - Dateien: neu `src/analysis-review.mjs`, `scripts/build-web.mjs`, neu `verification/analysis/review.test.mjs`.
-   - Inhalt: Reine Funktionen ohne DOM/Engine-Kopplung: `classifyMove(beforeEval, afterEval, playedSan, color)`, `summarizeGame(tree)`, `explainMove(node, prevNode, candidates)`, `evalToPercent(evalObj)`.
-   - *Abnahme*: Unit-Tests decken alle 5 Kategorien, Matt-Übergänge, fehlende Bewertungen und beide Spielerfarben ab.
-
-7. **WP-6 – Vollpartie-Durchlauf, klickbarer `EvalGraph`, Erklärungskarte & Zusammenfassung**
-   - Dateien: `src/analysis-ui.mjs`, `src/style.css`.
-   - Änderungen: Sequentieller `Ganze Partie durchsuchen`-Lauf über `AnalysisEngine` mit Fortschritt und Abbruch, `MoveExplanationCard` mit Button `Alternative ansehen` (fügt Nebenvariante im Baum ein), Tab `Überblick` mit Zähler-Tabelle + Top-3-Wendepunkten, klickbarer `EvalGraph` (SVG + Tastatur-Slider-Alternative), optionaler `← Zur Partie`-Button.
-   - *Abnahme*: Alle `verification/analysis/*.test.mjs` bestehen; Browser-Test auf `1280×900` und `390×844` ohne horizontalen Überlauf (`scrollWidth <= innerWidth + 1`).
-
-8. **WP-7 – Finale Verifikation & Barrierefreiheits-Durchgang**
-   - Tastatur-only-Navigation (`Tab`, `←`/`→`, `Escape`, Tastatur-Zugformular), `data-contrast="high"`, `data-reduced-motion="true"`, `200 %` Schriftgröße (`fontScale`), Screenreader-Labels.
-   - Aktualisierung von `docs/final-project-status.md` und `docs/accessibility-test-matrix.md`.
-
----
-
-## 8. Risiken, technische Einschränkungen und Konfliktschutz
-
-### 8.1 Bestehende Tests & Verträge, die **nicht** beschädigt werden dürfen
-- **`verification/analysis/browser.mjs`** prüft exakt:
-  - `.analysis-workspace .learning-board` (Breite > 200 px, kein horizontaler Überlauf auf `1280×900` und `390×844`),
-  - `#analysis-module textarea[placeholder]` (muss im DOM sein oder vor dem Klick auf `PGN laden` bzw. im PGN-Tab erreichbar sein – **Achtung**: bei Tab-Umschaltung darf der Browser-Test nicht an einem `hidden`-Textarea scheitern, daher entweder Test in WP-6 bewusst mit Tab-Klick aktualisieren oder PGN-Textfeld sauber im DOM belassen),
-  - exakte Button-Texte: `PGN laden`, `PGN exportieren`, `Leeres Brett`, `Stellung übernehmen`, `Bearbeitung abbrechen`,
-  - Fehlermeldung-Substring: `Ungültige Stellung` und Erfolgsmeldung `1 Partien geladen`.
-- **`verification/analysis/analysis.test.mjs`**: Testet `AnalysisTree`, `fenEditor`, `editorFen`, `importPgn`, `exportPgn`, `MAX_PGN_BYTES`. Darf nicht brechen.
-- **`verification/analysis/engine.test.mjs`**: Testet `searchPosition` (`depth <= 5`), `AnalysisEngine`, Worker-Abbrüche, `[%eval]`-Roundtrip, `LocalBotEngine`. Das neue `meta`-Objekt muss **zusätzlich** sein, bestehende Rückgabefelder bleiben exakt gleich.
-- **`verification/online/*.test.mjs`** (23 Tests): Bleiben unberührt grün, solange `online-game-state.mjs`, `online-protocol.mjs`, `game-room-core.mjs`, `online-api.mjs` ihre Verträge behalten.
-- **Bestehende UI-Events**: `karo-auth-state`, `karo-challenge-friend`, `karo-analysis-import`, `karo-preferences-changed` müssen erhalten bleiben.
-- **Globale Navigation**: `#local-board` und `#online-play-module` koexistieren in `#view-play`. Ein aktiver Online-Fokusmodus muss beim Wechsel auf `Lokal` / `Bot` / `Daily` / `Turnier` oder beim Routenwechsel zuverlässig zurückgesetzt werden (`pauseOnlinePlay()`).
-
-### 8.2 Technische Risiken & Gegenmaßnahmen
-
-| Risiko | Auswirkung | Gegenmaßnahme |
-|---|---|---|
-| **Unkalibrierte Alpha-Beta-Suche** | Falsche Sicherheitsillusion („95 % genau“ / „Brillant“). | Konsequentes `≈`-Präfix, sichtbarer Badge `Näherung · nicht kalibriert`, keine Prozent-Genauigkeit, rein faktenbasierte Kurztexte. |
-| **Performance beim Vollpartie-Durchlauf** | Eine 50-Züge-Partie × `1,5 s` dauert > 75 s oder blockiert Akkus auf Smartphones. | Für den automatischen Vollpartie-Durchlauf Standard `depth: 2, timeMs: 350` verwenden (ca. 10–25 s für eine Normalpartie), klaren Fortschritt + sofortigen `Abbrechen`-Button bieten, und `stopAnalysis()` beim Routenwechsel auslösen. |
-| **Snapshot-Überschreibung beim Live-Rückblick** | Ein Zug des Gegners reißt den Nutzer abrupt aus dem Rückblick. | Strikte Trennung: `snapshot` (autoritativer Server-Zustand) ≠ `viewPly` (lokaler Lesekursor). Brett erlaubt Eingabe nur, wenn `viewPly === null`. |
-| **Memory-Leaks / Flackern durch `board.destroy()`** | Schlechte UX, fehlgeschlagene Touch-Drags. | Brett-Instanz pro Container genau einmal erstellen; nur bei tatsächlichem Container-Abbau zerstören (`destroy()`), sonst `setPosition()`, `setOrientation()`, `removeMarkers()`, `removeArrows()`. |
-| **Fehlende Ratings in `snapshot`** | Leere oder falsche Zahlen in `PlayerBar`. | UI rendert Rating nur, wenn der Server einen echten Wert liefert (`rating != null`). Keine Platzhalter-Zahlen erfinden. |
-| **D1-Fallback bei DO-Ausfall** | `GET /api/v1/online/games/:id` liefert dann leere `moves`/`events` und `baseMs` als Uhrstand. | In `online-ui.mjs` anhand von `connectionState !== "open"` bzw. fehlender Move-Historie erkennbar machen (`„Archivansicht – Züge aus PGN laden“`). |
-| **Express-Vorschau (`server.mjs`) & `workerd`-`SIGILL`** | Online-APIs antworten in der lokalen Express-Vorschau ehrlich mit `503`. | Keine Mock-Multiplayer-Daten in `server.mjs` einführen; die `503`-Fehlerkarte im neuen `Spielen-Hub` ruhig und verständlich gestalten. |
-| **Mobile-Safaris `100vh` & Tastatur/Adressleiste** | Abschneiden der Bottom-Bar. | Konsequent `100dvh` mit `100vh`-Fallback und `env(safe-area-inset-bottom)` verwenden. |
-| **`cm-chessboard` `Arrows`-Styling auf `#66836b`** | Standard-`arrows.css` (knallgrün/rot/blau) hat zu geringen Kontrast auf Karos Salbeigrün. | Eigene Farbregeln unter `.cm-chessboard.karo .arrow-*` definieren und auf `normal` + `data-contrast="high"` prüfen. |
-| **Fehlendes Video 2** | Bestimmte Mikro-Details einer externen Game-Review-Aufnahme könnten noch nicht eingeflossen sein. | Diese Spezifikation nutzt nur belegte Beobachtungen aus Video 1 und Karos eigenem Analysecode; bei späterer Lieferung von Video 2 kann Abschnitt 2 gezielt ergänzt werden. |
-
----
-
-## Zusammenfassung für den Start der Implementierung
-
-Mit dieser Spezifikation sind alle wesentlichen Design-, Layout-, Komponenten-, Barrierefreiheits- und Integrationsentscheidungen getroffen. Codex kann unmittelbar mit **WP-0** starten und die Arbeitspakete sequenziell umsetzen – vollständig im bestehenden Karo-Stack, ohne neue Abhängigkeiten und ohne bestehende Verträge zu gefährden.
+5. **Phase 5 – Tastatur, Barrierefreiheit, Tests & Browser-Abnahme**
+   - Tastaturkürzel (`←`, `→`, `Home`, `End`, `f`, `a`, `Escape`), Fokus-Rückkehr bei allen `<dialog>`-Overlays.
+   - Prüfung mit `data-contrast="high"`, `data-reduced-motion="true"`, `200 %` Schriftgröße (`fontScale`).
+   - Automatisierte Tests (`verification/*`), Build + Lint sowie visuelle Prüfung im Browser auf `390×844`, `360×640`, `768×1024` und `1280×900`.

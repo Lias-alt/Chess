@@ -30,10 +30,10 @@ export function initPreferences(doc, storage) {
       const checkbox = doc.createElement("input"); checkbox.type="checkbox"; checkbox.checked=settings[key]; checkbox.onchange=()=>{settings[key]=checkbox.checked;save();};
       board.append(field(label, checkbox));
     }
-    const liveBadges = select([["bots","Nur gegen Bots (Standard)"],["always","Gegen Bots und Freunde"],["off","Aus (nur nach der Partie)"]], settings.liveMoveBadges ?? "bots");
-    liveBadges.setAttribute("aria-label", "Live-Zugbewertungen");
+    const liveBadges = select([["bots","Nur gegen Bots (Standard)"],["always","Gegen Bots und Freunde"],["off","Aus (nur in der Analyse)"]], settings.liveMoveBadges ?? "bots");
+    liveBadges.setAttribute("aria-label", "Kurze Zug-Symbole im Spiel");
     liveBadges.onchange = () => { settings.liveMoveBadges = liveBadges.value; save(); };
-    board.append(field("Live-Zugbewertungen", liveBadges), el("p", "Zeigt Abzeichen wie Brillant, Gut, Verpasst oder Patzer direkt während der Partie. Gegen Freunde erfolgt keine Voraus-Empfehlung für den nächsten Zug.", "small muted"));
+    board.append(field("Kurze Zug-Symbole im Spiel", liveBadges), el("p", "Zeigt während der Partie nur ein kurzes Symbol am Feld (ohne Stimme und ohne Text). Abschaltbar für volle Ruhe am Brett.", "small muted"));
     const coachVoice = select([
       ["Charon", "Charon · Warm & ruhig (Standard)"],
       ["Fenrir", "Fenrir · Klar & direkt"],
@@ -48,9 +48,9 @@ export function initPreferences(doc, storage) {
     autoSpeak.checked = Boolean(settings.coachAutoSpeak);
     autoSpeak.onchange = () => { settings.coachAutoSpeak = autoSpeak.checked; save(); };
     board.append(
-      field("Karo-Coach-Stimme", coachVoice),
-      field("Coach liest Kommentare automatisch vor", autoSpeak),
-      el("p", "Nutzt Googles kostenlose Gemini-Sprachausgabe über den Server. Ist kein API-Schlüssel hinterlegt, springt automatisch die beste deutsche Browser-Stimme ein.", "small muted"),
+      field("Karo-Coach-Stimme (in Analyse)", coachVoice),
+      field("Coach liest in der Partieanalyse vor", autoSpeak),
+      el("p", "Während einer laufenden Partie bleibt der Coach still. Die Sprachausgabe ist nur in der nachgelagerten Partieanalyse aktiv.", "small muted"),
     );
     root.append(board);
     const access = el("section", "", "route-card analysis-panel"); access.append(el("h3", "Animationen und Barrierefreiheit"));

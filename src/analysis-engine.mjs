@@ -38,4 +38,14 @@ export class AnalysisEngine {
   dispose() { this.stop(); }
 }
 
-export const localSearchInfo = Object.freeze({ name: "Karo Suchengine (Zwischenlösung)", available: true, source: "Eigenentwicklung in diesem Repository", thirdPartyLicense: null, repositoryLicense: "nicht deklariert" });
+export const localSearchInfo = Object.freeze({
+  id: "karo-alphabeta-v1",
+  name: "Karo Suchengine (Zwischenlösung)",
+  available: true,
+  calibrated: false,
+  supportsMultiPv: true,
+  maxDepth: 5,
+  source: "Eigenentwicklung in diesem Repository",
+  thirdPartyLicense: null,
+  repositoryLicense: "nicht deklariert",
+});

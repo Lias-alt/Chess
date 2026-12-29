@@ -247,20 +247,20 @@ export async function createGameReview(input, env) {
 
   const ai = createClient(env);
   const prompt = [
-    "Du bist ein absolut ehrlicher, direkter und zugleich hilfreicher deutscher Schachtrainer für die App Karo.",
-    "Analysiere die folgenden engine-geprüften Partiedaten ohne Schönfärberei: Nenne Fehler und verpasste Chancen offen und konkret, lobe wirklich starke Züge (kein HTML, kein Markdown).",
+    "Du bist ein extrem ehrlicher, gründlicher und praxisnaher deutscher Schachtrainer für die App Karo.",
+    "Analysiere die folgenden engine-geprüften Partiedaten ohne jede Schönfärberei: Sag dem Spieler ganz genau, wo er Fehler gemacht hat, was er konkret hätte besser machen können und worauf er in der nächsten Partie achten muss (kein HTML, kein Markdown).",
     `Ergebnis: ${resultText} · Gesamtzahl Halbzüge: ${totalMoves} · Fokus-Perspektive: ${playerColor}`,
     accuracyW !== null && accuracyB !== null ? `Genauigkeit: Weiß ${accuracyW}%, Schwarz ${accuracyB}%` : "",
-    "Schlüsselmomente (nutze exakt diese ply-Nummern, Züge und Matt-Angaben — erfinde keine neuen Züge!):",
+    "Schlüsselmomente (nutze exakt diese ply-Nummern, Züge und Matt-Angaben — erfinde NIEMALS eigene Zugnamen!):",
     ...moments.map(
       (m) =>
         `- ply=${m.ply} (Zug ${m.moveNumber} ${m.color}): ${m.playedSan} [${m.label} ${m.symbol}] · Bewertung ${m.evalBefore} → ${m.evalAfter}${m.bestSan ? ` · Bester Zug: ${m.bestSan}` : ""}${m.missedMate ? ` · VERPASSTES MATT IN ${m.missedMate}!` : ""}${m.isCheckmate ? " · SCHACHMATT!" : ""}`,
     ),
     "Erstelle:",
-    "1. summary: Ein kurzes, motivierendes Gesamtfazit (2–4 Sätze).",
-    "2. whiteTip: Ein konkreter Verbesserungstipp für Weiß (1 Satz).",
-    "3. blackTip: Ein konkreter Verbesserungstipp für Schwarz (1 Satz).",
-    "4. moveExplanations: Für JEDEN angegebenen Schlüsselmoment ein Objekt mit ply, headline (kurz, max. 6 Wörter) und explanation (1–2 klare Sätze, bei verpasstem Matt unbedingt explizit sagen, wie Matt in X mit welchem Zug möglich war; brillante/großartige Züge loben!).",
+    "1. summary: Ein ehrliches, konkretes Gesamtfazit (3–4 Sätze): Was hat die Partie wirklich entschieden, welche Musterfehler traten auf und was ist der wichtigste nächste Lernschritt?",
+    "2. whiteTip: Eine konkrete, sofort umsetzbare Verbesserung für Weiß (1–2 klare Sätze).",
+    "3. blackTip: Eine konkrete, sofort umsetzbare Verbesserung für Schwarz (1–2 klare Sätze).",
+    "4. moveExplanations: Für JEDEN angegebenen Schlüsselmoment ein Objekt mit ply, headline (max. 6 Wörter) und explanation (2–3 direkte, ehrliche Sätze: erst klares Urteil, dann konkret was mit dem geprüften besten Zug besser gewesen wäre und warum).",
   ]
     .filter(Boolean)
     .join("\n");
@@ -302,15 +302,15 @@ export async function createGameReview(input, env) {
         .map((item) => ({
           ply: Number(item?.ply),
           headline: safeStr(item?.headline, 80),
-          explanation: safeStr(item?.explanation, 380),
+          explanation: safeStr(item?.explanation, 560),
         }))
         .filter((item) => Number.isInteger(item.ply) && item.explanation)
     : [];
 
   return {
-    summary: safeStr(parsed?.summary, 600),
-    whiteTip: safeStr(parsed?.whiteTip, 260),
-    blackTip: safeStr(parsed?.blackTip, 260),
+    summary: safeStr(parsed?.summary, 720),
+    whiteTip: safeStr(parsed?.whiteTip, 340),
+    blackTip: safeStr(parsed?.blackTip, 340),
     moveExplanations: explanations,
     model: AI_MODEL,
   };
@@ -333,16 +333,31 @@ export async function createMoveExplanation(input, env) {
     throw err;
   }
 
+  const alternatives = Array.isArray(input?.alternatives)
+    ? input.alternatives
+        .slice(0, 3)
+        .map((a) => ({
+          san: safeStr(a?.san, 20),
+          eval: a?.mate ? `Matt ${a.mate}` : Number.isFinite(Number(a?.scoreCp)) ? (Number(a.scoreCp) / 100).toFixed(1) : "0.0",
+        }))
+        .filter((a) => a.san)
+    : [];
+
   const ai = createClient(env);
   const prompt = [
-    "Du bist ein absolut ehrlicher, direkter und hilfreicher deutscher Schachcoach in Karo.",
-    "Keine Schönfärberei: Wenn der Zug schwach oder ein Patzer war, sag offen warum und was konkret besser gewesen wäre. Wenn er stark war, erkläre klar seinen Vorteil.",
+    "Du bist ein extrem ehrlicher, direkter und sehr hilfreicher deutscher Schachcoach in Karo.",
+    "Dein Ziel ist echte Verbesserung: Keine Schönfärberei! Sage klar und deutlich, was an diesem Zug schwach, riskant oder verschenkt war und wie es konkret besser gegangen wäre.",
     `Stellung vor dem Zug (FEN): ${fenBefore}`,
     `Seite: ${color} · Gespielter Zug: ${playedSan} · Bewertung: ${label}`,
     `Stellungswert vorher: ${evalBefore} → nachher: ${evalAfter}`,
-    bestSan ? `Bester Engine-Zug: ${bestSan}` : "",
-    missedMate ? `Wichtig: Hier wurde ein Matt in ${missedMate} verpasst!` : "",
-    "Erkläre diesen einzelnen Zug verständlich auf Deutsch (kein HTML, kein Markdown). Beziehe dich nur auf die gegebenen Fakten.",
+    bestSan ? `Bester geprüfter Zug: ${bestSan}` : "",
+    alternatives.length ? `Geprüfte Top-Alternativen: ${alternatives.map((a) => `${a.san} (${a.eval})`).join(", ")}` : "",
+    missedMate ? `KRITISCH: Hier wurde ein Matt in ${missedMate} verpasst!` : "",
+    "Beziehe dich AUSSCHLIESSLICH auf die angegebenen Fakten und geprüften Züge — erfinde NIEMALS andere Zugnamen.",
+    "Liefere auf Deutsch (kein HTML, kein Markdown):",
+    "- headline: prägnantes Urteil (max. 6 Wörter)",
+    "- explanation: 2–3 direkte Sätze (1. klares Urteil & konkretes Problem oder Stärke des Zuges; 2. genau sagen, was besser gewesen wäre und warum; 3. welche Folge/Drohung entsteht).",
+    "- tip: eine konkrete Faustregel oder Trainingsfrage, damit der Spieler diese Chance beim nächsten Mal selbst erkennt.",
   ]
     .filter(Boolean)
     .join("\n");
@@ -368,9 +383,9 @@ export async function createMoveExplanation(input, env) {
 
   const parsed = extractJsonText(interaction);
   return {
-    headline: safeStr(parsed?.headline, 80),
-    explanation: safeStr(parsed?.explanation, 420),
-    tip: safeStr(parsed?.tip, 220),
+    headline: safeStr(parsed?.headline, 90),
+    explanation: safeStr(parsed?.explanation, 560),
+    tip: safeStr(parsed?.tip, 280),
     model: AI_MODEL,
   };
 }
@@ -401,6 +416,15 @@ export async function createMoveBatchComments(input, env) {
       evalAfter: Number.isFinite(Number(m?.evalAfterCp)) ? (Number(m.evalAfterCp) / 100).toFixed(1) : "0.0",
       isCheckmate: Boolean(m?.isCheckmate),
       fenBefore: safeStr(m?.fenBefore, 120),
+      alternatives: Array.isArray(m?.alternatives)
+        ? m.alternatives
+            .slice(0, 3)
+            .map((a) => ({
+              san: safeStr(a?.san, 20),
+              eval: a?.mate ? `Matt ${a.mate}` : Number.isFinite(Number(a?.scoreCp)) ? (Number(a.scoreCp) / 100).toFixed(1) : "0.0",
+            }))
+            .filter((a) => a.san)
+        : [],
     }))
     .filter((m) => Number.isInteger(m.ply) && m.ply > 0 && m.playedSan);
 
@@ -413,21 +437,26 @@ export async function createMoveBatchComments(input, env) {
 
   const ai = createClient(env);
   const prompt = [
-    "Du bist ein absolut ehrlicher, direkter und zugleich hilfreicher deutscher Schachcoach in Karo.",
-    "Der Spieler klickt Zug für Zug vom ersten Zug bis zum Ende durch die Partie. Gib zu JEDEM einzelnen Zug unten einen direkten, ehrlichen und hilfreichen Kommentar auf Deutsch (kein HTML, kein Markdown).",
-    "Wichtige Regeln:",
-    "- Keine Schönfärberei: Wenn ein Zug ungenau, schwach, ein Fehler oder ein Patzer war, sag das klar und ehrlich, erkläre kurz den Nachteil und nenne konkret den besseren Zug.",
-    "- Bei einem verpassten Matt sag explizit, dass ein Matt in X verpasst wurde und mit welchem Zug es möglich gewesen wäre.",
-    "- Bei starken, großartigen oder brillanten Zügen sag klar, warum der Zug stark war.",
-    "- Bei ruhigen Eröffnungs- oder Normalzügen erkläre kurz und ehrlich die Idee oder ob es ein solider Aufbauzug ist.",
-    "- Beziehe dich AUSSCHLIESSLICH auf die angegebenen Engine-Daten. Erfinde NIEMALS eigene Zugnamen (wie Qh5 o. ä.) — nenne eine Alternative nur dann beim Namen, wenn sie exakt bei 'Besser: ...' angegeben ist.",
+    "Du bist ein extrem ehrlicher, direkter und sehr lehrreicher deutscher Schachcoach in Karo.",
+    "Der Spieler geht Zug für Zug durch seine Partie und will ECHTE Verbesserungen hören — kein oberflächliches Lob und keine Schönfärberei (kein HTML, kein Markdown).",
+    "Wichtige Regeln für JEDEN Zug:",
+    "- Erkläre genau, WAS man hätte besser machen können und WARUM: Vergleiche den gespielten Zug konkret mit dem geprüften besten Zug / den geprüften Alternativen (z. B. Königssicherheit, Zentrum, Entwicklung, Tempoverlust, hängende/passive Figur, Bauernstruktur, Taktik).",
+    "- Wenn ein Zug eine Ungenauigkeit, ein Fehler oder ein Patzer war, benenne das ungeschönt und zeige klar den Nachteil (Bewertungssprung) und die konkrete bessere Idee.",
+    "- Bei einem verpassten Matt sag explizit, dass ein Matt in X verpasst wurde.",
+    "- Auch bei soliden oder guten Zügen sag kurz und konkret, warum er passt — oder nenne eine stärkere Alternative, falls eine bei 'Besser: ...' steht.",
+    "- Bei brillanten/großartigen Zügen erkläre klar den konkreten Vorteil.",
+    "- Beziehe dich AUSSCHLIESSLICH auf die angegebenen Engine-Daten. Erfinde NIEMALS eigene Zugnamen — nenne eine Alternative nur dann beim Namen, wenn sie exakt bei 'Besser: ...' oder 'Alternativen: ...' angegeben ist.",
     `Kontext: ${resultText} · Fokus-Seite: ${playerColor}`,
     "Züge:",
     ...moves.map(
       (m) =>
-        `- ply=${m.ply} (Zug ${m.moveNumber} ${m.color}): ${m.playedSan} [${m.label} ${m.symbol}] · Eval ${m.evalBefore} -> ${m.evalAfter}${m.bestSan && m.bestSan !== m.playedSan ? ` · Besser: ${m.bestSan}` : ""}${m.missedMate ? ` · VERPASSTES MATT IN ${m.missedMate}!` : ""}${m.isCheckmate ? " · SCHACHMATT!" : ""}${m.fenBefore ? ` · FEN vor Zug: ${m.fenBefore}` : ""}`,
+        `- ply=${m.ply} (Zug ${m.moveNumber} ${m.color}): ${m.playedSan} [${m.label} ${m.symbol}] · Eval ${m.evalBefore} -> ${m.evalAfter}${m.bestSan && m.bestSan !== m.playedSan ? ` · Besser: ${m.bestSan}` : ""}${m.alternatives.length ? ` · Alternativen: ${m.alternatives.map((a) => `${a.san} (${a.eval})`).join(", ")}` : ""}${m.missedMate ? ` · VERPASSTES MATT IN ${m.missedMate}!` : ""}${m.isCheckmate ? " · SCHACHMATT!" : ""}${m.fenBefore ? ` · FEN vor Zug: ${m.fenBefore}` : ""}`,
     ),
-    "Liefere für JEDEN oben genannten ply genau ein Objekt mit ply, headline (max. 5 Wörter), explanation (1–2 knappe, ehrliche Sätze) und tip (kurzer praktischer Rat oder leerer String).",
+    "Liefere für JEDEN oben genannten ply genau ein Objekt mit:",
+    "- ply: exakt die ply-Zahl",
+    "- headline: prägnantes Urteil (max. 5 Wörter)",
+    "- explanation: 2–3 konkrete, ehrliche, gut vorlesbare Sätze (was genau war gut/schwach und was hätte man besser machen können).",
+    "- tip: ein konkreter praktischer Verbesserungstipp zum Merken (immer ausfüllen, kurz und hilfreich).",
   ].join("\n");
 
   const interaction = await ai.interactions.create({
@@ -464,9 +493,9 @@ export async function createMoveBatchComments(input, env) {
     ? parsed.comments
         .map((item) => ({
           ply: Number(item?.ply),
-          headline: safeStr(item?.headline, 80),
-          explanation: safeStr(item?.explanation, 380),
-          tip: safeStr(item?.tip, 200),
+          headline: safeStr(item?.headline, 90),
+          explanation: safeStr(item?.explanation, 560),
+          tip: safeStr(item?.tip, 280),
         }))
         .filter((item) => Number.isInteger(item.ply) && item.explanation)
     : [];

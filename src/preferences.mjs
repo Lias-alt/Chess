@@ -1,8 +1,8 @@
 export const SETTINGS_KEY = "karo.preferences.v1";
 export const NOTICE_KEY = "karo.notices.v1";
 export const categories = ["game", "social", "learning", "system"];
-export const defaults = Object.freeze({ fontScale: 100, contrast: "normal", reducedMotion: false, sound: false,
-  boardCoordinates: true, autoRotate: false, liveMoveBadges: "bots", coachVoice: "Charon", coachAutoSpeak: false, visibility: "group", presence: false,
+export const defaults = Object.freeze({ fontScale: 100, contrast: "normal", reducedMotion: false, sound: true,
+  boardCoordinates: true, autoRotate: false, liveMoveBadges: "bots", coachVoice: "Charon", coachAutoSpeak: true, visibility: "group", presence: false,
   notifications: { game: true, social: true, learning: true, system: true } });
 const clone = (x) => JSON.parse(JSON.stringify(x));
 export function readSettings(storage) {

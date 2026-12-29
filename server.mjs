@@ -123,6 +123,8 @@ app.use(
     setHeaders(res, filePath) {
       if (filePath.endsWith(".mjs") || filePath.endsWith(".js")) {
         res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+      } else if (filePath.endsWith(".wasm")) {
+        res.setHeader("Content-Type", "application/wasm");
       }
     },
   }),

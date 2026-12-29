@@ -2,33 +2,166 @@ import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { puzzles, themes } from "./puzzle-content.mjs";
 import { utcDay, dailyPuzzle, startPuzzle, puzzleGame, playPuzzle, hintPuzzle, revealPuzzle,
   readPuzzleProgress, savePuzzleProgress, recordAttempt, puzzleStats } from "./puzzle-progress.mjs";
+import { computePuzzlePathNodes, buildMeadowScenerySvg } from "./path-visuals.mjs";
+
+const COACH_AVATAR = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
 
 export function initPuzzles(doc, storage) {
   const root = doc.querySelector("#puzzle-module");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
   let data = readPuzzleProgress(storage), board, puzzle, run, daily, day, filter = "all", message = "";
+  let mode = "path"; // path | list | exercise
+
   const node = (tag, text = "", cls = "") => {
-    const el = doc.createElement(tag); el.textContent = text; el.className = cls; return el;
+    const el = doc.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
   };
-  const button = (text, fn) => {
-    const el = node("button", text, "button button-secondary"); el.type = "button"; el.onclick = fn; return el;
+  const button = (text, fn, cls = "button button-secondary") => {
+    const el = node("button", text, cls);
+    el.type = "button";
+    el.onclick = fn;
+    return el;
   };
-  const clear = () => { if (board) { board.destroy(); board = null; } root.replaceChildren(); };
+  const clear = () => {
+    if (board) { board.destroy(); board = null; }
+    root.replaceChildren();
+  };
   function record() {
     data = recordAttempt(data, run, day, daily);
     if (!savePuzzleProgress(storage, data)) message += " Fortschritt konnte nicht gespeichert werden.";
   }
-  function overview() {
-    clear(); puzzle = null;
+
+  function renderPath() {
+    mode = "path";
+    clear();
+    puzzle = null;
+    const today = utcDay();
+    const stats = puzzleStats(data, today);
+    const solved = new Set(data.attempts.filter((a) => a.solved).map((a) => a.id));
+    const { nodes } = computePuzzlePathNodes(puzzles, solved);
+    const nextPuzzle = puzzles.find((p) => !solved.has(p.id)) ?? puzzles[0];
+    const dailyDone = data.attempts.some((a) => a.daily && a.day === today);
+
+    const shell = node("div", "", "karo-puzzle-path-shell");
+
+    // Top HUD Header inside path (video 00:07)
+    const topBar = node("div", "", "karo-path-topbar");
+    const coachBadge = node("div", "", "karo-path-coach-mini");
+    const img = doc.createElement("img");
+    img.src = COACH_AVATAR;
+    img.alt = "Karo-Coach";
+    img.className = "karo-path-coach-img";
+    img.setAttribute("referrerpolicy", "no-referrer");
+    coachBadge.append(img);
+    const titleWrap = node("div", "", "karo-path-title-wrap");
+    titleWrap.append(
+      node("strong", "Taktikaufgaben", "karo-path-title"),
+      node("span", dailyDone ? "Tagesrätsel gelöst · Pfad aktiv" : `Nächstes: ${nextPuzzle.theme}`, "karo-path-sub"),
+    );
+    const dailyChip = button(dailyDone ? "Tagesrätsel ✓" : "Tagesrätsel", () => open(dailyPuzzle(today), true, today), "karo-path-daily-btn");
+    topBar.append(coachBadge, titleWrap, dailyChip);
+    shell.append(topBar);
+
+    // Scrollable isometric meadow -> wooden logs -> sky & clouds viewport
+    const scroller = node("div", "", "karo-path-scroller");
+    const canvasHeight = Math.max(1140, nodes.length * 76 + 180);
+    const world = node("div", "", "karo-path-world");
+    world.style.height = `${canvasHeight}px`;
+
+    world.append(buildMeadowScenerySvg(doc, canvasHeight));
+
+    // Place numbered wooden/stone stepping-stone nodes from BOTTOM -> UP
+    const nodesLayer = node("div", "", "karo-path-nodes");
+    let currentEl = null;
+    for (let i = 0; i < nodes.length; i++) {
+      const item = nodes[i];
+      const yBottom = 88 + i * 68;
+      const btn = node("button", "", `karo-path-node is-${item.state}${item.isCloudTier ? " is-cloud-tier" : ""}`);
+      btn.type = "button";
+      btn.style.left = `${item.xPct}%`;
+      btn.style.bottom = `${yBottom}px`;
+
+      if (item.state === "solved") {
+        btn.append(node("span", "✓", "karo-path-node-glyph"));
+        btn.setAttribute("aria-label", `Rätsel ${item.index}: ${item.puzzle.theme} (gelöst)`);
+      } else if (item.state === "cloud") {
+        btn.disabled = true;
+        btn.append(node("span", String(item.index), "karo-path-node-num"));
+        btn.setAttribute("aria-label", `Kommende Etappe ${item.index}`);
+      } else {
+        btn.append(node("span", String(item.index), "karo-path-node-num"));
+        btn.setAttribute("aria-label", `Rätsel ${item.index}: ${item.puzzle.theme} (${item.puzzle.level})`);
+        if (item.state === "current") {
+          const marker = node("span", "Nächste", "karo-path-next-tag");
+          btn.append(marker);
+          currentEl = btn;
+        }
+      }
+
+      if (item.puzzle) {
+        const cap = node("span", item.puzzle.theme, "karo-path-node-cap");
+        btn.append(cap);
+        btn.addEventListener("click", () => open(item.puzzle, false, today));
+      }
+      nodesLayer.append(btn);
+    }
+    world.append(nodesLayer);
+    scroller.append(world);
+
+    // Floating jump-to-current arrow button (video 00:22)
+    const jumpBtn = button("↓", () => {
+      if (currentEl) currentEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      else scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+    }, "karo-path-jump-btn");
+    jumpBtn.setAttribute("aria-label", "Zur aktuellen Station springen");
+    shell.append(scroller, jumpBtn);
+
+    // Sticky bottom progress bar + List button + Solve CTA (video 00:07)
+    const dock = node("div", "", "karo-path-dock");
+    const progRow = node("div", "", "karo-path-prog-row");
+    progRow.append(node("span", `${stats.solved}/${puzzles.length}  🔥 ${stats.streak}`, "karo-path-prog-text"));
+    const bar = node("div", "", "karo-gold-bar karo-path-gold-bar");
+    const fill = node("div", "", "karo-gold-bar-fill");
+    fill.style.width = `${Math.max(4, puzzles.length ? Math.round((stats.solved / puzzles.length) * 100) : 0)}%`;
+    bar.append(fill);
+    progRow.append(bar);
+
+    const ctaRow = node("div", "", "karo-path-cta-row");
+    const listBtn = button("☰", () => renderList(), "karo-path-list-btn");
+    listBtn.setAttribute("aria-label", "Listen- und Filteransicht öffnen");
+    const solveBtn = button("Rätsel lösen", () => open(nextPuzzle, false, today), "button button-cta karo-path-solve-cta");
+    ctaRow.append(listBtn, solveBtn);
+
+    dock.append(progRow, ctaRow);
+    shell.append(dock);
+    root.append(shell);
+
+    // Scroll initially to the bottom meadow where the journey starts (or current node)
+    const scrollStart = () => {
+      if (currentEl) currentEl.scrollIntoView({ behavior: "auto", block: "center" });
+      else scroller.scrollTop = scroller.scrollHeight;
+    };
+    if (typeof doc.defaultView?.requestAnimationFrame === "function") {
+      doc.defaultView.requestAnimationFrame(scrollStart);
+    }
+  }
+
+  function renderList() {
+    mode = "list";
+    clear();
+    puzzle = null;
     const today = utcDay(), stats = puzzleStats(data, today), solved = new Set(data.attempts.filter((a) => a.solved).map((a) => a.id));
+    root.append(button("← Zum Rätsel-Pfad", renderPath, "button button-secondary"));
     root.append(node("h2", "Taktiktraining"), node("p", "Fortschritt bleibt in diesem Browser. Das Tagesrätsel wechselt um 00:00 UTC.", "muted"));
     const card = node("article", "", "route-card learning-card");
-    card.append(node("h3", "Tagesrätsel"), node("p", `${today} · ${data.attempts.some((a) => a.daily && a.day === today) ? "Abgeschlossen" : "Offen"}`), button("Tagesrätsel öffnen", () => open(dailyPuzzle(today), true, today)));
+    card.append(node("h3", "Tagesrätsel"), node("p", `${today} · ${data.attempts.some((a) => a.daily && a.day === today) ? "Abgeschlossen" : "Offen"}`), button("Tagesrätsel öffnen", () => open(dailyPuzzle(today), true, today), "button button-primary"));
     root.append(card);
     const summary = node("article", "", "route-card learning-card");
     summary.append(node("h3", "Deine Statistik"), node("p", `${stats.solved} von ${puzzles.length} Rätseln gelöst · ${stats.attempts} beendete Versuche`),
-      node("p", `Erfolgsquote ${stats.success === null ? "–" : stats.success + "%"} · Tageserie ${stats.streak}`));
+      node("p", `Erfolgsquote ${stats.success === null ? "–" : stats.success + "%"} · Tagesserie ${stats.streak}`));
     const themesProgress = node("details");
     themesProgress.append(node("summary", "Fortschritt nach Thema"));
     for (const [theme, count] of Object.entries(stats.themes)) themesProgress.append(node("p", `${theme}: ${count}/${puzzles.filter((p) => p.theme === theme).length}`));
@@ -38,17 +171,21 @@ export function initPuzzles(doc, storage) {
     for (const [value, title] of [["all", "Alle"], ["open", "Offen"], ["solved", "Gelöst"], ...themes.map((t) => [`theme:${t}`, t]), ...["Einfach", "Mittel", "Schwer"].map((t) => [`level:${t}`, t])]) {
       const option = node("option", title); option.value = value; select.append(option);
     }
-    select.value = filter; select.onchange = () => { filter = select.value; overview(); }; label.append(select); root.append(label);
+    select.value = filter; select.onchange = () => { filter = select.value; renderList(); }; label.append(select); root.append(label);
     const shuffled = [...puzzles];
     root.append(button("Gemischtes Rätsel", () => open(shuffled[Math.floor(Math.random() * shuffled.length)], false, utcDay())));
     const list = puzzles.filter((p) => filter === "all" || (filter === "open" && !solved.has(p.id)) || (filter === "solved" && solved.has(p.id)) || filter === `theme:${p.theme}` || filter === `level:${p.level}`);
     if (!list.length) root.append(node("p", "Für diesen Filter sind keine Rätsel vorhanden.", "muted"));
     for (const p of list) {
       const row = node("article", "", "route-card learning-card");
-      row.append(node("h4", p.theme), node("p", `${p.level} · ${solved.has(p.id) ? "Gelöst" : "Offen"}`), button("Rätsel öffnen", () => open(p, false, utcDay()))); root.append(row);
+      row.append(node("h4", p.theme), node("p", `${p.level} · ${solved.has(p.id) ? "Gelöst" : "Offen"}`), button("Rätsel öffnen", () => open(p, false, utcDay())));
+      root.append(row);
     }
   }
-  function open(p, isDaily, date) { puzzle = p; daily = isDaily; day = date; run = startPuzzle(p); message = ""; exercise(); }
+
+  function open(p, isDaily, date) {
+    puzzle = p; daily = isDaily; day = date; run = startPuzzle(p); message = ""; exercise();
+  }
   function submit(move) {
     const result = playPuzzle(puzzle, run, move); run = result.run;
     message = result.correct ? "Richtig!" : "Dieser Zug löst die Aufgabe noch nicht. Versuche es erneut.";
@@ -56,10 +193,32 @@ export function initPuzzles(doc, storage) {
     exercise();
   }
   function exercise() {
-    clear(); root.append(button("Zur Rätselübersicht", overview), node("h2", puzzle.theme));
-    const status = node("p", message, "learning-feedback"); status.setAttribute("role", "status"); root.append(status);
+    mode = "exercise";
+    clear();
+    const topNav = node("div", "", "karo-ex-nav");
+    topNav.append(
+      button("← Zum Pfad", renderPath),
+      button("Alle Rätsel", renderList),
+    );
+    root.append(topNav, node("h2", puzzle.theme));
+    const status = node("p", message, "learning-feedback");
+    status.setAttribute("role", "status");
+    root.append(status);
     if (run.complete || run.revealed) {
-      root.append(node("p", run.complete ? "Rätsel gelöst." : "Lösung aufgedeckt."), node("p", puzzle.line.join("  ")), node("p", puzzle.explanation), button("Erneut versuchen", () => open(puzzle, daily, day)));
+      const solvedSet = new Set(data.attempts.filter((a) => a.solved).map((a) => a.id));
+      const nextOpen = puzzles.find((p) => !solvedSet.has(p.id) && p.id !== puzzle.id);
+      const card = node("article", "", "route-card learning-card");
+      card.append(
+        node("h3", run.complete ? "Rätsel gelöst!" : "Lösung aufgedeckt"),
+        node("p", puzzle.line.join("  ")),
+        node("p", puzzle.explanation),
+      );
+      const acts = node("div", "", "chess-actions");
+      if (nextOpen) acts.append(button("Nächstes Rätsel →", () => open(nextOpen, false, utcDay()), "button button-cta"));
+      acts.append(button("Erneut versuchen", () => open(puzzle, daily, day)));
+      acts.append(button("Zurück zum Pfad", renderPath));
+      card.append(acts);
+      root.append(card);
       return;
     }
     root.append(node("p", `Zug ${Math.floor(run.ply / 2) + 1} von ${Math.ceil(puzzle.line.length / 2)}`, "muted"));
@@ -67,10 +226,15 @@ export function initPuzzles(doc, storage) {
     workspace.append(boardNode); root.append(workspace);
     const form = node("form", "", "learning-move-form"), label = node("label", "Zug auswählen"), select = node("select");
     for (const move of game.moves()) { const option = node("option", move.san); option.value = move.san; select.append(option); }
-    label.append(select); const send = node("button", "Zug prüfen", "button button-primary"); send.type = "submit";
-    form.append(label, send); form.onsubmit = (event) => { event.preventDefault(); submit(select.value); }; workspace.append(form);
-    workspace.append(button("Hinweis aufdecken", () => { run = hintPuzzle(puzzle, run); message = puzzle.hints.slice(0, run.hints).join(" "); exercise(); }),
-      button("Lösung anzeigen", () => { run = revealPuzzle(run); message = ""; record(); exercise(); }));
+    label.append(select);
+    const send = node("button", "Zug prüfen", "button button-primary"); send.type = "submit";
+    form.append(label, send);
+    form.onsubmit = (event) => { event.preventDefault(); submit(select.value); };
+    workspace.append(form);
+    workspace.append(
+      button("Hinweis aufdecken", () => { run = hintPuzzle(puzzle, run); message = puzzle.hints.slice(0, run.hints).join(" "); exercise(); }),
+      button("Lösung anzeigen", () => { run = revealPuzzle(run); message = ""; record(); exercise(); }),
+    );
     try {
       board = new Chessboard(boardNode, { position: game.fen(), assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
       board.enableMoveInput((event) => {
@@ -84,5 +248,6 @@ export function initPuzzles(doc, storage) {
       });
     } catch { boardNode.replaceChildren(node("p", "Brett nicht verfügbar. Nutze die Zugauswahl.")); }
   }
-  overview();
+
+  renderPath();
 }

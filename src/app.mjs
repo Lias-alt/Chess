@@ -10,6 +10,7 @@ import { initTournaments } from "./tournament-ui.mjs";
 import { initPreferences } from "./preferences-ui.mjs";
 import { initSocial } from "./social-ui.mjs";
 import { initDashboard } from "./dashboard-ui.mjs";
+import { initPlayHub } from "./play-hub-ui.mjs";
 
 const routeIds = new Set(["home", "play", "puzzles", "learn", "openings", "analysis", "profile", "friends", "settings"]);
 const routeViews = { openings: "learn", friends: "profile" };
@@ -24,6 +25,7 @@ export function renderRoute(route = currentRoute()) {
   const activeView = routeViews[activeRoute] ?? activeRoute;
   if (activeRoute !== "analysis") stopAnalysis(document);
   if (activeRoute !== "play") pauseOnlinePlay();
+  document.documentElement.dataset.route = activeRoute;
   document.querySelectorAll("[data-view]").forEach((view) => {
     view.hidden = view.dataset.view !== activeView;
   });
@@ -34,6 +36,13 @@ export function renderRoute(route = currentRoute()) {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+  const moreBtn = document.querySelector("#mobile-more-btn");
+  if (moreBtn) {
+    const inMore = ["openings", "analysis", "profile", "friends", "settings"].includes(activeRoute);
+    moreBtn.classList.toggle("active", inMore);
+    if (inMore) moreBtn.setAttribute("aria-current", "true");
+    else moreBtn.removeAttribute("aria-current");
+  }
 
   document.title = `${activeRoute === "openings" ? "Eröffnungen" : activeRoute === "friends" ? "Freunde" : document.querySelector(`[data-view="${activeView}"] h1`)?.textContent ?? "Startseite"} · Karo`;
   if (activeRoute === "home") {
@@ -46,6 +55,7 @@ export function renderRoute(route = currentRoute()) {
     let storage;
     try { storage = window.localStorage; } catch { storage = null; }
     initTournaments(document, storage);
+    initPlayHub(document, storage);
   }
   if (activeRoute === "analysis") initAnalysis(document);
   if (["settings", "home"].includes(activeRoute)) {
@@ -308,10 +318,32 @@ function initializeAuthUi() {
   refreshAccount();
 }
 
+function initializeMoreNavDialog() {
+  const btn = document.querySelector("#mobile-more-btn");
+  const dlg = document.querySelector("#more-nav-dialog");
+  const close = document.querySelector("#more-nav-close");
+  if (!btn || !dlg || btn.dataset.bound) return;
+  btn.dataset.bound = "true";
+  btn.addEventListener("click", () => { if (typeof dlg.showModal === "function") dlg.showModal(); });
+  close?.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (event) => {
+    if (event.target === dlg) { dlg.close(); return; }
+    const link = event.target.closest("[data-more-link]");
+    if (link) {
+      const sub = link.dataset.openPlay;
+      dlg.close();
+      if (sub) {
+        setTimeout(() => document.dispatchEvent(new CustomEvent("karo-open-play-subview", { detail: { screen: sub } })), 0);
+      }
+    }
+  });
+}
+
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   if (!routeIds.has(window.location.hash.slice(1))) {
     history.replaceState(null, "", "#home");
   }
+  initializeMoreNavDialog();
   renderRoute();
   window.addEventListener("hashchange", navigate);
   initializeAuthUi();

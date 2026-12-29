@@ -9,7 +9,6 @@ export const COACH_VOICE_OPTIONS = Object.freeze([
 ]);
 
 const MAX_CACHE_ENTRIES = 30;
-const SVG_NS = "http://www.w3.org/2000/svg";
 
 function cleanSpokenText(text) {
   return String(text ?? "")
@@ -57,40 +56,6 @@ function pickBestGermanBrowserVoice(win) {
     }
   }
   return bestScore >= 0 ? best : null;
-}
-
-function createIcon(doc, kind) {
-  const svg = doc.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "16");
-  svg.setAttribute("height", "16");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-
-  if (kind === "stop") {
-    const rect = doc.createElementNS(SVG_NS, "rect");
-    rect.setAttribute("x", "6");
-    rect.setAttribute("y", "6");
-    rect.setAttribute("width", "12");
-    rect.setAttribute("height", "12");
-    rect.setAttribute("rx", "2");
-    rect.setAttribute("fill", "currentColor");
-    svg.append(rect);
-  } else {
-    const poly = doc.createElementNS(SVG_NS, "polygon");
-    poly.setAttribute("points", "11 5 6 9 2 9 2 15 6 15 11 19 11 5");
-    poly.setAttribute("fill", "currentColor");
-    const wave1 = doc.createElementNS(SVG_NS, "path");
-    wave1.setAttribute("d", "M15.5 8.5a5 5 0 0 1 0 7");
-    const wave2 = doc.createElementNS(SVG_NS, "path");
-    wave2.setAttribute("d", "M19 5a10 10 0 0 1 0 14");
-    svg.append(poly, wave1, wave2);
-  }
-  return svg;
 }
 
 export class CoachSpeaker {
@@ -343,8 +308,6 @@ export function createCoachBubble(doc, {
   voiceNote = "",
   isSpeaking = false,
   isLoading = false,
-  onToggleSpeak = null,
-  ariaLabel = "Coach-Kommentar vorlesen",
 } = {}) {
   const wrap = doc.createElement("div");
   wrap.className = `karo-coach-bubble${tone ? ` is-${tone}` : ""}${isSpeaking ? " is-speaking" : ""}`;
@@ -375,7 +338,7 @@ export function createCoachBubble(doc, {
   const speech = doc.createElement("div");
   speech.className = "karo-coach-speech";
 
-  if (badge || headline || metaNode || onToggleSpeak) {
+  if (badge || headline || metaNode) {
     const head = doc.createElement("div");
     head.className = "karo-coach-speech-head";
 
@@ -388,20 +351,12 @@ export function createCoachBubble(doc, {
     }
     if (metaNode) head.append(metaNode);
 
-    if (onToggleSpeak) {
-      const btn = doc.createElement("button");
-      btn.type = "button";
-      btn.className = `karo-coach-speak-btn${isSpeaking ? " is-active" : ""}`;
-      btn.dataset.coachSpeakBtn = clipId;
-      btn.setAttribute("aria-pressed", String(isSpeaking));
-      btn.setAttribute("aria-label", isSpeaking ? "Vorlesen stoppen" : ariaLabel);
-      btn.append(createIcon(doc, isSpeaking ? "stop" : "play"));
-      const label = doc.createElement("span");
-      label.textContent = isLoading ? "Lädt …" : isSpeaking ? "Stopp" : "Vorlesen";
-      btn.append(label);
-      btn.addEventListener("click", onToggleSpeak);
-      head.append(btn);
-    }
+    const liveState = doc.createElement("span");
+    liveState.className = "karo-coach-live-dot";
+    liveState.dataset.coachLiveLabel = clipId;
+    liveState.textContent = isLoading ? "Spricht …" : isSpeaking ? "Spricht …" : "";
+    liveState.hidden = !isSpeaking && !isLoading;
+    head.append(liveState);
 
     speech.append(head);
   }
@@ -443,18 +398,11 @@ export function syncCoachBubbleSpeaking(root, state) {
   for (const bubble of bubbles) {
     const id = bubble.dataset.coachClip;
     const active = Boolean(id) && (state.activeClipId === id || state.loadingClipId === id);
-    const loading = Boolean(id) && state.loadingClipId === id;
     bubble.classList.toggle("is-speaking", active);
-    const btn = bubble.querySelector("[data-coach-speak-btn]");
-    if (btn) {
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-      btn.setAttribute("aria-label", active ? "Vorlesen stoppen" : "Coach-Kommentar vorlesen");
-      const label = btn.querySelector("span");
-      if (label) label.textContent = loading ? "Lädt …" : active ? "Stopp" : "Vorlesen";
-      const doc = btn.ownerDocument;
-      const oldSvg = btn.querySelector("svg");
-      if (oldSvg && doc) oldSvg.replaceWith(createIcon(doc, active ? "stop" : "play"));
+    const live = bubble.querySelector("[data-coach-live-label]");
+    if (live) {
+      live.textContent = active ? "Spricht …" : "";
+      live.hidden = !active;
     }
   }
 }

@@ -1,12 +1,14 @@
 import { Chessboard, COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Markers.js";
-import { StandardGame } from "./chess-rules.mjs";
+import { StandardGame, replayToPly } from "./chess-rules.mjs";
 import { timePresets } from "./local-matches.mjs";
 import { queueAnalysisPgn } from "./profile-history.mjs";
-import { readSettings } from "./preferences.mjs";
+import { readSettings, writeSettings } from "./preferences.mjs";
 import { AnalysisEngine } from "./analysis-engine.mjs";
 import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
+import { playChessSound, classifyMoveSound, unlockChessAudio, bindAudioUnlock } from "./chess-audio.mjs";
+import { computeSquareFx, computePremoveTargets, renderBoardFxLayer, formatClockMs } from "./chess-board-fx.mjs";
 
 const PIECE_NAMES = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const COLOR_LABEL = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -22,15 +24,6 @@ const REASON_LABELS = {
   resignation: "Aufgabe",
   timeout: "Zeitüberschreitung",
   aborted: "Vor Spielbeginn abgebrochen",
-};
-
-const formatClock = (ms) => {
-  const safe = Math.max(0, Math.ceil(ms / 1000));
-  const hours = Math.floor(safe / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  const secs = safe % 60;
-  if (hours > 0) return `${hours}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
 };
 
 const formatControl = (baseMs, incrementMs) => `${Math.round(baseMs / 1000)} s + ${Math.round(incrementMs / 1000)} s`;
@@ -75,7 +68,11 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   let statusNotice = "";
   let board = null;
   let boardNode = null;
+  bindAudioUnlock(doc);
   let selectedSquare = null;
+  let onlinePremove = null;
+  let onlinePremoveSelect = null;
+  let onlineViewPly = null;
   let promotionPending = null;
   let socket = null;
   let presenceSocket = null;
@@ -91,6 +88,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   let onlineEvalEngine = null;
   let onlineLiveReviews = new Map();
   let onlineEvalSeq = 0;
+  let lastPlayedOnlineGameId = null;
+  let lastPlayedOnlineSeq = -1;
   let onlinePrefs = (() => { try { return readSettings(win.localStorage); } catch { return readSettings(null); } })();
   const showOnlineLiveBadges = () => onlinePrefs?.liveMoveBadges === "always";
 
@@ -250,8 +249,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   function updateClockDom() {
     if (!snapshot || !onlineClockEls.w || !onlineClockEls.b) return;
     const clocks = currentClocks();
-    onlineClockEls.w.textContent = `Weiß (${snapshot.white?.label ?? "Weiß"}): ${formatClock(clocks.w)}`;
-    onlineClockEls.b.textContent = `Schwarz (${snapshot.black?.label ?? "Schwarz"}): ${formatClock(clocks.b)}`;
+    onlineClockEls.w.textContent = `Weiß (${snapshot.white?.label ?? "Weiß"}): ${formatClockMs(clocks.w)}`;
+    onlineClockEls.b.textContent = `Schwarz (${snapshot.black?.label ?? "Schwarz"}): ${formatClockMs(clocks.b)}`;
   }
 
   function sendAction(type, extra = {}) {
@@ -328,11 +327,47 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       let msg;
       try { msg = JSON.parse(event.data); } catch { return; }
       if (msg.type === "snapshot") {
-        const prevLen = snapshot?.gameId === msg.gameId ? (snapshot?.moves?.length ?? 0) : -1;
+        const sameGame = snapshot?.gameId === msg.gameId;
+        const prevLen = sameGame ? (snapshot?.moves?.length ?? 0) : -1;
+        const prevResult = sameGame ? snapshot?.result : null;
+        const prevSeq = lastPlayedOnlineGameId === msg.gameId ? lastPlayedOnlineSeq : -1;
         snapshot = msg;
         snapshotReceivedAt = Date.now();
         selectedSquare = null;
+        if (prevSeq >= 0 && msg.sequence > prevSeq) {
+          if (msg.result && !prevResult) {
+            playChessSound(classifyMoveSound(null, { ended: true, reason: msg.result.reason }), { enabled: onlinePrefs.sound, win });
+          } else if (prevLen >= 0 && msg.moves?.length > prevLen) {
+            try {
+              const r = new StandardGame(msg.initialFen);
+              let lastMv = null;
+              for (const mv of msg.moves) lastMv = r.move(mv);
+              playChessSound(classifyMoveSound(lastMv, r.status()), { enabled: onlinePrefs.sound, win });
+            } catch {
+              playChessSound("move", { enabled: onlinePrefs.sound, win });
+            }
+          }
+        }
+        lastPlayedOnlineGameId = msg.gameId;
+        lastPlayedOnlineSeq = msg.sequence;
         render();
+        // Auto-execute queued online premove if it is now our turn and the move is strictly legal
+        if (onlinePremove && !msg.result && msg.turn === msg.yourColor) {
+          const queued = onlinePremove;
+          onlinePremove = null;
+          onlinePremoveSelect = null;
+          try {
+            const rr = new StandardGame(msg.initialFen);
+            for (const mv of msg.moves) rr.move(mv);
+            const match = rr.moves(queued.from).find((m) => m.to === queued.to);
+            if (match) {
+              queueMicrotask(() => sendAction("move", { move: match.promotion ? { from: queued.from, to: queued.to, promotion: queued.promotion || "q" } : { from: queued.from, to: queued.to } }));
+            } else {
+              statusNotice = "Premove war nicht mehr legal.";
+              render();
+            }
+          } catch { /* ignore */ }
+        }
         if (prevLen >= 0 && msg.moves?.length > prevLen) evaluateLatestOnlineMove();
         return;
       }
@@ -416,57 +451,105 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
     render();
   }
 
-  function applyMarkers(rules) {
+  function applyMarkers(rules, viewSnap = null) {
     if (!board || !rules) return;
     board.removeMarkers();
-    const last = snapshot?.moves?.at(-1);
+    const isLive = !viewSnap || viewSnap.isLive;
+    const last = viewSnap ? viewSnap.lastMove : snapshot?.moves?.at(-1);
     if (last) {
       board.addMarker(MARKER_TYPE.square, last.from);
       board.addMarker(MARKER_TYPE.square, last.to);
     }
-    if (selectedSquare) {
-      board.addMarker(MARKER_TYPE.framePrimary, selectedSquare);
-      for (const target of new Set(rules.moves(selectedSquare).map((m) => m.to))) {
-        board.addMarker(MARKER_TYPE.dot, target);
-      }
-    }
     if (boardNode && snapshot) {
-      const ply = snapshot.moves?.length ?? 0;
+      const ruleStatus = rules.status();
+      const statusForFx = isLive && snapshot.result
+        ? { ...ruleStatus, ended: true, reason: snapshot.result.reason, winner: snapshot.result.winner }
+        : ruleStatus;
+      const orientation = snapshot.yourColor === "b" ? "b" : "w";
+      const oppTurn = isLive && !snapshot.result && snapshot.turn !== snapshot.yourColor;
+      const activeSel = !isLive ? null : (oppTurn ? onlinePremoveSelect : selectedSquare);
+      const pmTargets = isLive && oppTurn && onlinePremoveSelect ? computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor) : [];
+      renderBoardFxLayer(boardNode, computeSquareFx(rules, statusForFx, activeSel, isLive ? onlinePremove : null, pmTargets), orientation);
+      const ply = viewSnap ? viewSnap.ply : (snapshot.moves?.length ?? 0);
       const rev = showOnlineLiveBadges() ? onlineLiveReviews.get(snapshot.gameId)?.get(ply) : null;
-      renderBoardBadge(boardNode, rev && last && rev.to === last.to ? rev : null, snapshot.yourColor === "b" ? "b" : "w");
+      renderBoardBadge(boardNode, rev && last && rev.to === last.to ? rev : null, orientation);
     }
   }
 
-  function mountOnlineBoard(container, rules) {
+  function mountOnlineBoard(container, rules, viewSnap = null) {
     destroyBoard();
     if (!snapshot || !rules) return;
     boardNode = container;
-    const isMyTurn = !snapshot.result && snapshot.turn === snapshot.yourColor;
+    const isLive = !viewSnap || viewSnap.isLive;
+    const isMyTurn = isLive && !snapshot.result && snapshot.turn === snapshot.yourColor;
     try {
       board = new Chessboard(container, {
-        position: snapshot.fen,
+        position: viewSnap ? viewSnap.fen : snapshot.fen,
         orientation: snapshot.yourColor === "b" ? COLOR.black : COLOR.white,
         assetsUrl: "/vendor/cm-chessboard/assets/",
         style: { cssClass: "karo", animationDuration: 0 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
-      applyMarkers(rules);
+      applyMarkers(rules, viewSnap);
       board.enableMoveInput((event) => {
-        if (!isMyTurn) return false;
+        if (!isLive || snapshot.result) return false;
+        const isOppTurn = snapshot.turn !== snapshot.yourColor;
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
+          unlockChessAudio(win);
+          if (isOppTurn) {
+            if (onlinePremoveSelect && event.squareFrom && computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor).includes(event.squareFrom)) {
+              onlinePremove = { from: onlinePremoveSelect, to: event.squareFrom, promotion: "q" };
+              onlinePremoveSelect = null;
+              applyMarkers(rules);
+              return false;
+            }
+            const p = rules.piece(event.squareFrom);
+            if (!p || p.color !== snapshot.yourColor) { onlinePremoveSelect = null; onlinePremove = null; applyMarkers(rules); return false; }
+            onlinePremoveSelect = event.squareFrom;
+            applyMarkers(rules);
+            return true;
+          }
+          if (selectedSquare && event.squareFrom && rules.moves(selectedSquare).some((m) => m.to === event.squareFrom)) {
+            const fromSq = selectedSquare;
+            const cands = rules.moves(fromSq).filter((m) => m.to === event.squareFrom);
+            selectedSquare = null;
+            if (cands.some((m) => m.promotion)) {
+              promotionPending = { from: fromSq, to: event.squareFrom };
+              const dlg = doc.getElementById("online-promotion-dialog");
+              if (dlg && typeof dlg.showModal === "function") { dlg.returnValue = "cancel"; dlg.showModal(); }
+              else queueMicrotask(() => sendAction("move", { move: { from: fromSq, to: event.squareFrom, promotion: "q" } }));
+            } else {
+              queueMicrotask(() => sendAction("move", { move: { from: fromSq, to: event.squareFrom } }));
+            }
+            return false;
+          }
           const piece = rules.piece(event.squareFrom);
-          if (!piece || piece.color !== snapshot.yourColor || !rules.moves(event.squareFrom).length) return false;
+          if (!piece || piece.color !== snapshot.yourColor || !rules.moves(event.squareFrom).length) {
+            selectedSquare = null;
+            applyMarkers(rules);
+            return false;
+          }
           selectedSquare = event.squareFrom;
           applyMarkers(rules);
           return true;
         }
         if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {
+          if (isOppTurn) {
+            if (event.squareFrom !== event.squareTo && computePremoveTargets(rules, event.squareFrom, snapshot.yourColor).includes(event.squareTo)) {
+              onlinePremove = { from: event.squareFrom, to: event.squareTo, promotion: "q" };
+              onlinePremoveSelect = null;
+              queueMicrotask(() => applyMarkers(rules));
+            }
+            return false;
+          }
           const candidates = rules.moves(event.squareFrom).filter((m) => m.to === event.squareTo);
           if (!candidates.length) {
+            if (event.squareFrom === event.squareTo) return false;
             statusNotice = "Dieser Zug ist nicht legal.";
             render();
             return false;
           }
+          selectedSquare = null;
           if (candidates.some((m) => m.promotion)) {
             promotionPending = { from: event.squareFrom, to: event.squareTo };
             const dlg = doc.getElementById("online-promotion-dialog");
@@ -481,11 +564,66 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           }
           return false;
         }
-        if (event.type === INPUT_EVENT_TYPE.moveInputCanceled || event.type === INPUT_EVENT_TYPE.moveInputFinished) {
+        if (event.type === INPUT_EVENT_TYPE.moveInputCanceled) {
+          queueMicrotask(() => applyMarkers(rules));
+        } else if (event.type === INPUT_EVENT_TYPE.moveInputFinished) {
           selectedSquare = null;
           queueMicrotask(() => applyMarkers(rules));
         }
         return true;
+      });
+      container.addEventListener("touchmove", (ev) => { ev.preventDefault(); }, { passive: false });
+      container.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        if (onlinePremove || onlinePremoveSelect) {
+          onlinePremove = null;
+          onlinePremoveSelect = null;
+          applyMarkers(rules);
+        }
+      });
+      container.addEventListener("click", (ev) => {
+        if (!isLive || snapshot.result) return;
+        const sqEl = ev.target?.closest?.("[data-square]");
+        const sq = sqEl?.getAttribute?.("data-square");
+        if (!sq) return;
+        if (!isMyTurn) {
+          if (!onlinePremoveSelect) {
+            const p = rules.piece(sq);
+            if (p && p.color === snapshot.yourColor) { onlinePremoveSelect = sq; applyMarkers(rules); }
+            else if (onlinePremove) { onlinePremove = null; applyMarkers(rules); }
+            return;
+          }
+          if (sq === onlinePremoveSelect) return;
+          if (computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor).includes(sq)) {
+            onlinePremove = { from: onlinePremoveSelect, to: sq, promotion: "q" };
+            onlinePremoveSelect = null;
+            applyMarkers(rules);
+          } else {
+            const p = rules.piece(sq);
+            onlinePremoveSelect = p && p.color === snapshot.yourColor ? sq : null;
+            if (!onlinePremoveSelect) onlinePremove = null;
+            applyMarkers(rules);
+          }
+          return;
+        }
+        if (!selectedSquare || sq === selectedSquare) return;
+        const candidates = rules.moves(selectedSquare).filter((m) => m.to === sq);
+        if (!candidates.length) {
+          const piece = rules.piece(sq);
+          selectedSquare = piece && piece.color === snapshot.yourColor && rules.moves(sq).length ? sq : null;
+          applyMarkers(rules);
+          return;
+        }
+        const fromSq = selectedSquare;
+        selectedSquare = null;
+        if (candidates.some((m) => m.promotion)) {
+          promotionPending = { from: fromSq, to: sq };
+          const dlg = doc.getElementById("online-promotion-dialog");
+          if (dlg && typeof dlg.showModal === "function") { dlg.returnValue = "cancel"; dlg.showModal(); }
+          else sendAction("move", { move: { from: fromSq, to: sq, promotion: "q" } });
+        } else {
+          sendAction("move", { move: { from: fromSq, to: sq } });
+        }
       });
     } catch {
       destroyBoard();
@@ -601,12 +739,44 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         gamePanel.append(el("p", text, "status-message"));
       }
 
+      const totalMoves = snapshot.moves?.length ?? 0;
+      if (onlineViewPly !== null && onlineViewPly >= totalMoves) onlineViewPly = null;
+      const viewSnap = replayToPly(snapshot.initialFen, snapshot.moves ?? [], onlineViewPly);
+      const viewRules = viewSnap.rules;
+
+      if (!viewSnap.isLive) {
+        const scrub = el("div", "", "karo-scrub-banner");
+        scrub.setAttribute("role", "status");
+        const label = viewSnap.ply === 0 ? "Startstellung" : `Zug ${viewSnap.ply}/${viewSnap.total}`;
+        scrub.append(
+          el("span", `Nur Ansicht · ${label}`, "karo-scrub-text"),
+          btn("Live", () => { onlineViewPly = null; render(); }, true),
+        );
+        scrub.lastChild.className = "karo-scrub-live-btn";
+        gamePanel.append(scrub);
+      }
+
       const boardWrap = el("div", "", "online-board-wrap");
       const container = el("div", "", "online-chessboard");
       container.setAttribute("aria-label", "Online-Schachbrett");
       boardWrap.append(container);
       gamePanel.append(boardWrap);
-      mountOnlineBoard(container, rules);
+      mountOnlineBoard(container, viewRules, viewSnap);
+
+      // Compact read-only move scrub bar for online play
+      if (totalMoves > 0) {
+        const scrubBar = el("div", "", "karo-live-bar");
+        const sFirst = el("button", "|<", "karo-live-bar-btn"); sFirst.type = "button"; sFirst.setAttribute("aria-label", "Startstellung (Nur Ansicht)"); sFirst.disabled = viewSnap.ply === 0;
+        sFirst.onclick = () => { onlineViewPly = 0; render(); };
+        const sPrev = el("button", "<", "karo-live-bar-btn"); sPrev.type = "button"; sPrev.setAttribute("aria-label", "Vorheriger Zug (Nur Ansicht)"); sPrev.disabled = viewSnap.ply === 0;
+        sPrev.onclick = () => { onlineViewPly = Math.max(0, viewSnap.ply - 1); render(); };
+        const sNext = el("button", ">", "karo-live-bar-btn"); sNext.type = "button"; sNext.setAttribute("aria-label", "Nächster Zug"); sNext.disabled = viewSnap.isLive;
+        sNext.onclick = () => { const n = viewSnap.ply + 1; onlineViewPly = n >= totalMoves ? null : n; render(); };
+        const sLive = el("button", ">|", "karo-live-bar-btn"); sLive.type = "button"; sLive.setAttribute("aria-label", "Zurück zur Live-Stellung"); sLive.disabled = viewSnap.isLive;
+        sLive.onclick = () => { onlineViewPly = null; render(); };
+        scrubBar.append(sFirst, sPrev, sNext, sLive);
+        gamePanel.append(scrubBar);
+      }
 
       // Accessible keyboard move controls
       if (rules && !snapshot.result && snapshot.turn === snapshot.yourColor) {
@@ -656,10 +826,28 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
 
       // Action buttons
       const actions = el("div", "", "chess-actions");
+      const askConfirm = (title, message, confirmLabel, onConfirm) => {
+        const dlg = el("dialog", "", "karo-sheet");
+        const head = el("div", "", "karo-sheet-head");
+        head.append(el("span", "", "karo-sheet-spacer"), el("h2", title, "karo-sheet-title"), el("span", "", "karo-sheet-spacer"));
+        const body = el("div", "", "karo-sheet-body");
+        body.append(el("p", message));
+        const row = el("div", "", "chess-actions");
+        const cancel = btn("Abbrechen", () => dlg.close());
+        const ok = el("button", confirmLabel, "button button-danger");
+        ok.type = "button";
+        ok.onclick = () => { dlg.close(); onConfirm(); };
+        row.append(cancel, ok);
+        body.append(row);
+        dlg.append(head, body);
+        dlg.addEventListener("close", () => dlg.remove());
+        doc.body.append(dlg);
+        dlg.showModal();
+      };
       if (!snapshot.result) {
         if (snapshot.moves.length === 0) {
           actions.append(btn("Partie abbrechen", () => {
-            if (win.confirm("Diese Partie vor dem ersten Zug abbrechen?")) sendAction("abort");
+            askConfirm("Partie abbrechen", "Diese Partie vor dem ersten Zug abbrechen?", "Abbrechen", () => sendAction("abort"));
           }));
         }
         if (snapshot.drawOffer === null) {
@@ -672,7 +860,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           actions.append(btn("Remis reklamieren", () => sendAction("claim_draw")));
         }
         actions.append(btn("Aufgeben", () => {
-          if (win.confirm("Möchtest du diese Online-Partie wirklich aufgeben?")) sendAction("resign");
+          askConfirm("Aufgeben", "Möchtest du diese Online-Partie wirklich aufgeben?", "Ja, aufgeben", () => sendAction("resign"));
         }));
       } else {
         actions.append(btn("Rematch anfragen", async () => {
@@ -701,6 +889,16 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           connectGameSocket(activeGameId);
         }
       }));
+      const soundToggle = btn(onlinePrefs.sound ? "🔊 Ton an" : "🔇 Ton aus", () => {
+        const next = { ...onlinePrefs, sound: !onlinePrefs.sound };
+        onlinePrefs = next;
+        try { writeSettings(win.localStorage, next); } catch { /* ignore */ }
+        const EventCtor = win?.CustomEvent ?? globalThis.CustomEvent;
+        if (EventCtor) doc.dispatchEvent(new EventCtor("karo-preferences-changed", { detail: next }));
+        if (next.sound) playChessSound("move", { enabled: true, win });
+      });
+      soundToggle.setAttribute("aria-pressed", String(Boolean(onlinePrefs.sound)));
+      actions.append(soundToggle);
       actions.append(btn("Schließen", () => {
         closeGameSocket(true);
         activeGameId = null;

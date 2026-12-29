@@ -1,37 +1,119 @@
 import { Chess } from "chess.js";
+import { STOCKFISH_ELO_TIERS, buildStockfishStrengthConfig } from "./stockfish-config.mjs";
 
-const values = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-const scoreMove = (move, level, random) => {
-  const capture = move.captured ? values[move.captured] - values[move.piece] * .06 : 0;
-  const promotion = move.promotion ? values[move.promotion] : 0;
-  const center = 3.5 - Math.abs(3.5 - "abcdefgh".indexOf(move.to[0])) - Math.abs(3.5 - (Number(move.to[1]) - 1));
-  const noise = level === "easy" ? random() * 180 : level === "medium" ? random() * 35 : random() * 3;
-  return capture + promotion + center * (level === "easy" ? 0 : 5) + noise;
+const values = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 20000 };
+
+// Compact opening book for crisp, varied openings in stronger bot tiers
+const OPENING_BOOK = {
+  "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -": ["e2e4", "d2d4", "c2c4", "g1f3"],
+  "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -": ["c7c5", "e7e5", "e7e6", "c7c6"],
+  "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -": ["d7d5", "g8f6", "e7e6"],
+  "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -": ["g1f3", "b1c3", "f1c4"],
+  "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -": ["g1f3", "b1c3"],
+  "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -": ["b8c6", "g8f6"],
+  "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -": ["f1b5", "f1c4", "d2d4"],
+  "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -": ["c2c4", "g1f3"],
+  "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3": ["d7d5", "g8f6"],
+  "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3": ["c7c5", "e7e5", "c7c6", "e7e6"],
+  "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -": ["d2d4"],
+  "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -": ["d2d4"],
 };
 
-export const AI_BOT_LEVELS = Object.freeze([
-  { id: "600", elo: 600, label: "Ruhig · 600" },
-  { id: "900", elo: 900, label: "Lernend · 900" },
-  { id: "1200", elo: 1200, label: "Sicher · 1200" },
-  { id: "1500", elo: 1500, label: "Stark · 1500" },
-  { id: "1800", elo: 1800, label: "Taktik · 1800" },
-]);
+function bookMoveFor(fen, levelId, random = Math.random) {
+  if (Number(levelId) < 1200) return null;
+  const key = fen.split(" ").slice(0, 4).join(" ");
+  const keyShort = fen.split(" ").slice(0, 3).join(" ") + " -";
+  const choices = OPENING_BOOK[key] || OPENING_BOOK[keyShort];
+  if (!choices?.length) return null;
+  const game = new Chess(fen);
+  const uci = choices[Math.floor(random() * choices.length)];
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  const mv = game.moves({ verbose: true }).find((m) => m.from === from && m.to === to);
+  return mv ? { from: mv.from, to: mv.to, san: mv.san } : null;
+}
+
+const scoreMove = (move, level, random) => {
+  const capture = move.captured ? values[move.captured] * 1.15 - values[move.piece] * 0.12 : 0;
+  const promotion = move.promotion ? values[move.promotion] : 0;
+  const check = move.san && move.san.includes("#") ? 25000 : (move.san && move.san.includes("+") ? 45 : 0);
+  const castle = move.san === "O-O" || move.san === "O-O-O" ? 55 : 0;
+  const center = 3.5 - Math.abs(3.5 - "abcdefgh".indexOf(move.to[0])) - Math.abs(3.5 - (Number(move.to[1]) - 1));
+  const noise = level === "easy" ? random() * 140 : level === "medium" ? random() * 18 : random() * 2;
+  return capture + promotion + check + castle + center * (level === "easy" ? 2 : 12) + noise;
+};
+
+export const AI_BOT_LEVELS = Object.freeze(
+  STOCKFISH_ELO_TIERS.map(({ id, elo, label }) => ({ id, elo, label })),
+);
 
 const aiLevelToSearch = (id) => {
-  const map = {
-    "600": { depth: 1, timeMs: 220, fallback: "easy" },
-    "900": { depth: 1, timeMs: 320, fallback: "easy" },
-    "1200": { depth: 2, timeMs: 500, fallback: "medium" },
-    "1500": { depth: 2, timeMs: 750, fallback: "medium" },
-    "1800": { depth: 3, timeMs: 1100, fallback: "hard" },
-  };
-  return map[String(id)] ?? map["1200"];
+  const cfg = buildStockfishStrengthConfig(id);
+  if (cfg.elo <= 600) return { depth: 1, timeMs: 280, fallback: "easy", pool: 4, softenCp: 240 };
+  if (cfg.elo <= 900) return { depth: 2, timeMs: 480, fallback: "easy", pool: 3, softenCp: 110 };
+  if (cfg.elo <= 1200) return { depth: 3, timeMs: 800, fallback: "medium", pool: 1, softenCp: 0 };
+  if (cfg.elo <= 1600) return { depth: 4, timeMs: 1200, fallback: "medium", pool: 1, softenCp: 0 };
+  if (cfg.elo <= 2000) return { depth: 4, timeMs: 2200, fallback: "hard", pool: 1, softenCp: 0 };
+  return { depth: 5, timeMs: 3600, fallback: "hard", pool: 1, softenCp: 0 };
 };
 
-export async function chooseAiBotMove({ fen, level = "1200", lastPlayerMove = "", lastPlayerClass = "", engine = null, fetcher = fetch }) {
-  const cfg = aiLevelToSearch(level);
+function pickCandidateByStrength(candidates, cfg, random = Math.random) {
+  if (!candidates.length) return null;
+  if (cfg.pool <= 1 || candidates.length === 1) return candidates[0];
+  const topScore = candidates[0].scoreCp ?? 0;
+  const allowed = candidates.slice(0, cfg.pool).filter((c, i) => {
+    if (i === 0) return true;
+    const diff = Math.abs((c.scoreCp ?? topScore) - topScore);
+    return diff <= cfg.softenCp && c.mate === null;
+  });
+  return allowed[Math.floor(random() * allowed.length)] ?? candidates[0];
+}
+
+export async function chooseAiBotMove({
+  fen,
+  level = "1200",
+  lastPlayerMove = "",
+  lastPlayerClass = "",
+  stockfishClient = null,
+  engine = null,
+  fetcher = fetch,
+  random = Math.random,
+  includeCoachComment = false,
+}) {
+  const levelStr = String(level);
+  const cfg = aiLevelToSearch(levelStr);
+  const book = bookMoveFor(fen, levelStr, random);
+  let strongMove = null;
   let candidates = [];
-  if (engine) {
+  let source = "local";
+
+  if (book) {
+    strongMove = { from: book.from, to: book.to };
+    candidates = [{ ...book, scoreCp: 20, mate: null }];
+    source = "book";
+  } else if (stockfishClient) {
+    try {
+      const sfMove = await stockfishClient.chooseMove(fen, levelStr, random);
+      if (sfMove) {
+        // Double-check legality defensively with chess.js
+        const check = new Chess(fen);
+        const legal = check.moves({ verbose: true }).find((m) => m.from === sfMove.from && m.to === sfMove.to);
+        if (legal) {
+          strongMove = {
+            from: legal.from,
+            to: legal.to,
+            ...(legal.promotion ? { promotion: sfMove.promotion || "q" } : {}),
+          };
+          candidates = [{ ...strongMove, san: legal.san, scoreCp: 0, mate: null }];
+          source = "stockfish";
+        }
+      }
+    } catch {
+      /* Fallback to local PeSTO engine below */
+    }
+  }
+
+  if (!strongMove && engine) {
     try {
       const result = await engine.analyze(fen, { depth: cfg.depth, timeMs: cfg.timeMs });
       candidates = Array.isArray(result.candidates) ? result.candidates : [];
@@ -39,60 +121,82 @@ export async function chooseAiBotMove({ fen, level = "1200", lastPlayerMove = ""
       candidates = [];
     }
   }
-  if (!candidates.length) {
-    const game = new Chess(fen);
-    const legal = game.moves({ verbose: true });
-    if (!legal.length) return { move: null, comment: "", source: "local" };
-    legal.sort((a, b) => scoreMove(b, cfg.fallback, Math.random) - scoreMove(a, cfg.fallback, Math.random));
-    candidates = legal.slice(0, 6).map((m) => ({
-      san: m.san, from: m.from, to: m.to, ...(m.promotion ? { promotion: m.promotion } : {}), scoreCp: 0, mate: null,
-    }));
+
+  if (!strongMove) {
+    if (!candidates.length) {
+      const game = new Chess(fen);
+      const legal = game.moves({ verbose: true });
+      if (!legal.length) return { move: null, comment: "", source: "local" };
+      legal.sort((a, b) => scoreMove(b, cfg.fallback, random) - scoreMove(a, cfg.fallback, random));
+      candidates = legal.slice(0, 6).map((m) => ({
+        san: m.san, from: m.from, to: m.to, ...(m.promotion ? { promotion: m.promotion } : {}), scoreCp: 0, mate: null,
+      }));
+    }
+    const engineChoice = pickCandidateByStrength(candidates, cfg, random);
+    strongMove = {
+      from: engineChoice.from,
+      to: engineChoice.to,
+      ...(engineChoice.promotion ? { promotion: engineChoice.promotion } : {}),
+    };
+  }
+
+  if (!includeCoachComment) {
+    return { move: strongMove, comment: "", source, aiNotice: "" };
   }
 
   try {
     const response = await fetcher("/api/ai/bot-move", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ fen, level: String(level), lastPlayerMove, lastPlayerClass, candidates }),
+      body: JSON.stringify({
+        fen,
+        level: levelStr,
+        lastPlayerMove,
+        lastPlayerClass,
+        candidates: Number(levelStr) >= 1200 ? candidates.slice(0, 1) : candidates,
+      }),
     });
     const payload = await response.json().catch(() => ({}));
-    if (response.ok && payload?.move) {
-      return { move: payload.move, comment: payload.comment || "", source: "ai" };
+    if (response.ok) {
+      return {
+        move: Number(levelStr) >= 1200 ? strongMove : (payload?.move || strongMove),
+        comment: payload?.comment || "",
+        source: payload?.comment ? "ai" : source,
+      };
     }
-    // Honest fallback to engine-selected legal move when GEMINI_API_KEY is missing or upstream fails
-    const idx = cfg.fallback === "easy" ? Math.min(candidates.length - 1, Math.floor(Math.random() * 2)) : 0;
-    const chosen = candidates[idx];
-    return {
-      move: { from: chosen.from, to: chosen.to, ...(chosen.promotion ? { promotion: chosen.promotion } : {}) },
-      comment: "",
-      source: "local",
-      aiNotice: payload?.message || "KI-Kommentar derzeit nicht verfügbar – Zug kommt von der lokalen Engine.",
-    };
+    return { move: strongMove, comment: "", source, aiNotice: payload?.message || "" };
   } catch {
-    const chosen = candidates[0];
-    return {
-      move: { from: chosen.from, to: chosen.to, ...(chosen.promotion ? { promotion: chosen.promotion } : {}) },
-      comment: "",
-      source: "local",
-      aiNotice: "KI-Dienst nicht erreichbar – Zug kommt von der lokalen Engine.",
-    };
+    return { move: strongMove, comment: "", source, aiNotice: "" };
   }
 }
 
 export class LocalBotEngine {
-  constructor({ random = Math.random, engine = null } = {}) { this.random = random; this.engine = engine; }
+  constructor({ random = Math.random, engine = null, stockfishClient = null } = {}) {
+    this.random = random;
+    this.engine = engine;
+    this.stockfishClient = stockfishClient;
+  }
   async chooseMove({ fen, level = "easy" }) {
     if (!["easy", "medium", "hard"].includes(level)) throw new RangeError("Unbekannte Bot-Stufe.");
+    if (this.stockfishClient) {
+      try {
+        const elo = { easy: "600", medium: "1200", hard: "1800" }[level];
+        const sfMove = await this.stockfishClient.chooseMove(fen, elo, this.random);
+        if (sfMove) return sfMove;
+      } catch { /* fallback below */ }
+    }
     if (this.engine) {
       try {
-        const result = await this.engine.analyze(fen, { depth: { easy: 1, medium: 2, hard: 3 }[level], timeMs: { easy: 180, medium: 500, hard: 1000 }[level] });
+        const result = await this.engine.analyze(fen, {
+          depth: { easy: 1, medium: 3, hard: 4 }[level],
+          timeMs: { easy: 300, medium: 1000, hard: 2400 }[level],
+        });
         if (result.bestMove) return { from: result.bestMove.from, to: result.bestMove.to, ...(result.bestMove.promotion ? { promotion: result.bestMove.promotion } : {}) };
-      } catch { /* The local P9 heuristic remains the offline/worker-failure fallback. */ }
+      } catch { /* Offline fallback below */ }
     }
     const game = new Chess(fen);
     const legal = game.moves({ verbose: true });
     if (!legal.length) return null;
-    // All candidates come from chess.js; the final move is revalidated by the caller's rules adapter.
     legal.sort((a, b) => scoreMove(b, level, this.random) - scoreMove(a, level, this.random));
     return { from: legal[0].from, to: legal[0].to, ...(legal[0].promotion ? { promotion: legal[0].promotion } : {}) };
   }

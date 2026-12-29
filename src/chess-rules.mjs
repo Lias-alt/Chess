@@ -85,3 +85,33 @@ export class StandardGame {
     return true;
   }
 }
+
+/**
+ * Pure read-only snapshot generator for live move scrubbing.
+ * Replays moves[0..targetPly-1] on a fresh StandardGame so the active game is never mutated.
+ */
+export function replayToPly(initialFen, history = [], targetPly = null) {
+  const total = Array.isArray(history) ? history.length : 0;
+  const clamped = targetPly === null || targetPly === undefined
+    ? total
+    : Math.max(0, Math.min(total, Math.trunc(Number(targetPly))));
+  const rules = new StandardGame(initialFen);
+  let lastMove = null;
+  for (let i = 0; i < clamped; i++) {
+    const mv = history[i];
+    if (!mv) break;
+    const applied = rules.move(typeof mv === "string" ? mv : { from: mv.from, to: mv.to, ...(mv.promotion ? { promotion: mv.promotion } : {}) });
+    if (!applied) break;
+    lastMove = applied;
+  }
+  return {
+    ply: clamped,
+    total,
+    isLive: clamped >= total,
+    fen: rules.fen(),
+    rules,
+    history: rules.history(),
+    lastMove,
+    status: rules.status(),
+  };
+}

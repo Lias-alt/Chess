@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101a20" />
+    <meta name="theme-color" content="#262421" />
     <meta name="description" content="Karo — Schach, Analyse und Lernen im privaten Kreis." />
     <title>Karo — Schach im eigenen Kreis</title>
     <link rel="stylesheet" href="/src/style.css" />
@@ -38,36 +38,28 @@
 
       <main class="main-content" id="main-content">
         <header class="topbar">
+          <a class="profile-button topbar-left-profile" href="#profile" aria-label="Profil öffnen"><span class="avatar" aria-hidden="true">P</span><span class="profile-label">Profil</span><span class="home-streak-pill" aria-label="Tagesserie"><span aria-hidden="true">🔥</span><span id="home-streak-count">0</span></span></a>
           <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">K</span>Karo</div>
           <div class="topbar-spacer"></div>
-          <a class="profile-button" href="#profile" aria-label="Profil öffnen"><span class="avatar" aria-hidden="true">P</span><span class="profile-label">Profil</span></a>
+          <a class="icon-button topbar-settings-btn" href="#settings" aria-label="Einstellungen öffnen"><span aria-hidden="true">⚙</span></a>
         </header>
 
         <div class="app-view" id="view-home" data-view="home">
-          <header class="view-heading">
+          <header class="view-heading home-desktop-heading">
             <div><p class="eyebrow">DEIN PRIVATER SCHACHRAUM</p><h1 tabindex="-1">Willkommen zurück.</h1><p class="welcome-copy">Spielen, lernen und eigene Fortschritte im Blick behalten.</p></div>
           </header>
-          <div class="dashboard-grid">
-            <div class="dashboard-main">
-              <section class="hero-card" aria-labelledby="play-title">
-                <div class="hero-copy"><span class="section-kicker">DEIN NÄCHSTER ZUG</span><h2 id="play-title">Eine Partie beginnt mit einer Idee.</h2><p>Spiele gegen den erklärenden KI-Bot, lokal zu zweit oder online gegen Freunde – danach zeigt dir die KI-Analyse jede Chance und jeden starken Zug.</p><div class="hero-actions"><a class="button button-primary" href="#play">Spielmodi ansehen <span aria-hidden="true">→</span></a></div><p class="phase-hint">Live-Zugbewertungen sind in den Einstellungen anpassbar (Standard: nur gegen Bots).</p></div>
-                <div class="board-art" aria-hidden="true"><div class="board-grid"><span>♜</span><span></span><span></span><span>♞</span><span></span><span>♟</span><span></span><span></span><span></span><span></span><span>♙</span><span></span><span>♘</span><span></span><span></span><span>♖</span></div></div>
-              </section>
-              <section aria-labelledby="shortcuts-title"><div class="panel-heading"><h2 id="shortcuts-title">Schnellzugriff</h2></div><div class="quick-links">
-                <a class="quick-card" href="#puzzles"><span class="feature-icon" aria-hidden="true">◇</span><h3>Rätsel</h3><p>Taktiktraining und Puzzle-Modi.</p><span class="text-link">Zum Bereich →</span></a>
-                <a class="quick-card" href="#learn"><span class="feature-icon" aria-hidden="true">▤</span><h3>Lernen</h3><p>Interaktive Kurse, Brettaufgaben und Lernfortschritt.</p><span class="text-link">Zum Bereich →</span></a>
-                <a class="quick-card" href="#openings"><span class="feature-icon" aria-hidden="true">♙</span><h3>Eröffnungen</h3><p>Eröffnungen untersuchen und eigenes Repertoire trainieren.</p><span class="text-link">Zum Bereich →</span></a>
-                <a class="quick-card" href="#analysis"><span class="feature-icon" aria-hidden="true">⌕</span><h3>Analyse</h3><p>Stellungen und Partien untersuchen.</p><span class="text-link">Zum Bereich →</span></a>
-              </div></section>
-            </div>
-            <aside class="dashboard-side" aria-label="Aktivität und Status">
-              <div id="dashboard-data" aria-live="polite"></div>
-            </aside>
+          <div class="karo-home-feed">
+            <div id="dashboard-data" aria-live="polite"></div>
+          </div>
+          <div class="home-sticky-cta" aria-label="Schnellstart">
+            <button id="home-split-time" class="karo-split-time-btn" type="button" aria-label="Bedenkzeit wählen">⚡ 5 min</button>
+            <a class="button button-cta karo-split-play-btn" href="#play">Spielen</a>
           </div>
         </div>
 
-        <section class="app-view route-view" id="view-play" data-view="play" hidden aria-labelledby="play-page-title">
-          <header class="view-heading"><div><p class="eyebrow">SPIELRAUM</p><h1 id="play-page-title" tabindex="-1">Spielen</h1><p class="page-lead">Online gegen Freunde, lokal zu zweit, gegen einen Bot oder im Daily-Modus.</p></div><span class="status-pill">Lokal &amp; Online</span></header>
+        <section class="app-view route-view route-view-wide" id="view-play" data-view="play" hidden aria-labelledby="play-page-title">
+          <header class="view-heading play-desktop-heading"><div><p class="eyebrow">SPIELRAUM</p><h1 id="play-page-title" tabindex="-1">Spielen</h1><p class="page-lead">Online gegen Freunde, lokal zu zweit, gegen einen Bot oder im Daily-Modus.</p></div><span class="status-pill">Lokal &amp; Online</span></header>
+          <div id="play-hub-root" class="karo-play-hub-root"></div>
           <section id="online-play-module" class="panel online-play-module" aria-label="Online-Schach"></section>
           <section id="local-match-controls" class="panel" aria-label="Lokale Spielverwaltung"></section>
           <div class="chess-workspace">
@@ -95,7 +87,7 @@
           <div id="opening-module" class="learning-module" hidden></div>
           <noscript>Für die interaktiven Lektionen ist JavaScript erforderlich.</noscript>
         </section>
-        <section class="app-view route-view" id="view-analysis" data-view="analysis" hidden aria-labelledby="analysis-page-title">
+        <section class="app-view route-view route-view-wide" id="view-analysis" data-view="analysis" hidden aria-labelledby="analysis-page-title">
           <header class="view-heading"><div><p class="eyebrow">PARTIEN VERSTEHEN</p><h1 id="analysis-page-title" tabindex="-1">Analyse</h1><p class="page-lead">Untersuche Stellungen, Varianten und Partien.</p></div></header>
           <div id="analysis-module" class="learning-module"></div>
           <noscript>Für die Analyse ist JavaScript erforderlich.</noscript>
@@ -155,16 +147,34 @@
       </main>
     </div>
     <nav class="mobile-nav" aria-label="Mobile Hauptnavigation">
-      <a class="mobile-nav-item" href="#home" data-route="home"><span aria-hidden="true">⌂</span>Start</a>
-      <a class="mobile-nav-item" href="#play" data-route="play"><span aria-hidden="true">♞</span>Spielen</a>
-      <a class="mobile-nav-item" href="#puzzles" data-route="puzzles"><span aria-hidden="true">◇</span>Rätsel</a>
-      <a class="mobile-nav-item" href="#learn" data-route="learn"><span aria-hidden="true">▤</span>Lernen</a>
-          <a class="mobile-nav-item" href="#openings" data-route="openings"><span aria-hidden="true">♙</span>Eröffnungen</a>
-      <a class="mobile-nav-item" href="#analysis" data-route="analysis"><span aria-hidden="true">⌕</span>Analyse</a>
-      <a class="mobile-nav-item" href="#profile" data-route="profile"><span aria-hidden="true">◉</span>Profil</a>
-          <a class="mobile-nav-item" href="#friends" data-route="friends"><span aria-hidden="true">♧</span>Freunde</a>
-      <a class="mobile-nav-item" href="#settings" data-route="settings"><span aria-hidden="true">⚙</span>Einst.</a>
+      <a class="mobile-nav-item" href="#home" data-route="home"><span class="mobile-nav-icon" aria-hidden="true">⌂</span><span>Start</span></a>
+      <a class="mobile-nav-item" href="#play" data-route="play"><span class="mobile-nav-icon" aria-hidden="true">♞</span><span>Spielen</span></a>
+      <a class="mobile-nav-item" href="#puzzles" data-route="puzzles"><span class="mobile-nav-icon" aria-hidden="true">◇</span><span>Rätsel</span></a>
+      <a class="mobile-nav-item" href="#learn" data-route="learn"><span class="mobile-nav-icon" aria-hidden="true">▤</span><span>Lernen</span></a>
+      <button class="mobile-nav-item mobile-nav-more" type="button" id="mobile-more-btn" aria-haspopup="dialog" aria-controls="more-nav-dialog">
+        <span class="mobile-nav-icon-wrap"><span class="mobile-nav-icon" aria-hidden="true">☰</span><span id="more-nav-badge" class="mobile-nav-badge" hidden></span></span>
+        <span>Mehr</span>
+      </button>
     </nav>
+    <dialog id="more-nav-dialog" class="karo-sheet karo-more-sheet" aria-labelledby="more-nav-title">
+      <div class="karo-sheet-head">
+        <button type="button" class="karo-sheet-close" id="more-nav-close" aria-label="Menü schließen">×</button>
+        <h2 id="more-nav-title" class="karo-sheet-title">Mehr</h2>
+        <span class="karo-sheet-spacer"></span>
+      </div>
+      <div class="karo-sheet-body karo-more-body">
+        <p class="karo-more-group-title">Konto</p>
+        <a class="karo-more-row" href="#profile" data-more-link><span class="karo-more-ic" style="color:#5a9cf0" aria-hidden="true">◉</span><span>Benutzerprofil</span></a>
+        <a class="karo-more-row" href="#friends" data-more-link><span class="karo-more-ic" style="color:#e6a64c" aria-hidden="true">♧</span><span>Freunde</span></a>
+        <a class="karo-more-row" href="#settings" data-more-link><span class="karo-more-ic" style="color:#bdb8b0" aria-hidden="true">⚙</span><span>Einstellungen</span></a>
+        <p class="karo-more-group-title">Lernen &amp; Werkzeuge</p>
+        <a class="karo-more-row" href="#analysis" data-more-link><span class="karo-more-ic" style="color:#26b8a8" aria-hidden="true">⌕</span><span>Analyse</span></a>
+        <a class="karo-more-row" href="#openings" data-more-link><span class="karo-more-ic" style="color:#a464d6" aria-hidden="true">♙</span><span>Eröffnungen</span></a>
+        <a class="karo-more-row" href="#play" data-more-link data-open-play="tournaments"><span class="karo-more-ic" style="color:#f0c419" aria-hidden="true">🏆</span><span>Turniere</span></a>
+        <a class="karo-more-row" href="#play" data-more-link data-open-play="bots"><span class="karo-more-ic" style="color:#81b64c" aria-hidden="true">🤖</span><span>Spiel gegen Bots</span></a>
+        <a class="karo-more-row" href="#play" data-more-link data-open-play="coach"><span class="karo-more-ic" style="color:#d6a46b" aria-hidden="true">🎓</span><span>Mit Karo-Coach spielen</span></a>
+      </div>
+    </dialog>
     <script type="module" src="/src/app.mjs"></script>
   </body>
 </html>

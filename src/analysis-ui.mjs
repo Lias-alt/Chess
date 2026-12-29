@@ -154,9 +154,11 @@ export function initAnalysis(doc) {
     ].filter(Boolean).join(" ");
   };
 
-  const maybeAutoSpeakMove = (review) => {
-    if (!review || !preferences?.coachAutoSpeak || review.ply === lastAutoSpokenPly) return;
-    lastAutoSpokenPly = review.ply;
+  const maybeAutoSpeakMove = (review, { force = false } = {}) => {
+    if (!review || preferences?.coachAutoSpeak === false) return;
+    const speakKey = `${review.ply}:${review.aiEnhanced ? "ai" : "eng"}:${review.explanation || ""}`;
+    if (!force && speakKey === lastAutoSpokenPly) return;
+    lastAutoSpokenPly = speakKey;
     const clipId = `analysis-move-${review.nodeId}`;
     void sharedCoachSpeaker.speak(spokenTextForMove(review), {
       clipId,
@@ -306,6 +308,11 @@ export function initAnalysis(doc) {
         review.ply = i + 1;
         review.nodeId = node.id;
         review.fenBefore = fenBefore;
+        review.alternatives = (candidatesByPly[i] ?? []).slice(0, 3).map((c) => ({
+          san: c.san,
+          scoreCp: c.scoreCp,
+          mate: c.mate,
+        }));
         reviewByNodeId.set(node.id, review);
         reviewOrdered.push(review);
         movesSan.push(played.san);
@@ -400,6 +407,7 @@ export function initAnalysis(doc) {
                   evalAfterCp: m.evalAfterCp,
                   isCheckmate: m.isCheckmate,
                   fenBefore: m.fenBefore,
+                  alternatives: m.alternatives ?? [],
                 })),
               }),
             });
@@ -418,7 +426,7 @@ export function initAnalysis(doc) {
               render();
               if (start === 0) {
                 const activeRev = reviewByNodeId.get(tree.cursor);
-                if (activeRev?.aiEnhanced) maybeAutoSpeakMove(activeRev);
+                if (activeRev?.aiEnhanced) maybeAutoSpeakMove(activeRev, { force: true });
               }
             } else {
               anyFailure = true;
@@ -476,6 +484,7 @@ export function initAnalysis(doc) {
           evalBeforeCp: review.evalBeforeCp,
           evalAfterCp: review.evalAfterCp,
           color: review.color,
+          alternatives: review.alternatives ?? [],
         }),
       });
       const payload = await res.json().catch(() => ({}));
@@ -490,6 +499,7 @@ export function initAnalysis(doc) {
         review.aiEnhanced = true;
         if (tree.cursor === review.nodeId) {
           activeAiMoveExplain = { nodeId: review.nodeId, loading: false, data: payload, error: "" };
+          maybeAutoSpeakMove(review, { force: true });
         }
       }
     } catch {
@@ -606,23 +616,6 @@ export function initAnalysis(doc) {
   const unsubscribeSpeaker = sharedCoachSpeaker.subscribe((state) => {
     syncCoachBubbleSpeaking(sidePanel, state);
   });
-
-  const makeSpeakToggle = (clipId, spokenText) => () => {
-    if (sharedCoachSpeaker.isActive(clipId)) {
-      sharedCoachSpeaker.stop(doc.defaultView);
-      return;
-    }
-    void sharedCoachSpeaker.speak(spokenText, {
-      clipId,
-      voice: preferences?.coachVoice || "Charon",
-      win: doc.defaultView,
-      onStatus: (note) => {
-        voiceNotes.set(clipId, note);
-        const noteEl = sidePanel.querySelector(`[data-coach-voice-note="${clipId}"]`);
-        if (noteEl) { noteEl.textContent = note; noteEl.hidden = !note; }
-      },
-    });
-  };
 
   function render() {
     statusEl.textContent = message;
@@ -745,8 +738,6 @@ export function initAnalysis(doc) {
           extraNodes.push(stepRow);
         }
 
-        const spokenMove = spokenTextForMove(currentReview);
-
         coachCard.append(
           createCoachBubble(doc, {
             clipId,
@@ -760,8 +751,6 @@ export function initAnalysis(doc) {
             voiceNote: voiceNotes.get(clipId) || "",
             isSpeaking: sharedCoachSpeaker.isActive(clipId),
             isLoading: sharedCoachSpeaker.isLoading(clipId),
-            onToggleSpeak: makeSpeakToggle(clipId, spokenMove),
-            ariaLabel: `Erklärung zu ${currentReview.playedSan} vorlesen`,
           }),
         );
         reviewCard.append(coachCard);
@@ -774,9 +763,8 @@ export function initAnalysis(doc) {
           createCoachBubble(doc, {
             clipId: "analysis-start",
             headline: "Von Anfang an durchgehen",
-            lines: ["Klicke dich Zug für Zug vom ersten Zug bis zum Ende durch. Ich kommentiere jeden einzelnen Zug ehrlich, direkt und mit konkreten Verbesserungen."],
+            lines: ["Klicke dich Zug für Zug vom ersten Zug bis zum Ende durch. Ich sage dir bei jedem Zug direkt und ehrlich, was du besser hättest machen können."],
             extraNodes: [startRow],
-            onToggleSpeak: makeSpeakToggle("analysis-start", "Klicke dich Zug für Zug vom ersten Zug bis zum Ende durch. Ich kommentiere jeden einzelnen Zug ehrlich, direkt und mit konkreten Verbesserungen."),
             isSpeaking: sharedCoachSpeaker.isActive("analysis-start"),
             isLoading: sharedCoachSpeaker.isLoading("analysis-start"),
             voiceNote: voiceNotes.get("analysis-start") || "",
@@ -800,11 +788,6 @@ export function initAnalysis(doc) {
         if (aiSummary?.summary) {
           const clipId = "analysis-summary";
           const summaryBox = el("div", "", "karo-ai-summary is-coach-wrap");
-          const spokenSummary = [
-            aiSummary.summary,
-            aiSummary.whiteTip ? `Tipp für Weiß: ${aiSummary.whiteTip}` : "",
-            aiSummary.blackTip ? `Tipp für Schwarz: ${aiSummary.blackTip}` : "",
-          ].filter(Boolean).join(" ");
           summaryBox.append(
             createCoachBubble(doc, {
               clipId,
@@ -817,8 +800,6 @@ export function initAnalysis(doc) {
               voiceNote: voiceNotes.get(clipId) || "",
               isSpeaking: sharedCoachSpeaker.isActive(clipId),
               isLoading: sharedCoachSpeaker.isLoading(clipId),
-              onToggleSpeak: makeSpeakToggle(clipId, spokenSummary),
-              ariaLabel: "Karo-Coach Fazit vorlesen",
             }),
           );
           reviewCard.append(summaryBox);

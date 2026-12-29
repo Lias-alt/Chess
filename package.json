@@ -24,6 +24,7 @@
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "stockfish": "^19.0.2",
     "vite": "^8.3.0",
     "wrangler": "4.177.0"
   },
