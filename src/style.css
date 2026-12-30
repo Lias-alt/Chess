@@ -166,8 +166,25 @@
   #promotion-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 }
 
-.cm-chessboard.karo .board .square.white { fill: #dcebd6; }
-.cm-chessboard.karo .board .square.black { fill: #587d65; }
+.cm-chessboard.karo .board .square.white { fill: var(--karo-tile-light, #cddfc5); }
+.cm-chessboard.karo .board .square.black { fill: var(--karo-tile-dark, #477761); }
+.cm-chessboard.karo .board .border { fill: #193c30; }
+.cm-chessboard.karo .coordinates .coordinate { font-family: ui-monospace, monospace; font-weight: 700; fill: #d8e9da; }
+.cm-chessboard.karo .coordinates .coordinate.black { fill: #18392e; }
+.cm-chessboard.karo .coordinates .coordinate.white { fill: #eff8e7; }
+.cm-chessboard.karo-jade-board {
+  display: block;
+  border-radius: 4px;
+  outline: 1px solid #6f9c82;
+  box-shadow: 0 0 0 3px #18352b, 0 0 0 4px #3d6652, 0 12px 24px rgb(1 19 13 / 32%);
+}
+.cm-chessboard.karo-jade-board .board .square {
+  stroke: rgb(18 50 38 / 26%);
+  stroke-width: .8;
+  vector-effect: non-scaling-stroke;
+}
+:root[data-contrast="high"] .cm-chessboard.karo .board .square.white { fill: #edf5df; }
+:root[data-contrast="high"] .cm-chessboard.karo .board .square.black { fill: #35654f; }
 .cm-chessboard.karo .markers .marker-square { fill: #f6f669; opacity: .55; }
 .cm-chessboard.karo .markers .marker-frame-primary { stroke: #f6f669; opacity: .95; }
 .cm-chessboard.karo .markers .marker-dot { fill: #141a0d; opacity: .28; }
@@ -1098,6 +1115,9 @@ html, body { background: var(--page); color: var(--text); }
 #view-play .karo-board-status { min-height: 1.2em; color: var(--muted); font-size: .8rem; }
 #view-play .karo-board-status:empty { display: none; }
 #view-play .karo-match-actions { display: flex; justify-content: center; gap: 6px; }
+#view-play .karo-match-actions:has(.karo-draw-notice:not([hidden])) { flex-wrap: wrap; }
+.karo-draw-notice { flex-basis: 100%; margin: 0; color: var(--accent); font-size: .82rem; text-align: center; }
+#view-play :is(#local-board, .online-chessboard) { margin-block: 4px; }
 .karo-local-tools { max-height: 88dvh; overflow: auto; }
 #view-play .karo-online-match .online-chessboard { width: 100%; }
 #view-play .karo-online-match .karo-live-header { min-height: 32px; }
@@ -1131,4 +1151,163 @@ html, body { background: var(--page); color: var(--text); }
     width: min(100%, calc(100dvh - 20px));
   }
   #view-play :is(.chess-board-wrap, .karo-online-match) > :not(#local-board, .online-board-wrap) { grid-column: 2; }
+}
+
+/* Study pages */
+:is(#puzzle-module, #learning-module, #opening-module) {
+  max-width: 1080px;
+  gap: 16px;
+}
+:is(.karo-puzzle-path-shell, .karo-learn-path-shell) {
+  max-width: none;
+  background: transparent;
+  border: 0;
+}
+:is(.karo-puzzle-path-shell, .karo-learn-path-shell) .karo-path-topbar {
+  background: linear-gradient(120deg, var(--surface-raised), var(--surface-soft));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: clamp(16px, 3vw, 28px);
+}
+:is(.karo-puzzle-path-shell, .karo-learn-path-shell) .karo-path-title {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  letter-spacing: -.025em;
+}
+.karo-puzzle-path-shell {
+  display: grid;
+  grid-template-areas: "intro intro" "stage progress" "steps progress";
+  grid-template-columns: minmax(0, 1fr) minmax(230px, .42fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.karo-puzzle-path-shell .karo-path-topbar { grid-area: intro; }
+.karo-puzzle-path-shell .karo-path-dock {
+  grid-area: progress;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.karo-puzzle-path-shell .karo-path-prog-row { display: grid; }
+.karo-puzzle-path-shell .karo-training-progress { width: 100%; }
+.karo-puzzle-path-shell .karo-path-stage-nav {
+  grid-area: stage;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+.karo-path-stage-label { color: var(--text); font-size: 1.05rem; font-weight: 650; }
+.karo-puzzle-steps {
+  grid-area: steps;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+.karo-puzzle-steps li::after { display: none; }
+.karo-puzzle-steps li:not(:nth-child(4n))::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 1px;
+  top: 50%;
+  left: 100%;
+  background: var(--line-strong);
+}
+.karo-puzzle-steps .karo-training-row {
+  height: 100%;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 2px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.karo-puzzle-steps .karo-training-row:hover { background: var(--surface-raised); }
+.karo-puzzle-steps .karo-training-row.is-next { border-color: var(--accent); background: var(--green-wash); }
+.karo-puzzle-steps .karo-training-index { width: 32px; }
+.karo-step-theme { font-size: .73rem; text-align: center; overflow-wrap: anywhere; color: var(--muted); }
+
+.karo-learn-dock { padding: 0; background: transparent; }
+.karo-learn-scroller {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  border: 0;
+  align-items: stretch;
+}
+.karo-learn-scroller > .karo-learn-world {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.karo-learn-world-head { gap: 6px; flex-wrap: nowrap; }
+.karo-learn-world-title { font-size: 1.08rem; }
+.karo-learn-world .karo-training-list { padding: 6px 0 0; }
+.karo-learn-world > progress { width: 100%; display: block; }
+.karo-learn-world .karo-training-row { font-size: .9rem; }
+
+.opening-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-soft);
+}
+.opening-tabs .button { background: transparent; border-color: transparent; box-shadow: none; min-width: 0; padding-inline: 5px; }
+.opening-tabs .button[aria-current="page"] { color: var(--accent); border-color: var(--line-strong); background: var(--surface-raised); }
+.opening-back-link { justify-self: start; border: 0; background: transparent; padding: 6px 0; color: var(--muted); cursor: pointer; }
+.opening-filters, .opening-explorer-header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#opening-module :is(input, select, textarea) {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+}
+.opening-filters input { flex: 1 1 220px; min-width: 0; }
+.opening-count { color: var(--muted); font-size: .85rem; }
+.opening-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px;
+}
+.opening-library-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(68px, 24%);
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+}
+.opening-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .76rem; }
+.opening-eco { padding: 2px 6px; border-radius: 4px; background: var(--green-wash); color: var(--accent); font-family: ui-monospace, monospace; }
+.opening-card-copy h2 { margin: 7px 0 4px; font-size: 1.14rem; line-height: 1.2; overflow-wrap: anywhere; }
+.opening-card-copy p { font-size: .86rem; }
+.opening-mini-board { display: grid; align-self: start; aspect-ratio: 1; grid-template: repeat(8, 1fr) / repeat(8, 1fr); overflow: hidden; border-radius: 5px; container-type: inline-size; }
+.opening-mini-board span { display: grid; place-items: center; font: 10cqw/1 "Segoe UI Symbol", serif; }
+.opening-mini-board .square-light { background: #b6d0b1; }
+.opening-mini-board .square-dark { background: #587d65; }
+.opening-mini-board .piece-b { color: #122319; }
+.opening-mini-board .piece-w { color: #f7fff0; text-shadow: 0 0 1px #182b1e, 0 1px 1px #182b1e; }
+.opening-card-lines { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.opening-card-lines .button { font-size: .85rem; }
+.opening-explorer-header { justify-content: space-between; }
+.opening-board-panel { max-width: none; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: start; gap: 16px; }
+.opening-board-stage .chessboard { width: 100%; }
+.opening-notation { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); padding: 14px; }
+.opening-moves { margin: 10px 0; max-height: 245px; overflow: auto; padding-left: 28px; }
+.opening-moves .button { min-height: 34px; min-width: 62px; margin: 2px; }
+.opening-moves [aria-current="step"] { border-color: var(--accent); color: var(--accent); }
+.opening-transfer > :is(code, input, textarea) { display: block; width: 100%; margin-top: 10px; }
+.opening-transfer > .button { margin-top: 8px; }
+@media (max-width: 760px) {
+  .karo-puzzle-path-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "progress" "stage" "steps"; }
+  .opening-board-panel { grid-template-columns: minmax(0, 1fr); }
+  .opening-tabs .button { font-size: .78rem; }
 }

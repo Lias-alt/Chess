@@ -34,6 +34,8 @@ try {
   await send("Runtime.enable");
   for (let i = 0; i < 100 && !await evaluate(`Boolean(document.querySelector('#local-board'))`); i++) await delay(50);
   await evaluate(`localStorage.removeItem('karo.learning.v1'); location.hash = '#learn'`); await delay(300);
+  assert.equal(await evaluate(`document.querySelectorAll('#learning-module .karo-learn-world').length`), 5, "five course cards on the learning path");
+  await evaluate(`document.querySelector('#learning-module .karo-path-list-btn').click()`);
   assert.equal(await evaluate(`document.querySelectorAll('#learning-module .learning-course-grid .learning-card').length`), 5, "five courses shown");
   for (const [width, height] of [[1280, 900], [390, 844]]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 }); await delay(100);
@@ -52,9 +54,9 @@ try {
       await evaluate(`Array.from(document.querySelectorAll('#learning-module button')).find(b => b.textContent === 'Weiter').click()`);
       assert.match(await evaluate(`document.querySelector('#learning-module').textContent`), /Lektion abgeschlossen/);
       await evaluate(`document.querySelector('#learning-module button').click()`);
-      await evaluate(`document.querySelector('#learning-module button').click()`);
-      assert.match(await evaluate(`document.querySelector('#learning-module').textContent`), /1\/2 Lektionen/);
+      assert.equal(await evaluate(`document.querySelector('#learning-module .karo-learn-world progress').value`), 1);
     } else {
+      await evaluate(`document.querySelector('#learning-module .karo-path-list-btn').click()`);
       const category = await evaluate(`(() => { const s=document.querySelectorAll('#learning-module .learning-filters select')[0]; s.value='Taktik'; s.dispatchEvent(new Event('change',{bubbles:true})); return document.querySelectorAll('#learning-module .learning-course-grid .learning-card').length; })()`);
       assert.equal(category, 1, "category filter narrows the library");
       await evaluate(`document.querySelector('#learning-module .learning-course-grid .learning-card button').click()`);
@@ -74,21 +76,33 @@ try {
       await evaluate(`(() => { const s=document.querySelector('.learning-move-form select'); s.value=[...s.options].find(o=>o.value!=='Nc7+').value; s.form.requestSubmit(); })()`);
       assert.match(await evaluate(`document.querySelector('.learning-feedback').textContent`), /Noch nicht richtig/);
       await evaluate(`document.querySelector('#learning-module button').click()`);
-      await evaluate(`document.querySelector('#learning-module button').click()`);
+      await evaluate(`document.querySelector('#learning-module .karo-path-list-btn').click()`);
       await evaluate(`Array.from(document.querySelectorAll('#learning-module button')).find(b => b.textContent.startsWith('Falsche Aufgaben wiederholen')).click()`);
       assert.match(await evaluate(`document.querySelector('#learning-module').textContent`), /Falsche Aufgaben wiederholen/);
       await evaluate(`document.querySelector('#learning-module .learning-card button').click()`);
       await evaluate(`(() => { const s=document.querySelector('.learning-move-form select'); s.value='Nc7+'; s.form.requestSubmit(); })()`);
       assert.match(await evaluate(`document.querySelector('#learning-module').textContent`), /0 Aufgaben warten/);
       await evaluate(`document.querySelector('#learning-module button').click()`);
+      await evaluate(`document.querySelector('#learning-module .karo-path-list-btn').click()`);
       assert.match(await evaluate(`document.querySelector('#learning-module').textContent`), /1 Wiederholung abgeschlossen/);
     }
     await evaluate(`document.querySelector('#opening-entry-button').click()`); await delay(100);
     await evaluate(`Array.from(document.querySelectorAll('#opening-module .opening-tabs button')).find(b => b.textContent === 'Bibliothek').click()`);
     assert.equal(await evaluate(`document.querySelectorAll('#opening-module .route-card').length`), 8, "eight curated openings shown");
+    const searchCheck = await evaluate(`(() => {
+      const input=document.querySelector('#opening-module input[type="search"]');
+      input.focus();
+      input.value='C50';
+      input.dispatchEvent(new Event('input'));
+      const result={count:document.querySelectorAll('.opening-library-card').length, focused:document.activeElement===input};
+      input.value='';
+      input.dispatchEvent(new Event('input'));
+      return result;
+    })()`);
+    assert.deepEqual(searchCheck, {count:1, focused:true});
     const openingLayout = await evaluate(`({scroll:document.documentElement.scrollWidth, viewport:innerWidth, board:document.querySelector('#opening-module .chessboard')?.getBoundingClientRect().width||0})`);
     assert.ok(openingLayout.scroll <= openingLayout.viewport + 1, JSON.stringify(openingLayout));
-    await evaluate(`Array.from(document.querySelectorAll('#opening-module button')).find(b => b.textContent.includes('Explorer: Giuoco Piano')).click()`); await delay(100);
+    await evaluate(`document.querySelector('#opening-module button[aria-label="Explorer: Giuoco Piano"]').click()`); await delay(100);
     assert.ok(await evaluate(`Boolean(document.querySelector('#opening-module .opening-board-panel .chessboard svg'))`), "opening explorer board shown");
     await evaluate(`Array.from(document.querySelectorAll('#opening-module .opening-tabs button')).find(b => b.textContent === 'Repertoire').click()`);
     await evaluate(`(() => {const i=document.querySelector('#opening-module input');i.value='Testsammlung';Array.from(document.querySelectorAll('#opening-module button')).find(b=>b.textContent==='Sammlung erstellen').click();})()`);

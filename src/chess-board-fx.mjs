@@ -4,6 +4,37 @@ const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const PIECE_SYMBOLS = { q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const PIECE_ORDER = ["q", "r", "b", "n", "p"];
 const FILES = "abcdefgh";
+const SVG_NS = "http://www.w3.org/2000/svg";
+let boardFinishId = 0;
+
+/** Give each live board its own SVG paint servers, even with multiple boards on screen. */
+export function finishKaroBoard(container) {
+  const svg = container.querySelector("svg.cm-chessboard");
+  if (!svg || svg.classList.contains("karo-jade-board")) return;
+  const id = `karo-jade-${++boardFinishId}`;
+  const create = (tag) => container.ownerDocument.createElementNS(SVG_NS, tag);
+  const defs = create("defs");
+  for (const [tone, top, bottom] of [
+    ["light", "#dce9d3", "#b8cfb2"],
+    ["dark", "#56896e", "#326451"],
+  ]) {
+    const gradient = create("linearGradient");
+    gradient.id = `${id}-${tone}`;
+    gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+    gradient.setAttribute("x2", "100%");
+    gradient.setAttribute("y2", "100%");
+    for (const [offset, color] of [["0%", top], ["100%", bottom]]) {
+      const stop = create("stop");
+      stop.setAttribute("offset", offset);
+      stop.setAttribute("stop-color", color);
+      gradient.append(stop);
+    }
+    defs.append(gradient);
+    svg.style.setProperty(`--karo-tile-${tone}`, `url(#${gradient.id})`);
+  }
+  svg.prepend(defs);
+  svg.classList.add("karo-jade-board");
+}
 
 /** Format chess clock ms cleanly (e.g. "4:59", or "0:08.4" when under 20 seconds). */
 export function formatClockMs(ms) {

@@ -9,7 +9,7 @@ import { AnalysisEngine } from "./analysis-engine.mjs";
 import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { playChessSound, classifyMoveSound, onlineCue, bindAudioUnlock } from "./chess-audio.mjs";
-import { computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, formatClockMs } from "./chess-board-fx.mjs";
+import { computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, finishKaroBoard, formatClockMs } from "./chess-board-fx.mjs";
 
 const PIECE_NAMES = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const COLOR_LABEL = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -508,6 +508,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         style: { cssClass: "karo", pieces: { file: "pieces/staunty.svg" }, showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
+      finishKaroBoard(container);
       applyMarkers(rules, viewSnap);
       board.enableMoveInput((event) => {
         if (!isLive || snapshot.result) return false;
@@ -794,7 +795,9 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         const text = snapshot.drawOffer === snapshot.yourColor
           ? "Du hast Remis angeboten."
           : "Dein Gegner bietet Remis an.";
-        gamePanel.append(el("p", text, "status-message"));
+        const offerStatus = el("p", text, "karo-draw-notice");
+        offerStatus.setAttribute("role", "status");
+        gamePanel.append(offerStatus);
       }
 
       const totalMoves = snapshot.moves?.length ?? 0;

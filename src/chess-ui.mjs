@@ -12,7 +12,7 @@ import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { queueAnalysisPgn } from "./profile-history.mjs";
 import { playChessSound, classifyMoveSound, resultSound, bindAudioUnlock } from "./chess-audio.mjs";
-import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer } from "./chess-board-fx.mjs";
+import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, finishKaroBoard } from "./chess-board-fx.mjs";
 
 const pieceNames = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const colorName = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -185,12 +185,34 @@ export function initChessUi(doc = document) {
   }
 
   const matchActions = el("div", "", "karo-match-actions");
-  const liveDraw = el("button", "Remis", "button button-secondary");
+  const liveDraw = el("button", "Remis anbieten", "button button-secondary");
+  const acceptDraw = el("button", "Annehmen", "button button-primary");
+  const declineDraw = el("button", "Ablehnen", "button button-secondary");
+  const drawNotice = el("p", "", "karo-draw-notice");
+  drawNotice.setAttribute("role", "status");
+  acceptDraw.setAttribute("aria-label", "Remisangebot annehmen");
+  declineDraw.setAttribute("aria-label", "Remisangebot ablehnen");
   const liveResign = el("button", "Aufgeben", "button button-secondary");
-  liveDraw.type = liveResign.type = "button";
+  liveDraw.type = liveResign.type = acceptDraw.type = declineDraw.type = "button";
+  acceptDraw.onclick = () => answerDraw(true);
+  declineDraw.onclick = () => answerDraw(false);
   liveDraw.onclick = () => $("game-agree").click();
   liveResign.onclick = resignMatch;
-  matchActions.append(liveDraw, liveResign);
+  matchActions.append(liveDraw, drawNotice, acceptDraw, declineDraw, liveResign);
+
+  function answerDraw(accepted) {
+    const offer = game.match.game.drawOffer;
+    if (!offer || game.status().ended) return;
+    const responder = offer === "w" ? "b" : "w";
+    const action = accepted ? "accept_draw" : "decline_draw";
+    if (!game.action(action, responder)) return;
+    feedback(accepted ? "Remis angenommen." : "Remis abgelehnt.");
+    render();
+    if (!isBotModeActive()) {
+      if (accepted) postGameTitle.focus({ preventScroll: true });
+      else liveDraw.focus({ preventScroll: true });
+    }
+  }
 
   function openGameOptionsSheet() {
     let dlg = doc.getElementById("karo-game-options-sheet");
@@ -220,7 +242,7 @@ export function initChessUi(doc = document) {
       addOpt("Zug zurücknehmen", () => { $("game-undo")?.click(); }, "karo-sheet-opt-btn", !game.history().length && !status.ended);
     }
     if (!status.ended) {
-      addOpt("Remis anbieten / vereinbaren", () => { $("game-agree")?.click(); });
+      addOpt("Remis anbieten", () => { $("game-agree")?.click(); }, "karo-sheet-opt-btn", Boolean(game.match.game.drawOffer));
       if (status.claimable) addOpt("Remis beanspruchen", () => { $("game-claim")?.click(); });
       addOpt("Aufgeben", resignMatch, "karo-sheet-opt-btn is-danger");
     } else {
@@ -333,6 +355,7 @@ export function initChessUi(doc = document) {
   const postGameCard = el("section", "", "karo-post-game-card");
   postGameCard.hidden = true;
   const postGameTitle = el("h3", "");
+  postGameTitle.tabIndex = -1;
   const postGameCopy = el("p", "", "small muted");
   const postGameActions = el("div", "", "chess-actions");
   const analyzeBtn = el("button", "Partie analysieren", "button button-primary");
@@ -643,8 +666,16 @@ export function initChessUi(doc = document) {
     $("game-status").textContent = `${modeLabel} · ${messages[status.reason]}`;
     $("game-undo").disabled = Boolean(game.match.control) || (!game.history().length && !status.ended);
     $("game-claim").disabled = status.ended;
-    $("game-agree").disabled = status.ended;
+    const offer = game.match.game.drawOffer;
+    const canRespond = !status.ended && Boolean(offer) && !isBotModeActive();
+    $("game-agree").disabled = status.ended || Boolean(offer);
     matchActions.hidden = status.ended;
+    liveDraw.hidden = Boolean(offer);
+    acceptDraw.hidden = declineDraw.hidden = !canRespond;
+    drawNotice.hidden = !offer;
+    drawNotice.textContent = !offer ? "" : isBotModeActive()
+      ? "Auf Antwort warten …"
+      : `${colorName(offer === "w" ? "b" : "w")} entscheidet über Remis.`;
     $("claim-intended").disabled = status.ended;
 
     const history = game.history();
@@ -796,6 +827,7 @@ export function initChessUi(doc = document) {
         style: { cssClass: "karo", pieces: { file: "pieces/staunty.svg" }, showCoordinates: preferences.boardCoordinates, animationDuration: preferences.reducedMotion ? 0 : 180 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
+      finishKaroBoard(container);
       board.enableMoveInput((event) => {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
           if (isScrubbing()) {
@@ -989,25 +1021,21 @@ export function initChessUi(doc = document) {
   $("game-flip").addEventListener("click", () => { flipped = !flipped; board?.setOrientation(flipped ? COLOR.black : COLOR.white, false); const snap = getViewSnapshot(); updatePlayerBars(snap.history); markers(snap); });
   $("game-claim").addEventListener("click", () => { feedback(game.claimDraw() ? "Remis beansprucht." : "In dieser Stellung besteht kein Remisanspruch."); render(); });
   $("game-agree").addEventListener("click", () => {
-    let dlg = doc.getElementById("karo-draw-confirm");
-    if (dlg) dlg.remove();
-    dlg = el("dialog", "", "karo-sheet");
-    dlg.id = "karo-draw-confirm";
-    const head = el("div", "", "karo-sheet-head");
-    const close = el("button", "×", "karo-sheet-close"); close.type = "button"; close.onclick = () => dlg.close();
-    head.append(close, el("h2", "Remis vereinbaren?", "karo-sheet-title"), el("span", "", "karo-sheet-spacer"));
-    const body = el("div", "", "karo-sheet-body");
-    body.append(el("p", "Sind beide Spieler mit einem Unentschieden einverstanden?", "muted"));
-    const row = el("div", "", "chess-actions");
-    const yes = el("button", "Ja, Remis", "button button-primary"); yes.type = "button";
-    yes.onclick = () => { dlg.close(); game.agreeDraw(); feedback("Remis vereinbart."); render(); };
-    const no = el("button", "Abbrechen", "button button-secondary"); no.type = "button"; no.onclick = () => dlg.close();
-    row.append(yes, no);
-    body.append(row);
-    dlg.append(head, body);
-    dlg.addEventListener("close", () => dlg.remove());
-    doc.body.append(dlg);
-    dlg.showModal();
+    const isBot = isBotModeActive();
+    const color = isBot ? playerColorNow() : game.turn();
+    if (!game.action("offer_draw", color)) return;
+    feedback("");
+    render();
+    if (!isBot) {
+      acceptDraw.focus({ preventScroll: true });
+      return;
+    }
+    const matchId = game.match.id;
+    const sequence = game.match.game.sequence;
+    doc.defaultView.setTimeout(() => {
+      if (game.match.id !== matchId || game.match.game.sequence !== sequence || game.match.game.drawOffer !== color) return;
+      answerDraw(game.status().claimable);
+    }, 450);
   });
   $("move-from").addEventListener("change", destinations);
   $("keyboard-move").addEventListener("submit", (event) => { event.preventDefault(); commit($("move-from").value, $("move-to").value, $("move-promotion").value); });

@@ -71,11 +71,14 @@ export function initPuzzles(doc, storage) {
       renderPath();
       root.querySelector(".karo-path-stage-label")?.focus();
     }
-    const prev = button("← Etappe", () => selectStage(stageIndex - 1));
-    const next = button("Etappe →", () => selectStage(stageIndex + 1));
+    const prev = button("←", () => selectStage(stageIndex - 1));
+    const next = button("→", () => selectStage(stageIndex + 1));
+    prev.setAttribute("aria-label", "Vorherige Etappe");
+    next.setAttribute("aria-label", "Nächste Etappe");
     prev.disabled = stageIndex === 0;
     next.disabled = stageIndex === stages.length - 1;
-    const stageLabel = node("span", `Aufgaben ${offset + 1}–${offset + group.length}`, "karo-path-stage-label");
+    const groupThemes = [...new Set(group.map(task => task.theme))];
+    const stageLabel = node("span", groupThemes.length === 1 ? groupThemes[0] : "Taktikmix", "karo-path-stage-label");
     stageLabel.tabIndex = -1;
     stagesNav.append(prev, stageLabel, next);
     shell.append(stagesNav);
@@ -89,11 +92,11 @@ export function initPuzzles(doc, storage) {
     const actions = node("div", "", "karo-path-cta-row");
     const solveBtn = button(nextPuzzle ? "Rätsel lösen" : "Alle Rätsel gelöst", () => open(nextPuzzle, false, today), "button button-primary");
     solveBtn.disabled = !nextPuzzle;
-    actions.append(solveBtn, button("Alle Rätsel und Filter", renderList));
+    actions.append(solveBtn, button("Bibliothek", renderList));
     dock.append(count, actions);
     shell.insertBefore(dock, stagesNav);
 
-    const list = node("ol", "", "karo-training-list");
+    const list = node("ol", "", "karo-training-list karo-puzzle-steps");
     list.setAttribute("role", "list");
     group.forEach((task, index) => {
       const row = node("li");
@@ -102,11 +105,11 @@ export function initPuzzles(doc, storage) {
       const taskButton = button("", () => open(task, false, today, true), "karo-training-row");
       if (complete) taskButton.classList.add("is-complete");
       if (task === nextPuzzle) taskButton.classList.add("is-next");
-      taskButton.append(
-        node("span", String(offset + index + 1), "karo-training-index"),
-        node("strong", task.theme),
-        node("span", state, "karo-training-status"),
-      );
+      const number = offset + index + 1;
+      taskButton.setAttribute("aria-label", [`Aufgabe ${number}`, task.theme, state].filter(Boolean).join(" · "));
+      taskButton.append(node("span", complete ? "✓" : String(number), "karo-training-index"));
+      if (groupThemes.length > 1) taskButton.append(node("span", task.theme, "karo-step-theme"));
+      if (task === nextPuzzle) taskButton.setAttribute("aria-current", "step");
       row.append(taskButton);
       list.append(row);
     });

@@ -100,7 +100,8 @@ try {
         && getComputedStyle(wrap).position === 'fixed'
         && getComputedStyle(document.documentElement).overflowY === 'hidden'
         && actions.getBoundingClientRect().bottom <= innerHeight
-        && [...actions.querySelectorAll('button')].map(button => button.textContent).join('|') === 'Remis|Aufgeben';
+        && [...actions.querySelectorAll('button:not([hidden])')].map(button => button.textContent).join('|') === 'Remis anbieten|Aufgeben'
+        && document.querySelectorAll('#local-board .karo-jade-board .board .square').length === 64;
     })()`), `local chessboard fits at ${width}px`);
     for (const route of ["play", "puzzles", "learn", "openings", "analysis", "profile", "friends", "settings"]) {
       await evaluate(`location.hash = ${JSON.stringify(route)}`);
@@ -192,12 +193,18 @@ try {
   }
   await evaluate("location.hash = 'home'; window.confirm = () => true");
   await delay(100);
-  for (const [action, result] of [["Remis", /Remis/], ["Aufgeben", /Aufgabe/]]) {
+  for (const [action, result] of [["Remis anbieten", /Remis/], ["Aufgeben", /Aufgabe/]]) {
     await evaluate("document.querySelector('.karo-hero-play').click()");
     await delay(100);
     await evaluate("document.querySelector('.karo-mode-opt[data-mode=local]').click(); document.querySelector('.karo-hub-start').click()");
     await evaluate(`Array.from(document.querySelectorAll('.chess-board-wrap .karo-match-actions button')).find(button => button.textContent === ${JSON.stringify(action)}).click()`);
-    if (action === "Remis") await evaluate("document.querySelector('#karo-draw-confirm .button-primary').click()");
+    if (action === "Remis anbieten") {
+      assert.equal(await evaluate("document.querySelector('.karo-post-game-card').hidden"), true);
+      await evaluate("document.querySelector('[aria-label=\"Remisangebot ablehnen\"]').click()");
+      assert.equal(await evaluate("document.querySelector('.karo-post-game-card').hidden"), true);
+      await evaluate("document.querySelector('.karo-match-actions button').click()");
+      await evaluate("document.querySelector('[aria-label=\"Remisangebot annehmen\"]').click()");
+    }
     assert.match(await evaluate("document.querySelector('.karo-post-game-card h3').textContent"), result);
     await evaluate("location.hash = 'home'");
     await delay(100);

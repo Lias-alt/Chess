@@ -35,14 +35,15 @@ export function initLearning(doc = document, storage = window.localStorage) {
     const worlds = computeLearningPathWorlds(courses, lessonStepCount, progress);
     const flatItems = worlds.flatMap((w) => w.items);
     const nextItem = flatItems.find((i) => i.state === "next");
+    const completed = flatItems.filter(item => item.state === "completed").length;
 
     const shell = element("div", "", "karo-learn-path-shell");
 
     const banner = element("div", "", "karo-path-topbar");
     const title = element("div", "", "karo-path-title-wrap");
     title.append(
-      element("h2", "Lernpfad", "karo-path-title"),
-      element("span", nextItem ? `Als Nächstes: ${nextItem.lesson.title}` : "Alle Lektionen abgeschlossen", "karo-path-sub"),
+      element("span", `${completed} / ${flatItems.length} Lektionen abgeschlossen`, "karo-path-sub"),
+      element("h2", nextItem?.lesson.title ?? "Lernpfad abgeschlossen", "karo-path-title"),
     );
     banner.append(title);
     shell.append(banner);
@@ -56,7 +57,11 @@ export function initLearning(doc = document, storage = window.localStorage) {
         element("h3", world.course.title, "karo-learn-world-title"),
         element("span", `${world.items.filter((i) => i.state === "completed").length}/${world.items.length}`, "karo-learn-world-count"),
       );
-      sec.append(header);
+      const progressBar = element("progress", "", "karo-training-progress");
+      progressBar.max = world.items.length;
+      progressBar.value = world.items.filter(item => item.state === "completed").length;
+      progressBar.setAttribute("aria-label", `Fortschritt in ${world.course.title}`);
+      sec.append(header, progressBar);
 
       const grid = element("ul", "", "karo-training-list");
       grid.setAttribute("role", "list");
@@ -66,9 +71,9 @@ export function initLearning(doc = document, storage = window.localStorage) {
         if (item.state === "completed") tile.classList.add("is-complete");
         if (item.state === "next") tile.classList.add("is-next");
         tile.append(
-          element("span", String(index + 1), "karo-training-index"),
+          element("span", item.state === "completed" ? "✓" : String(index + 1), "karo-training-index"),
           element("strong", item.lesson.title),
-          element("span", item.state === "completed" ? "Fertig" : `${item.done}/${item.total}`, "karo-training-status"),
+          element("span", item.done && item.state !== "completed" ? `${item.done}/${item.total}` : "›", "karo-training-status"),
         );
         row.append(tile);
         grid.append(row);
@@ -80,17 +85,17 @@ export function initLearning(doc = document, storage = window.localStorage) {
 
     const dock = element("div", "", "karo-path-dock karo-learn-dock");
     const ctaRow = element("div", "", "karo-path-cta-row");
-    const listBtn = button("Kursbibliothek und Filter", overview, "button button-secondary karo-path-list-btn");
+    const listBtn = button("Kursbibliothek", overview, "button button-secondary karo-path-list-btn");
     listBtn.setAttribute("aria-label", "Kursbibliothek und Filter öffnen");
     const nextBtn = button(
-      "Nächste Lektion",
+      "Weiterlernen",
       () => { if (nextItem) openLesson(nextItem.course, nextItem.lesson, nextItem.state === "completed"); else overview(); },
       "button button-cta karo-path-solve-cta",
     );
     if (nextItem) ctaRow.append(nextBtn);
     ctaRow.append(listBtn);
     dock.append(ctaRow);
-    shell.insertBefore(dock, scroller);
+    banner.append(dock);
     root.append(shell);
   }
 
