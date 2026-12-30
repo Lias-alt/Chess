@@ -329,11 +329,9 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
 
     const modes = el("section", "", "karo-hub-modes");
     modes.append(el("h3", "Weitere Spielmodi", "karo-hub-section-title"));
-    const modeRow = (iconPaths, iconBg, iconColor, title, fn, sub = "") => {
+    const modeRow = (iconPaths, title, fn, sub = "") => {
       const r = btn("", fn, "karo-hub-mode-row");
       const ic = el("span", "", "karo-hub-mode-icon");
-      ic.style.background = iconBg;
-      ic.style.color = iconColor;
       ic.setAttribute("aria-hidden", "true");
       ic.append(makeIconSvg(iconPaths));
       const copy = el("span", "", "karo-hub-mode-copy");
@@ -348,14 +346,14 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     modes.append(
       modeRow(
         [["path", { d: "M6 9H4.5a2.5 2.5 0 0 1 0-5H6" }], ["path", { d: "M18 9h1.5a2.5 2.5 0 0 0 0-5H18" }], ["path", { d: "M4 22h16" }], ["path", { d: "M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" }], ["path", { d: "M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" }], ["path", { d: "M18 2H6v7a6 6 0 0 0 12 0V2Z" }]],
-        "rgb(240 196 25 / 16%)", "#f5cb38", "Turniere", () => {
+        "Turniere", () => {
           screen = "tournaments";
           syncLegacyVisibility();
         }, "Lokale K.-o.- und Runden-Turniere",
       ),
       modeRow(
         [["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }], ["circle", { cx: 9, cy: 7, r: 4 }], ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }], ["path", { d: "M16 3.13a4 4 0 0 1 0 7.75" }]],
-        "rgb(90 156 240 / 16%)", "#7eb6ff", "Gegen einen Freund spielen", () => {
+        "Gegen einen Freund spielen", () => {
           screen = "friends";
           render();
           loadFriends().then(() => { if (screen === "friends") render(); });
@@ -363,14 +361,14 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
       ),
       modeRow(
         [["rect", { x: 3, y: 11, width: 18, height: 10, rx: 2 }], ["circle", { cx: 12, cy: 5, r: 2 }], ["path", { d: "M12 7v4" }], ["line", { x1: 8, y1: 16, x2: 8, y2: 16.01 }], ["line", { x1: 16, y1: 16, x2: 16, y2: 16.01 }]],
-        "rgb(129 182 76 / 18%)", "#9fd368", "Spiel gegen Stockfish-Bots", () => {
+        "Spiel gegen Stockfish-Bots", () => {
           screen = "bots";
           render();
         }, "11 Stufen von 400 bis 2400 Elo",
       ),
       modeRow(
         [["path", { d: "M22 10v6M2 10l10-5 10 5-10 5z" }], ["path", { d: "M6 12v5c3 3 9 3 12 0v-5" }]],
-        "rgb(230 166 76 / 16%)", "#f0b965", "Mit Karo-Coach spielen", () => {
+        "Mit Karo-Coach spielen", () => {
           screen = "coach";
           render();
         }, "Ruhig spielen, später analysieren",
@@ -386,14 +384,14 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     if (moreExpanded) {
       const extra = el("div", "", "karo-hub-extra");
       extra.append(
-        modeRow([["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M12 8v8M8 12h8" }]], "rgb(129 182 76 / 14%)", "#9fd368", "Persönlich spielen (beide Seiten)", () => {
+        modeRow([["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M12 8v8M8 12h8" }]], "Persönlich spielen (beide Seiten)", () => {
           launchLocalGame({ opponent: "local", level: null, orientation: "w", timeOpt });
         }),
-        modeRow([["circle", { cx: 12, cy: 12, r: 10 }], ["line", { x1: 2, y1: 12, x2: 22, y2: 12 }], ["path", { d: "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" }]], "rgb(38 184 168 / 16%)", "#4cd4c5", "Online-Spielraum & Einladungen", () => {
+        modeRow([["circle", { cx: 12, cy: 12, r: 10 }], ["line", { x1: 2, y1: 12, x2: 22, y2: 12 }], ["path", { d: "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" }]], "Online-Spielraum & Einladungen", () => {
           screen = "play-online";
           syncLegacyVisibility();
         }),
-        modeRow([["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" }]], "rgb(240 196 25 / 16%)", "#f5cb38", "Daily Chess (lokal)", () => {
+        modeRow([["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" }]], "Daily Chess (lokal)", () => {
           launchLocalGame({ opponent: "local", level: null, orientation: "w", timeOpt: { category: "Daily" } });
         }),
       );
@@ -414,13 +412,11 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     wrap.append(buildHubHeader("Spiel gegen Bots", () => { screen = "hub"; render(); }));
 
     const hero = el("div", "", "karo-bot-hero");
-    const av = el("div", selected.emoji, "karo-bot-hero-avatar");
-    av.style.background = selected.color;
+    const av = el("div", `${selected.emoji}\uFE0E`, "karo-bot-hero-avatar");
     av.setAttribute("aria-hidden", "true");
     const meta = el("div", "", "karo-bot-hero-meta");
     meta.append(el("strong", `${selected.name} · ${selected.rating}`, "karo-bot-hero-name"));
-    const bubble = el("div", selected.greeting, "karo-white-bubble");
-    meta.append(bubble);
+    meta.append(el("p", "Stockfish · Spielstärke auswählen", "muted karo-bot-hero-caption"));
     hero.append(av, meta);
     wrap.append(hero);
 
@@ -440,8 +436,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
         }, `karo-bot-card${selectedBotId === bot.id ? " is-active" : ""}`);
         card.setAttribute("aria-label", `${bot.name} (${bot.rating})`);
         card.setAttribute("aria-pressed", String(selectedBotId === bot.id));
-        const face = el("span", bot.emoji, "karo-bot-card-face");
-        face.style.background = bot.color;
+        const face = el("span", `${bot.emoji}\uFE0E`, "karo-bot-card-face");
         face.setAttribute("aria-hidden", "true");
         const bar = el("span", "", "karo-bot-meter");
         bar.setAttribute("aria-hidden", "true");

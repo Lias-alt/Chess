@@ -4,9 +4,6 @@ import { playChessSound } from "./chess-audio.mjs";
 import { computeSquareFx, renderBoardFxLayer } from "./chess-board-fx.mjs";
 import { solutionLine, puzzleExplanation, utcDay, dailyPuzzle, startPuzzle, puzzleGame, playPuzzle, hintPuzzle, revealPuzzle,
   readPuzzleProgress, savePuzzleProgress, recordAttempt, puzzleStats } from "./puzzle-progress.mjs";
-import { computePuzzlePathNodes, buildMeadowScenerySvg } from "./path-visuals.mjs";
-
-const COACH_AVATAR = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
 
 export function initPuzzles(doc, storage) {
   const root = doc.querySelector("#puzzle-module");
@@ -52,30 +49,21 @@ export function initPuzzles(doc, storage) {
     const nextPuzzle = trainingPuzzles.find(p => !solved.has(p.id));
     const stageIndex = stage ?? Math.max(0, stages.findIndex(group => group.includes(nextPuzzle)));
     const group = stages[stageIndex];
-    const { nodes } = computePuzzlePathNodes(group, solved);
     const offset = trainingPuzzles.indexOf(group[0]);
     const dailyTask = dailyPuzzle(today, data.attempts);
     const dailyDone = data.attempts.some((a) => a.daily && a.day === today);
 
     const shell = node("div", "", "karo-puzzle-path-shell");
 
-    // Top HUD Header inside path (video 00:07)
     const topBar = node("div", "", "karo-path-topbar");
-    const coachBadge = node("div", "", "karo-path-coach-mini");
-    const img = doc.createElement("img");
-    img.src = COACH_AVATAR;
-    img.alt = "Karo-Coach";
-    img.className = "karo-path-coach-img";
-    img.setAttribute("referrerpolicy", "no-referrer");
-    coachBadge.append(img);
     const titleWrap = node("div", "", "karo-path-title-wrap");
     titleWrap.append(
-      node("strong", "Taktikaufgaben", "karo-path-title"),
+      node("h2", "Taktikaufgaben", "karo-path-title"),
       node("span", `Etappe ${stageIndex + 1}/${stages.length} · ${group[0].level}`, "karo-path-sub"),
     );
     const dailyChip = button(dailyDone ? "Tagesrätsel ✓" : "Tagesrätsel", () => open(dailyTask, true, today), "karo-path-daily-btn");
     dailyChip.disabled = !dailyTask;
-    topBar.append(coachBadge, titleWrap, dailyChip);
+    topBar.append(titleWrap, dailyChip);
     shell.append(topBar);
     const stagesNav = node("div", "", "chess-actions karo-path-stage-nav");
     function selectStage(index) {
@@ -92,87 +80,36 @@ export function initPuzzles(doc, storage) {
     stagesNav.append(prev, stageLabel, next);
     shell.append(stagesNav);
 
-    // Scrollable isometric meadow -> wooden logs -> sky & clouds viewport
-    const scroller = node("div", "", "karo-path-scroller");
-    const canvasHeight = Math.max(1140, nodes.length * 76 + 180);
-    const world = node("div", "", "karo-path-world");
-    world.style.height = `${canvasHeight}px`;
-
-    world.append(buildMeadowScenerySvg(doc, canvasHeight));
-
-    // Place numbered wooden/stone stepping-stone nodes from BOTTOM -> UP
-    const nodesLayer = node("div", "", "karo-path-nodes");
-    let currentEl = null;
-    for (let i = 0; i < nodes.length; i++) {
-      const item = nodes[i];
-      if (!item.puzzle) continue;
-      const number = offset + item.index;
-      const yBottom = 88 + i * 68;
-      const btn = node("button", "", `karo-path-node is-${item.state}${item.isCloudTier ? " is-cloud-tier" : ""}`);
-      btn.type = "button";
-      btn.style.left = `${item.xPct}%`;
-      btn.style.bottom = `${yBottom}px`;
-
-      if (item.state === "solved") {
-        btn.append(node("span", "✓", "karo-path-node-glyph"));
-        btn.setAttribute("aria-label", `Rätsel ${number}: ${item.puzzle.theme} (gelöst)`);
-      } else {
-        btn.append(node("span", String(number), "karo-path-node-num"));
-        btn.setAttribute("aria-label", `Rätsel ${number}: ${item.puzzle.theme} (${item.puzzle.level})`);
-        if (item.state === "current") {
-          const marker = node("span", "Nächste", "karo-path-next-tag");
-          btn.append(marker);
-          currentEl = btn;
-        }
-      }
-
-      if (item.puzzle) {
-        const cap = node("span", item.puzzle.theme, "karo-path-node-cap");
-        btn.append(cap);
-        btn.addEventListener("click", () => open(item.puzzle, false, today));
-      }
-      nodesLayer.append(btn);
-    }
-    world.append(nodesLayer);
-    scroller.append(world);
-
-    // Floating jump-to-current arrow button (video 00:22)
-    const jumpBtn = button("↓", () => {
-      if (currentEl) currentEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      else scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
-    }, "karo-path-jump-btn");
-    jumpBtn.setAttribute("aria-label", "Zur aktuellen Station springen");
-    shell.append(scroller, jumpBtn);
-
-    // Sticky bottom progress bar + List button + Solve CTA (video 00:07)
     const dock = node("div", "", "karo-path-dock");
-    const progRow = node("div", "", "karo-path-prog-row");
-    progRow.append(node("span", `${stats.solved}/${puzzles.length}  🔥 ${stats.streak}`, "karo-path-prog-text"));
-    const bar = node("div", "", "karo-gold-bar karo-path-gold-bar");
-    const fill = node("div", "", "karo-gold-bar-fill");
-    fill.style.width = `${Math.max(4, puzzles.length ? Math.round((stats.solved / puzzles.length) * 100) : 0)}%`;
-    bar.append(fill);
-    progRow.append(bar);
-
-    const ctaRow = node("div", "", "karo-path-cta-row");
-    const listBtn = button("☰", () => renderList(), "karo-path-list-btn");
-    listBtn.setAttribute("aria-label", "Listen- und Filteransicht öffnen");
-    const solveBtn = button(nextPuzzle ? "Rätsel lösen" : "Alle Rätsel gelöst", () => open(nextPuzzle, false, today), "button button-cta karo-path-solve-cta");
+    const count = node("label", `${stats.solved} von ${puzzles.length} gelöst`, "karo-path-prog-row");
+    const progress = node("progress", "", "karo-training-progress");
+    progress.max = puzzles.length;
+    progress.value = stats.solved;
+    count.append(progress);
+    const actions = node("div", "", "karo-path-cta-row");
+    const solveBtn = button(nextPuzzle ? "Rätsel lösen" : "Alle Rätsel gelöst", () => open(nextPuzzle, false, today), "button button-primary");
     solveBtn.disabled = !nextPuzzle;
-    ctaRow.append(listBtn, solveBtn);
+    actions.append(solveBtn, button("Alle Rätsel und Filter", renderList));
+    dock.append(count, actions);
+    shell.insertBefore(dock, stagesNav);
 
-    dock.append(progRow, ctaRow);
-    shell.append(dock);
+    const list = node("ol", "", "karo-training-list");
+    list.setAttribute("role", "list");
+    group.forEach((task, index) => {
+      const row = node("li");
+      const state = solved.has(task.id) ? "Gelöst" : task === nextPuzzle ? "Nächste Aufgabe" : "Offen";
+      const taskButton = button("", () => open(task, false, today, true), "karo-training-row");
+      if (task === nextPuzzle) taskButton.classList.add("is-next");
+      taskButton.append(
+        node("span", String(offset + index + 1), "karo-training-index"),
+        node("strong", task.theme),
+        node("span", state, "karo-training-status"),
+      );
+      row.append(taskButton);
+      list.append(row);
+    });
+    shell.append(list);
     root.append(shell);
-
-    // Scroll initially to the bottom meadow where the journey starts (or current node)
-    const scrollStart = () => {
-      if (currentEl) currentEl.scrollIntoView({ behavior: "auto", block: "center" });
-      else scroller.scrollTop = scroller.scrollHeight;
-    };
-    if (typeof doc.defaultView?.requestAnimationFrame === "function") {
-      doc.defaultView.requestAnimationFrame(scrollStart);
-    }
   }
 
   function renderList() {
@@ -180,7 +117,7 @@ export function initPuzzles(doc, storage) {
     clear();
     puzzle = null;
     const today = utcDay(), stats = puzzleStats(data, today), solved = new Set(data.attempts.filter((a) => a.solved).map((a) => a.id));
-    root.append(button("← Zum Rätsel-Pfad", renderPath, "button button-secondary"));
+    root.append(button("← Zur Trainingsübersicht", renderPath, "button button-secondary"));
     root.append(node("h2", "Taktiktraining"), node("p", "Fortschritt bleibt in diesem Browser. Das Tagesrätsel wechselt um 00:00 UTC.", "muted"));
     const card = node("article", "", "route-card learning-card");
     const dailyTask = dailyPuzzle(today, data.attempts);
@@ -243,7 +180,7 @@ export function initPuzzles(doc, storage) {
     const orientation = puzzle.fen.split(" ")[1] === "b" ? COLOR.black : COLOR.white;
     const topNav = node("div", "", "karo-ex-nav");
     topNav.append(
-      button("← Zum Pfad", renderPath),
+      button("← Zur Übersicht", renderPath),
       button("Alle Rätsel", renderList),
     );
     root.append(topNav, node("h2", puzzle.theme), node("p", puzzle.goal ?? "Erzwinge Matt in höchstens " + puzzle.mateIn + (puzzle.mateIn === 1 ? " Zug." : " Zügen.")));
@@ -278,7 +215,7 @@ export function initPuzzles(doc, storage) {
       const acts = node("div", "", "chess-actions");
       if (nextOpen) acts.append(button("Nächstes Rätsel →", () => open(nextOpen, false, utcDay(), true), "button button-cta"));
       acts.append(button("Erneut versuchen", () => open(puzzle, daily, day)));
-      acts.append(button("Zurück zum Pfad", renderPath));
+      acts.append(button("Zur Trainingsübersicht", renderPath));
       card.append(acts);
       root.append(card);
       return;

@@ -111,6 +111,8 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
     await evaluate("location.hash='#puzzles'"); await delay(250);
     assert.match(await puzzleText(), /Tagesrätsel/);
+    assert.equal(await evaluate("document.querySelectorAll('#puzzle-module .karo-training-row').length"), 16);
+    assert.ok(await evaluate("document.querySelector('#puzzle-module progress').max > 0 && document.documentElement.scrollWidth <= innerWidth + 1"));
     await evaluate("document.querySelector('.karo-path-stage-nav button:last-child').click()");
     assert.match(await puzzleText(), /Etappe 2\//);
     await evaluate("document.querySelector('.karo-path-stage-nav button:first-child').click()");
@@ -144,7 +146,7 @@ try {
     assert.match(await puzzleText(), /Eine Fortsetzung ist Qb8#/);
     await answer("Qe8#");
     assert.match(await puzzleText(), /Kg6\+  Kg8  Qe8#/);
-    await click("← Zum Pfad");
+    await click("← Zur Übersicht");
     await evaluate("location.hash='#settings'"); await delay(200);
     assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "settings reflow");
     await evaluate(`for (const el of document.querySelectorAll('[data-volume]')) {
@@ -164,10 +166,11 @@ try {
     await evaluate("document.querySelector('#puzzle-module .karo-path-daily-btn').click()");
     await click("Hinweis aufdecken");
     assert.equal(await evaluate("audioStarts"), muted);
-    await click("← Zum Pfad");
+    await click("← Zur Übersicht");
     await evaluate("location.hash='#settings'"); await delay(100);
     await toggle();
     await evaluate("location.hash='#learn'"); await delay(200);
+    assert.ok(await evaluate("document.querySelectorAll('#learning-module .karo-training-row').length > 0 && document.documentElement.scrollWidth <= innerWidth + 1"));
     await evaluate("document.querySelector('#learning-module .karo-path-list-btn').click()");
     await evaluate("Array.from(document.querySelectorAll('#learning-module article')).find(c=>c.textContent.includes('Taktik:')).querySelector('button').click()");
     await evaluate("document.querySelector('#learning-module .learning-course-grid button').click()");

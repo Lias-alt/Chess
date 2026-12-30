@@ -7,7 +7,6 @@ import { readProgress, saveProgress, courseProgress, lessonStepCount, recordAnsw
 import { computeLearningPathWorlds } from "./path-visuals.mjs";
 
 const taskById = new Map(allTasks().map((task) => [task.taskId, task]));
-const COACH_AVATAR = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
 
 export function initLearning(doc = document, storage = window.localStorage) {
   const sound = (kind, piecePlaced = false) => playChessSound(kind, { win: doc.defaultView, piecePlaced });
@@ -35,58 +34,42 @@ export function initLearning(doc = document, storage = window.localStorage) {
     screen = "path"; course = null; lesson = null; clear();
     const worlds = computeLearningPathWorlds(courses, lessonStepCount, progress);
     const flatItems = worlds.flatMap((w) => w.items);
-    const nextItem = flatItems.find((i) => i.state === "next") ?? flatItems[0];
+    const nextItem = flatItems.find((i) => i.state === "next");
 
     const shell = element("div", "", "karo-learn-path-shell");
 
-    // Top Coach Banner with crisp white speech bubble (video 00:09–00:21)
-    const banner = element("div", "", "karo-learn-coach-banner");
-    const img = doc.createElement("img");
-    img.src = COACH_AVATAR;
-    img.alt = "Karo-Coach";
-    img.className = "karo-learn-coach-avatar";
-    img.setAttribute("referrerpolicy", "no-referrer");
-    const bubble = element("div", nextItem ? `Nächster Schritt: ${nextItem.lesson.title} – ${nextItem.lesson.description}` : "Alle Lektionen abgeschlossen! Stark gemacht.", "karo-white-bubble karo-learn-bubble");
-    banner.append(img, bubble);
+    const banner = element("div", "", "karo-path-topbar");
+    const title = element("div", "", "karo-path-title-wrap");
+    title.append(
+      element("h2", "Kurse und Lektionen", "karo-path-title"),
+      element("span", nextItem ? `Als Nächstes: ${nextItem.lesson.title}` : "Alle Lektionen abgeschlossen", "karo-path-sub"),
+    );
+    banner.append(title);
     shell.append(banner);
 
-    // Scrollable Isometric Diamond Worlds
     const scroller = element("div", "", "karo-learn-scroller");
     for (const world of worlds) {
       const sec = element("section", "", "karo-learn-world");
-      sec.style.setProperty("--world-bg", world.theme.bg);
-      sec.style.setProperty("--world-tile", world.theme.tile);
-      sec.style.setProperty("--world-tile-dark", world.theme.tileDark);
 
       const header = element("div", "", "karo-learn-world-head");
       header.append(
-        element("span", world.theme.icon, "karo-learn-world-icon"),
         element("h3", world.course.title, "karo-learn-world-title"),
         element("span", `${world.items.filter((i) => i.state === "completed").length}/${world.items.length}`, "karo-learn-world-count"),
       );
       sec.append(header);
 
-      const grid = element("div", "", "karo-learn-diamond-list");
-      world.items.forEach((item, idx) => {
-        const offsetClass = idx % 2 === 0 ? "is-left" : "is-right";
-        const row = element("div", "", `karo-diamond-row ${offsetClass}`);
-        const tile = element("button", "", `karo-diamond-tile is-${item.state}`);
-        tile.type = "button";
-        tile.setAttribute("aria-label", `${item.lesson.title} (${item.done}/${item.total} Schritte)`);
-        const face = element("span", item.state === "completed" ? "✓" : world.theme.icon, "karo-diamond-face");
-        tile.append(face);
-        tile.addEventListener("click", () => openLesson(item.course, item.lesson, item.state === "completed"));
-
-        if (item.state === "next") {
-          tile.append(element("span", "Nächste", "karo-diamond-next-pill"));
-        }
-
-        const label = element("div", "", "karo-diamond-label");
-        label.append(
+      const grid = element("ul", "", "karo-training-list");
+      grid.setAttribute("role", "list");
+      world.items.forEach((item, index) => {
+        const row = element("li");
+        const tile = button("", () => openLesson(item.course, item.lesson, item.state === "completed"), "karo-training-row");
+        if (item.state === "next") tile.classList.add("is-next");
+        tile.append(
+          element("span", String(index + 1), "karo-training-index"),
           element("strong", item.lesson.title),
-          element("span", `${item.done}/${item.total} Schritte`, "karo-diamond-sub"),
+          element("span", item.state === "completed" ? "Abgeschlossen" : `${item.done}/${item.total} Schritte`, "karo-training-status"),
         );
-        row.append(tile, label);
+        row.append(tile);
         grid.append(row);
       });
       sec.append(grid);
@@ -94,25 +77,25 @@ export function initLearning(doc = document, storage = window.localStorage) {
     }
     shell.append(scroller);
 
-    // Sticky bottom bar: List button + Nächste Lektion CTA (video 00:10)
     const dock = element("div", "", "karo-path-dock karo-learn-dock");
     const ctaRow = element("div", "", "karo-path-cta-row");
-    const listBtn = button("☰", overview, "karo-path-list-btn");
+    const listBtn = button("Kursbibliothek und Filter", overview, "button button-secondary karo-path-list-btn");
     listBtn.setAttribute("aria-label", "Kursbibliothek und Filter öffnen");
     const nextBtn = button(
-      nextItem ? "Nächste Lektion" : "Kursbibliothek öffnen",
+      "Nächste Lektion",
       () => { if (nextItem) openLesson(nextItem.course, nextItem.lesson, nextItem.state === "completed"); else overview(); },
       "button button-cta karo-path-solve-cta",
     );
-    ctaRow.append(listBtn, nextBtn);
+    if (nextItem) ctaRow.append(nextBtn);
+    ctaRow.append(listBtn);
     dock.append(ctaRow);
-    shell.append(dock);
+    shell.insertBefore(dock, scroller);
     root.append(shell);
   }
 
   function overview() {
     screen = "overview"; course = null; lesson = null; clear();
-    root.append(button("← Zum Lernpfad", renderPath), element("h2", "Kursbibliothek"), element("p", "Interaktive Kurse mit Brettaufgaben. Dein Fortschritt bleibt lokal in diesem Browser.", "muted"));
+    root.append(button("← Zur Lernübersicht", renderPath), element("h2", "Kursbibliothek"), element("p", "Interaktive Kurse mit Brettaufgaben. Dein Fortschritt bleibt lokal in diesem Browser.", "muted"));
     const toolbar = element("div", "", "learning-filters");
     const query = doc.createElement("input"); query.type = "search"; query.value = search; query.placeholder = "Kurs oder Thema suchen"; query.setAttribute("aria-label", "Kurse suchen");
     const category = select([["", "Alle Kategorien"], ...[...new Set(courses.map((item) => item.category))].map((item) => [item, item])], categoryFilter);
@@ -142,7 +125,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
 
   function openCourse(item) {
     screen = "course"; course = item; lesson = null; clear();
-    root.append(button("← Zum Lernpfad", renderPath), button("Zur Kursbibliothek", overview), element("p", `${item.category} · ${item.level}`, "eyebrow"), element("h2", item.title), element("p", item.description));
+    root.append(button("← Zur Lernübersicht", renderPath), button("Zur Kursbibliothek", overview), element("p", `${item.category} · ${item.level}`, "eyebrow"), element("h2", item.title), element("p", item.description));
     const goals = element("ul", "", "learning-goals"); for (const goal of item.goals) goals.append(element("li", goal)); root.append(goals);
     const count = courseProgress(item, progress), bar = doc.createElement("progress"); bar.max = 100; bar.value = count.percent; bar.setAttribute("aria-label", `${count.percent}% des Kurses abgeschlossen`); root.append(bar, element("p", `${count.completed} von ${count.total} Lektionen abgeschlossen`, "muted"));
     for (const part of item.chapters) {
@@ -218,7 +201,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
   function exercise() {
     screen = reviewMode ? "review-task" : "lesson"; clear();
     const exNav = element("div", "", "karo-ex-nav");
-    exNav.append(button("← Zum Lernpfad", renderPath), button(reviewMode ? "Zur Wiederholungsliste" : "Zum Kurs", reviewMode ? reviewOverview : () => openCourse(course)));
+    exNav.append(button("← Zur Lernübersicht", renderPath), button(reviewMode ? "Zur Wiederholungsliste" : "Zum Kurs", reviewMode ? reviewOverview : () => openCourse(course)));
     root.append(exNav, element("p", `${course.category} · ${course.level}`, "eyebrow"), element("h2", lesson.title));
     const step = lesson.steps[stepIndex];
     const progressLine = element("p", `Schritt ${Math.min(stepIndex + 1, lesson.steps.length)} von ${lesson.steps.length}${reviewMode ? " · Wiederholung" : ""}`, "muted"); root.append(progressLine);
@@ -242,8 +225,8 @@ export function initLearning(doc = document, storage = window.localStorage) {
     }
     if (!step) {
       const doneCard = element("article", "", "route-card learning-card");
-      doneCard.append(element("h3", "Lektion abgeschlossen!"), element("p", "Sehr gut – dein Fortschritt im Lernpfad wurde gespeichert."));
-      doneCard.append(button("Zurück zum Lernpfad", renderPath, "button button-cta"));
+      doneCard.append(element("h3", "Lektion abgeschlossen"), element("p", "Dein Lernfortschritt wurde gespeichert."));
+      doneCard.append(button("Zur Lernübersicht", renderPath, "button button-cta"));
       root.append(doneCard);
       return;
     }
@@ -279,7 +262,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
   }
 
   function reviewOverview() {
-    screen = "review-overview"; lesson = null; clear(); root.append(element("h2", "Falsche Aufgaben wiederholen"), element("p", `${progress.reviewQueue.length} Aufgaben warten. Richtige Wiederholungen werden aus der Liste entfernt.`, "muted"), button("← Zum Lernpfad", renderPath));
+    screen = "review-overview"; lesson = null; clear(); root.append(element("h2", "Falsche Aufgaben wiederholen"), element("p", `${progress.reviewQueue.length} Aufgaben warten. Richtige Wiederholungen werden aus der Liste entfernt.`, "muted"), button("← Zur Lernübersicht", renderPath));
     const tasks = progress.reviewQueue.map((id) => taskById.get(id)).filter(Boolean);
     if (!tasks.length) { root.append(element("p", "Keine Aufgaben zur Wiederholung.", "muted")); return; }
     for (const item of tasks) {
