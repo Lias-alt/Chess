@@ -344,7 +344,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           // SAN comes from the authoritative room. No second replay for audio.
           const san = msg.events?.findLast(event => event.type === "move")?.san;
           playChessSound(classifyMoveSound({ san }), { win, opponentTurn: msg.turn !== msg.yourColor });
-        } else if (cue) playChessSound(cue, { win });
+        } else if (cue) playChessSound(cue, { win, piecePlaced: prevLen >= 0 && msg.moves.length > prevLen });
         if (lastSoundSnapshot?.gameId !== msg.gameId || msg.sequence >= lastSoundSnapshot.sequence) lastSoundSnapshot = msg;
         render();
         // Auto-execute queued online premove if it is now our turn and the move is strictly legal

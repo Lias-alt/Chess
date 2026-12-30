@@ -1,3 +1,4 @@
+import { playChessSound } from "./chess-audio.mjs";
 import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { puzzles } from "./puzzle-content.mjs";
 import { puzzleGame } from "./puzzle-progress.mjs";
@@ -32,7 +33,13 @@ export function initLocalBattle(doc, anchor) {
     const puzzle = puzzles[battle.scores[battle.player]], game = puzzleGame(puzzle, battle.run);
     root.append(el("h3", puzzle.theme));
     const boardNode = el("div", "", "learning-board"); root.append(boardNode);
-    const submitMove = (move) => { const result = playBattleMove(battle, move, Date.now()); battle = result.battle; message = result.correct ? "Richtig." : "Zug nicht richtig."; render(); };
+    const submitMove = (move) => {
+      const result = playBattleMove(battle, move, Date.now());
+      battle = result.battle;
+      if (result.correct) playChessSound("move", { win: doc.defaultView });
+      message = result.correct ? "Richtig." : "Zug nicht richtig.";
+      render();
+    };
     const form = el("form", "", "learning-move-form"), select = el("select");
     for (const move of game.moves()) { const option = el("option", move.san); option.value = move.san; select.append(option); }
     const send = el("button", "Zug prüfen", "button button-primary"); send.type = "submit";

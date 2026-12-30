@@ -612,7 +612,7 @@ export function initChessUi(doc = document) {
     $("history-empty").hidden = history.length > 0;
   }
 
-  function render() {
+  function render(piecePlaced = false) {
     const status = game.status();
     const messages = {
       playing: `${colorName(status.turn)} am Zug`, check: `${colorName(status.turn)} steht im Schach`,
@@ -650,7 +650,7 @@ export function initChessUi(doc = document) {
       postGameCopy.textContent = `${history.length} Halbzüge gespielt. Öffne die Partieanalyse für Genauigkeit, Zugbewertungen und den Coach.`;
       if (lastEndedMatchId !== game.match.id) {
         lastEndedMatchId = game.match.id;
-        playChessSound(resultSound(status, isBotModeActive() ? playerColorNow() : null), { enabled: preferences.sound, win: doc.defaultView });
+        playChessSound(resultSound(status, isBotModeActive() ? playerColorNow() : null), { enabled: preferences.sound, win: doc.defaultView, piecePlaced: piecePlaced === true });
       }
     }
 
@@ -716,7 +716,7 @@ export function initChessUi(doc = document) {
           premove = null;
           premoveSelect = null;
           botPending = false;
-          render();
+          render(true);
           // Execute queued premove immediately if strictly legal (even if user had glanced back, only if live)
           if (queued && !isScrubbing() && !nextStatus.ended && game.turn() === playerColorNow()) {
             const legalMatch = game.moves(queued.from).find((m) => m.to === queued.to);
@@ -762,7 +762,7 @@ export function initChessUi(doc = document) {
       board?.setOrientation(flipped ? COLOR.black : COLOR.white, false);
     }
     const isCheckmate = nextStatus.reason === "checkmate";
-    render();
+    render(true);
     evaluateLastMove(fenBefore, move, ply, matchId, mode, movesBefore, isCheckmate);
     return true;
   }

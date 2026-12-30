@@ -112,3 +112,12 @@ test("SAN from live room and analysis maps to the right effect", () => {
     assert.equal(classifyMoveSound({ san }), kind);
   }
 });
+
+test("accepted training moves place the wooden piece before the feedback", () => {
+  const audio = harness();
+  audio.unlock();
+  assert.equal(audio.play("correct", { piecePlaced: true }), true);
+  assert.equal(audio.starts.length, 4);
+  assert.equal(audio.starts[0], audio.starts[1], "the impact and wood resonance start together");
+  assert.ok(audio.starts[2] > audio.starts[1], "feedback follows the placement");
+});

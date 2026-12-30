@@ -9,7 +9,7 @@ const taskById = new Map(allTasks().map((task) => [task.taskId, task]));
 const COACH_AVATAR = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
 
 export function initLearning(doc = document, storage = window.localStorage) {
-  const sound = kind => playChessSound(kind, { win: doc.defaultView });
+  const sound = (kind, piecePlaced = false) => playChessSound(kind, { win: doc.defaultView, piecePlaced });
   const root = doc.querySelector("#learning-module");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
@@ -172,10 +172,10 @@ export function initLearning(doc = document, storage = window.localStorage) {
     exercise();
   }
 
-  function finishStep() {
+  function finishStep(piecePlaced = false) {
     stepIndex++;
-    if (stepIndex >= lesson.steps.length || reviewMode) sound("progress");
-    else if (currentTaskId) sound("taskComplete");
+    if (stepIndex >= lesson.steps.length || reviewMode) sound("progress", piecePlaced === true);
+    else if (currentTaskId) sound("taskComplete", piecePlaced === true);
     else if (lesson.steps[stepIndex]?.type === "move") sound("taskStart");
     if (reviewMode && currentTaskId) {
       finishReviewTask(progress, currentTaskId); persist(); message = "Wiederholung richtig abgeschlossen."; reviewMode = false; reviewOverview(); return;
@@ -197,8 +197,8 @@ export function initLearning(doc = document, storage = window.localStorage) {
     recordAnswer(progress, currentTaskId, true, { review: reviewMode });
     stepGame.move(inputMove); matchingLines = matches; lineIndex++;
     const complete = matchingLines.some((line) => line.length === lineIndex);
-    if (complete) { finishStep(); return; }
-    sound("correct");
+    if (complete) { finishStep(true); return; }
+    sound("correct", true);
     message = step.reply ?? "Der Zug passt. Führe die Zugfolge weiter."; exercise();
   }
 

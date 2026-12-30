@@ -105,45 +105,43 @@ export function classifyMoveSound(move, status = null) {
   return "move";
 }
 
-function playWoodClick(ctx, out, startAt, freq = 185, peak = 0.62, dur = 0.095) {
-  // Crisp filtered noise burst (wooden piece meeting board surface)
-  const bufSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
-  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < bufSize; i++) {
-    const t = i / bufSize;
-    data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 22);
+function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) {
+  // Felt softens the first contact. The board answers with a low, damped resonance.
+  const tuning = freq * (0.983 + Math.random() * 0.034);
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.048), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const t = i / ctx.sampleRate;
+    const attack = Math.min(1, t / 0.003);
+    const contact = (Math.random() * 2 - 1) * Math.exp(-t / 0.006);
+    const grain = 0.13 * Math.sin(2 * Math.PI * tuning * 2.85 * t) * Math.exp(-t / 0.013);
+    data[i] = attack * (contact + grain) * (1 - i / data.length);
   }
-  const noise = ctx.createBufferSource();
-  noise.buffer = buf;
-
+  const contact = ctx.createBufferSource();
+  contact.buffer = buffer;
   const filter = ctx.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.setValueAtTime(freq * 4.5, startAt);
-  filter.Q.setValueAtTime(1.4, startAt);
+  filter.frequency.setValueAtTime(tuning * 3.4, startAt);
+  filter.Q.setValueAtTime(0.72, startAt);
+  const contactGain = ctx.createGain();
+  contactGain.gain.value = peak * 0.25;
+  contact.connect(filter);
+  filter.connect(contactGain);
+  contactGain.connect(out);
+  contact.start(startAt);
 
-  const nGain = ctx.createGain();
-  nGain.gain.setValueAtTime(peak * 0.85, startAt);
-  nGain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
-  noise.connect(filter);
-  filter.connect(nGain);
-  nGain.connect(out);
-  noise.start(startAt);
-  noise.stop(startAt + dur + 0.01);
-
-  // Warm resonant wooden body thump
-  const osc = ctx.createOscillator();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(freq * 1.6, startAt);
-  osc.frequency.exponentialRampToValueAtTime(freq * 0.58, startAt + dur);
-
-  const oGain = ctx.createGain();
-  oGain.gain.setValueAtTime(peak, startAt);
-  oGain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
-  osc.connect(oGain);
-  oGain.connect(out);
-  osc.start(startAt);
-  osc.stop(startAt + dur + 0.015);
+  const body = ctx.createOscillator();
+  body.type = "sine";
+  body.frequency.setValueAtTime(tuning, startAt);
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, startAt);
+  bodyGain.gain.linearRampToValueAtTime(peak * 0.47, startAt + 0.006);
+  bodyGain.gain.exponentialRampToValueAtTime(peak * 0.085, startAt + 0.030);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+  body.connect(bodyGain);
+  bodyGain.connect(out);
+  body.start(startAt);
+  body.stop(startAt + dur);
 }
 
 function playTone(ctx, out, startAt, freq, peak = 0.24, dur = 0.22, type = "triangle") {
@@ -160,15 +158,23 @@ function playTone(ctx, out, startAt, freq, peak = 0.24, dur = 0.22, type = "tria
   osc.stop(startAt + dur + 0.02);
 }
 
-function scheduleSound(ctx, out, kind, opponentTurn) {
-  const now = ctx.currentTime + 0.005;
+function scheduleSound(ctx, out, kind, opponentTurn, piecePlaced) {
+  let now = ctx.currentTime + 0.005;
   // Composite cues have a single envelope and are never queued as separate events.
-  if (opponentTurn) playTone(ctx, out, now + 0.105, tones.opponent[0], 0.075, 0.1, "sine");
-  if (kind.startsWith("checkmate-") || kind.startsWith("timeout-")) {
+  if (opponentTurn) playTone(ctx, out, now + 0.105, tones.opponent[0], 0.035, 0.085, "sine");
+  const isCheckmate = kind.startsWith("checkmate-");
+  if (isCheckmate || kind.startsWith("timeout-")) {
     const [reason, outcome] = kind.split("-");
-    if (reason === "checkmate") playWoodClick(ctx, out, now, 132, 0.54, 0.13);
+    if (reason === "checkmate") {
+      playWoodClick(ctx, out, now, 163, 0.65);
+      piecePlaced = false;
+    }
     else playTone(ctx, out, now, 230, 0.19, 0.14);
     kind = outcome;
+  }
+  if (piecePlaced && (Object.hasOwn(tones, kind) || kind === "gameDraw")) {
+    playWoodClick(ctx, out, now);
+    now += 0.08;
   }
   if (Object.hasOwn(tones, kind)) {
     const ui = uiEvents.has(kind);
@@ -179,8 +185,8 @@ function scheduleSound(ctx, out, kind, opponentTurn) {
   }
   switch (kind) {
     case "capture":
-      playWoodClick(ctx, out, now, 155, 0.78, 0.115);
-      playWoodClick(ctx, out, now + 0.032, 310, 0.42, 0.08);
+      playWoodClick(ctx, out, now, 165, 0.68);
+      playWoodClick(ctx, out, now + 0.019, 192, 0.22);
       break;
     case "castle":
       playWoodClick(ctx, out, now, 185, 0.62, 0.095);
@@ -202,7 +208,7 @@ function scheduleSound(ctx, out, kind, opponentTurn) {
       playTone(ctx, out, now + 0.095, 523.25, 0.24, 0.28, "sine");
       break;
     case "gameEnd":
-      playWoodClick(ctx, out, now, 165, 0.6, 0.11);
+      if (!isCheckmate) playWoodClick(ctx, out, now, 165, 0.6, 0.11);
       playTone(ctx, out, now + 0.045, 523.25, 0.22, 0.3, "triangle");
       playTone(ctx, out, now + 0.17, 392.0, 0.2, 0.36, "triangle");
       playTone(ctx, out, now + 0.295, 329.63, 0.22, 0.46, "sine");
@@ -215,12 +221,12 @@ function scheduleSound(ctx, out, kind, opponentTurn) {
       playTone(ctx, out, now, 920, 0.16, 0.065, "sine");
       break;
     default:
-      playWoodClick(ctx, out, now, 195, 0.64, 0.095);
+      playWoodClick(ctx, out, now);
       break;
   }
 }
 
-export function playChessSound(kind = "move", { enabled = true, win = globalThis, opponentTurn = false } = {}) {
+export function playChessSound(kind = "move", { enabled = true, win = globalThis, opponentTurn = false, piecePlaced = false } = {}) {
   const player = players.get(win);
   const ctx = player?.ctx;
   const group = uiEvents.has(kind) ? "ui" : "game";
@@ -239,7 +245,7 @@ export function playChessSound(kind = "move", { enabled = true, win = globalThis
     const cue = { kind, at: ctx.currentTime, gain, group };
     player.active = cue;
     const play = () => {
-      if (player.active === cue && ctx.state === "running") scheduleSound(ctx, gain, kind, opponentTurn);
+      if (player.active === cue && ctx.state === "running") scheduleSound(ctx, gain, kind, opponentTurn, piecePlaced);
     };
     if (ctx.state === "running") play();
     else ctx.resume().then(play).catch(() => {});

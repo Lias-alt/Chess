@@ -11,7 +11,7 @@ export function initPuzzles(doc, storage) {
   const root = doc.querySelector("#puzzle-module");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
-  const sound = kind => playChessSound(kind, { win: doc.defaultView });
+  const sound = (kind, piecePlaced = false) => playChessSound(kind, { win: doc.defaultView, piecePlaced });
   let data = readPuzzleProgress(storage), board, puzzle, run, daily, day, filter = "all", message = "";
   let mode = "path"; // path | list | exercise
 
@@ -193,7 +193,7 @@ export function initPuzzles(doc, storage) {
     if (run.complete || run.revealed) return;
     const result = playPuzzle(puzzle, run, move, replies => replies[Math.floor(Math.random() * replies.length)]);
     run = result.run;
-    sound(run.complete ? "solved" : result.correct ? "correct" : "wrong");
+    sound(run.complete ? "solved" : result.correct ? "correct" : "wrong", result.correct);
     message = result.correct ? run.complete ? "Richtig!" : "Richtig! Schwarz antwortet mit " + run.path.at(-1) + "." : result.feedback + " Versuche es erneut.";
     if (run.complete) record();
     exercise();
