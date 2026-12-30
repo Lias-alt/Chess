@@ -10,7 +10,7 @@ import { AnalysisEngine } from "./analysis-engine.mjs";
 import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { queueAnalysisPgn } from "./profile-history.mjs";
-import { playChessSound, classifyMoveSound, unlockChessAudio, bindAudioUnlock } from "./chess-audio.mjs";
+import { playChessSound, classifyMoveSound, resultSound, bindAudioUnlock } from "./chess-audio.mjs";
 import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, renderBoardFxLayer } from "./chess-board-fx.mjs";
 
 const pieceNames = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
@@ -168,7 +168,6 @@ export function initChessUi(doc = document) {
   };
   renderSoundBtn(preferences.sound);
   lhSound.addEventListener("click", () => {
-    unlockChessAudio(doc.defaultView);
     const next = { ...preferences, sound: !preferences.sound };
     preferences = next;
     writeSettings(storage, next);
@@ -302,7 +301,7 @@ export function initChessUi(doc = document) {
 
   gameBar.append(gbOpts, gbStart, gbPrev, gbNext, gbEnd);
 
-  let lastTickLowSecond = null;
+  const warnedColors = new Set();
   let lastEndedMatchId = null;
 
   const postGameCard = el("section", "", "karo-post-game-card");
@@ -373,14 +372,10 @@ export function initChessUi(doc = document) {
     setClock(topClock, times[topColor], turn === topColor);
     setClock(bottomClock, times[bottomColor], turn === bottomColor);
 
-    if (!ended && times[turn] < 10000 && times[turn] > 0) {
-      const sec = Math.floor(times[turn] / 1000);
-      if (sec !== lastTickLowSecond) {
-        lastTickLowSecond = sec;
-        playChessSound("lowTime", { enabled: preferences.sound, win: doc.defaultView });
-      }
-    } else {
-      lastTickLowSecond = null;
+    if (!ended && times[turn] < 10000 && times[turn] > 0 && !isBotTurnNow()
+      && !warnedColors.has(turn) && !container.closest("[hidden]")) {
+      warnedColors.add(turn);
+      playChessSound("lowTime", { enabled: preferences.sound, win: doc.defaultView });
     }
   }
 
@@ -652,7 +647,7 @@ export function initChessUi(doc = document) {
       postGameCopy.textContent = `${history.length} Halbzüge gespielt. Öffne die Partieanalyse für Genauigkeit, Zugbewertungen und den Coach.`;
       if (lastEndedMatchId !== game.match.id) {
         lastEndedMatchId = game.match.id;
-        playChessSound(classifyMoveSound(null, status), { enabled: preferences.sound, win: doc.defaultView });
+        playChessSound(resultSound(status, isBotModeActive() ? playerColorNow() : null), { enabled: preferences.sound, win: doc.defaultView });
       }
     }
 
@@ -739,7 +734,7 @@ export function initChessUi(doc = document) {
   }
 
   function playMoveSound(move, status) {
-    playChessSound(classifyMoveSound(move, status), { enabled: preferences.sound, win: doc.defaultView });
+    playChessSound(classifyMoveSound(move, status), { enabled: preferences.sound, win: doc.defaultView, opponentTurn: isBotTurnNow() });
   }
 
   function commit(from, to, promotion = "q") {
@@ -752,7 +747,7 @@ export function initChessUi(doc = document) {
     const mode = game.match.mode;
     const dailyId = mode === "daily" ? game.match.dailyId : null;
     const move = game.move({ from, to, promotion });
-    if (!move) { feedback("Zug nicht ausgeführt. Prüfe Stellung und Uhr."); render(); return false; }
+    if (!move) { playChessSound("invalid", { win: doc.defaultView }); feedback("Zug nicht ausgeführt. Prüfe Stellung und Uhr."); render(); return false; }
     if (dailyId && !matchControls.daily.move(dailyId, { from, to, promotion })) { feedback("Der Daily-Zug konnte nicht gespeichert werden."); }
     selected = null;
     const ply = game.history().length;
@@ -782,7 +777,6 @@ export function initChessUi(doc = document) {
       });
       board.enableMoveInput((event) => {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
-          unlockChessAudio(doc.defaultView);
           if (isScrubbing()) {
             feedback("Nur Ansicht – tippe auf „Live“, um weiterzuspielen.");
             return false;
@@ -845,6 +839,7 @@ export function initChessUi(doc = document) {
           const candidates = game.moves(event.squareFrom).filter((move) => move.to === event.squareTo);
           if (!candidates.length) {
             if (event.squareFrom === event.squareTo) return false;
+            playChessSound("invalid", { win: doc.defaultView });
             feedback("Dieser Zug ist nicht legal.");
             return false;
           }
@@ -980,11 +975,11 @@ export function initChessUi(doc = document) {
     render();
   });
   doc.addEventListener("karo-match-started", (event) => {
-    unlockChessAudio(doc.defaultView);
     viewPly = null;
     newMoveWhileScrubbing = false;
     premove = null;
     premoveSelect = null;
+    warnedColors.clear();
     playChessSound("gameStart", { enabled: preferences.sound, win: doc.defaultView });
     showVsBanner(event.detail || {});
   });

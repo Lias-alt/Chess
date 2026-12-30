@@ -26,7 +26,8 @@ function validateEntry(key, value) {
   if (key === "karo.local-matches.v1" && (!isRecord(value) || !Array.isArray(value.matches) || value.active != null && typeof value.active !== "string")) throw new Error("Ungültige lokale Partien.");
   if (["karo.openings.v1", "karo.learning.v1", "karo.puzzles.v1", "karo.preferences.v1", "karo.local-profiles.v1"].includes(key) && !isRecord(value)) throw new Error(`Ungültige Daten für ${key}.`);
   if (key === "karo.notices.v1" && !Array.isArray(value)) throw new Error("Ungültige Benachrichtigungsdaten.");
-  if (key === "karo.preferences.v1" && (value.fontScale !== undefined && ![100,110,125,150,200].includes(value.fontScale) || value.contrast !== undefined && !["normal","high"].includes(value.contrast))) throw new Error("Ungültige Einstellung im Backup.");
+  if (key === "karo.preferences.v1" && (["gameVolume","uiVolume"].some(k => k in value && (!Number.isInteger(value[k]) || value[k] < 0 || value[k] > 100)) ||
+    ("sound" in value && typeof value.sound !== "boolean") || value.fontScale !== undefined && ![100,110,125,150,200].includes(value.fontScale) || value.contrast !== undefined && !["normal","high"].includes(value.contrast))) throw new Error("Ungültige Einstellung im Backup.");
   if (key === "karo.notices.v1" && value.some((n) => !isRecord(n) || typeof n.id !== "string" || typeof n.title !== "string" || typeof n.read !== "boolean" || !Number.isSafeInteger(n.at))) throw new Error("Ungültige Benachrichtigung im Backup.");
   if (key === "karo.local-matches.v1") for (const match of value.matches) {
     if (!isRecord(match) || typeof match.id !== "string" || !isRecord(match.game) || typeof match.game.fen !== "string") throw new Error("Beschädigte Partie im Backup.");

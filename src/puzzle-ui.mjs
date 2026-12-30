@@ -1,6 +1,7 @@
 import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { puzzles, themes } from "./puzzle-content.mjs";
-import { utcDay, dailyPuzzle, startPuzzle, puzzleGame, playPuzzle, hintPuzzle, revealPuzzle,
+import { playChessSound } from "./chess-audio.mjs";
+import { solutionLine, puzzleExplanation, utcDay, dailyPuzzle, startPuzzle, puzzleGame, playPuzzle, hintPuzzle, revealPuzzle,
   readPuzzleProgress, savePuzzleProgress, recordAttempt, puzzleStats } from "./puzzle-progress.mjs";
 import { computePuzzlePathNodes, buildMeadowScenerySvg } from "./path-visuals.mjs";
 
@@ -10,6 +11,7 @@ export function initPuzzles(doc, storage) {
   const root = doc.querySelector("#puzzle-module");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
+  const sound = kind => playChessSound(kind, { win: doc.defaultView });
   let data = readPuzzleProgress(storage), board, puzzle, run, daily, day, filter = "all", message = "";
   let mode = "path"; // path | list | exercise
 
@@ -184,11 +186,15 @@ export function initPuzzles(doc, storage) {
   }
 
   function open(p, isDaily, date) {
+    sound("taskStart");
     puzzle = p; daily = isDaily; day = date; run = startPuzzle(p); message = ""; exercise();
   }
   function submit(move) {
-    const result = playPuzzle(puzzle, run, move); run = result.run;
-    message = result.correct ? "Richtig!" : "Dieser Zug löst die Aufgabe noch nicht. Versuche es erneut.";
+    if (run.complete || run.revealed) return;
+    const result = playPuzzle(puzzle, run, move, replies => replies[Math.floor(Math.random() * replies.length)]);
+    run = result.run;
+    sound(run.complete ? "solved" : result.correct ? "correct" : "wrong");
+    message = result.correct ? run.complete ? "Richtig!" : "Richtig! Schwarz antwortet mit " + run.path.at(-1) + "." : result.feedback + " Versuche es erneut.";
     if (run.complete) record();
     exercise();
   }
@@ -200,7 +206,7 @@ export function initPuzzles(doc, storage) {
       button("← Zum Pfad", renderPath),
       button("Alle Rätsel", renderList),
     );
-    root.append(topNav, node("h2", puzzle.theme));
+    root.append(topNav, node("h2", puzzle.theme), node("p", puzzle.goal ?? "Erzwinge Matt in höchstens " + puzzle.mateIn + (puzzle.mateIn === 1 ? " Zug." : " Zügen.")));
     const status = node("p", message, "learning-feedback");
     status.setAttribute("role", "status");
     root.append(status);
@@ -210,8 +216,8 @@ export function initPuzzles(doc, storage) {
       const card = node("article", "", "route-card learning-card");
       card.append(
         node("h3", run.complete ? "Rätsel gelöst!" : "Lösung aufgedeckt"),
-        node("p", puzzle.line.join("  ")),
-        node("p", puzzle.explanation),
+        node("p", solutionLine(puzzle, run).join("  ")),
+        node("p", puzzleExplanation(puzzle, run)),
       );
       const acts = node("div", "", "chess-actions");
       if (nextOpen) acts.append(button("Nächstes Rätsel →", () => open(nextOpen, false, utcDay()), "button button-cta"));
@@ -232,8 +238,12 @@ export function initPuzzles(doc, storage) {
     form.onsubmit = (event) => { event.preventDefault(); submit(select.value); };
     workspace.append(form);
     workspace.append(
-      button("Hinweis aufdecken", () => { run = hintPuzzle(puzzle, run); message = puzzle.hints.slice(0, run.hints).join(" "); exercise(); }),
-      button("Lösung anzeigen", () => { run = revealPuzzle(run); message = ""; record(); exercise(); }),
+      button("Hinweis aufdecken", () => { sound("hint");
+        run = hintPuzzle(puzzle, run);
+        message = run.ply ? "Eine Fortsetzung ist " + solutionLine(puzzle, run)[run.ply] + "."
+          : puzzle.hints.slice(0, run.hints).join(" ");
+        exercise(); }),
+      button("Lösung anzeigen", () => { sound("hint"); run = revealPuzzle(run); message = ""; record(); exercise(); }),
     );
     try {
       board = new Chessboard(boardNode, { position: game.fen(), assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
@@ -241,7 +251,7 @@ export function initPuzzles(doc, storage) {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) return game.moves(event.squareFrom).length > 0;
         if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {
           const move = game.moves(event.squareFrom).find((m) => m.to === event.squareTo && (!m.promotion || m.promotion === "q"));
-          if (move) queueMicrotask(() => submit(move.san));
+          if (event.squareFrom !== event.squareTo) queueMicrotask(() => { if (workspace.isConnected) submit(move?.san ?? ""); });
           return false;
         }
         return true;

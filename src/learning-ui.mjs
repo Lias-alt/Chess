@@ -1,4 +1,5 @@
 import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { playChessSound } from "./chess-audio.mjs";
 import { StandardGame } from "./chess-rules.mjs";
 import { courses, allLessons, allTasks } from "./learning-content.mjs";
 import { readProgress, saveProgress, courseProgress, lessonStepCount, recordAnswer, queueReview, finishReviewTask } from "./learning-progress.mjs";
@@ -8,6 +9,7 @@ const taskById = new Map(allTasks().map((task) => [task.taskId, task]));
 const COACH_AVATAR = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
 
 export function initLearning(doc = document, storage = window.localStorage) {
+  const sound = kind => playChessSound(kind, { win: doc.defaultView });
   const root = doc.querySelector("#learning-module");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
@@ -155,6 +157,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
   }
 
   function openLesson(item, itemLesson, repeat = false, review = false) {
+    sound("taskStart");
     course = item; lesson = itemLesson; reviewMode = review; screen = review ? "review-task" : "lesson";
     stepIndex = repeat ? 0 : lessonStepCount(itemLesson, progress);
     if (stepIndex >= itemLesson.steps.length) stepIndex = 0;
@@ -171,6 +174,9 @@ export function initLearning(doc = document, storage = window.localStorage) {
 
   function finishStep() {
     stepIndex++;
+    if (stepIndex >= lesson.steps.length || reviewMode) sound("progress");
+    else if (currentTaskId) sound("taskComplete");
+    else if (lesson.steps[stepIndex]?.type === "move") sound("taskStart");
     if (reviewMode && currentTaskId) {
       finishReviewTask(progress, currentTaskId); persist(); message = "Wiederholung richtig abgeschlossen."; reviewMode = false; reviewOverview(); return;
     }
@@ -185,12 +191,14 @@ export function initLearning(doc = document, storage = window.localStorage) {
     const trial = new StandardGame(stepGame.fen()), played = trial.move(inputMove);
     const matches = played ? matchingLines.filter((line) => line[lineIndex] === played.san) : [];
     if (!matches.length) {
+      sound(played ? "wrong" : "invalid");
       recordAnswer(progress, currentTaskId, false, { review: reviewMode }); persist(); message = "Noch nicht richtig. Prüfe die Stellung und versuche es erneut."; exercise(); return;
     }
     recordAnswer(progress, currentTaskId, true, { review: reviewMode });
     stepGame.move(inputMove); matchingLines = matches; lineIndex++;
     const complete = matchingLines.some((line) => line.length === lineIndex);
     if (complete) { finishStep(); return; }
+    sound("correct");
     message = step.reply ?? "Der Zug passt. Führe die Zugfolge weiter."; exercise();
   }
 
@@ -222,8 +230,8 @@ export function initLearning(doc = document, storage = window.localStorage) {
     label.append(moveSelect); const send = element("button", "Zug prüfen", "button button-primary"); send.type = "submit"; form.append(label, send);
     form.addEventListener("submit", (event) => { event.preventDefault(); submit(moveSelect.value); }); workspace.append(form);
     const actions = element("div", "", "learning-task-actions");
-    actions.append(button("Hinweis", () => { if (step.hints?.length) { hintIndex = Math.min(hintIndex + 1, step.hints.length); message = `Hinweis ${hintIndex}/${step.hints.length}: ${step.hints[hintIndex - 1]}`; exercise(); } }),
-      button("Lösung anzeigen", () => { solutionShown = true; if (currentTaskId) queueReview(progress, currentTaskId); persist(); message = `Lösung: ${matchingLines[0].join(" · ")}. Sie wird nicht als richtig gewertet; du kannst sie jetzt selbst nachspielen.`; exercise(); }),
+    actions.append(button("Hinweis", () => { if (step.hints?.length) { sound("hint"); hintIndex = Math.min(hintIndex + 1, step.hints.length); message = `Hinweis ${hintIndex}/${step.hints.length}: ${step.hints[hintIndex - 1]}`; exercise(); } }),
+      button("Lösung anzeigen", () => { sound("hint"); solutionShown = true; if (currentTaskId) queueReview(progress, currentTaskId); persist(); message = `Lösung: ${matchingLines[0].join(" · ")}. Sie wird nicht als richtig gewertet; du kannst sie jetzt selbst nachspielen.`; exercise(); }),
       button("Stellung zurücksetzen", () => { message = "Stellung zurückgesetzt."; prepareStep(); }));
     root.append(actions);
     if (step.explanation) root.append(element("p", `Warum: ${step.explanation}`, "learning-example"));

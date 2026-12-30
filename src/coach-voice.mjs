@@ -1,3 +1,5 @@
+import { soundVolume } from "./chess-audio.mjs";
+
 export const COACH_AVATAR_URL = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
 
 export const COACH_VOICE_OPTIONS = Object.freeze([
@@ -122,13 +124,14 @@ export class CoachSpeaker {
     }
   }
 
-  async playAudioUrl(url, clipId, seq) {
+  async playAudioUrl(url, clipId, seq, win) {
     return new Promise((resolve, reject) => {
       if (seq !== this.playSeq) {
         resolve(false);
         return;
       }
-      const audio = new Audio(url);
+      const audio = new win.Audio(url);
+      audio.volume = soundVolume(win);
       this.audio = audio;
       this.loadingClipId = null;
       this.activeClipId = clipId;
@@ -181,6 +184,7 @@ export class CoachSpeaker {
       try { synth.cancel(); } catch {}
       const utterance = new win.SpeechSynthesisUtterance(text);
       utterance.lang = "de-DE";
+      utterance.volume = soundVolume(win);
       utterance.rate = 0.98;
       utterance.pitch = 1.0;
       const chosenVoice = pickBestGermanBrowserVoice(win);
@@ -225,6 +229,7 @@ export class CoachSpeaker {
   }
 
   async speak(rawText, { clipId = "coach", voice = "Charon", win = typeof window !== "undefined" ? window : null, onStatus } = {}) {
+    if (!soundVolume(win)) return { source: "muted", note: "Der Ton ist ausgeschaltet." };
     const text = cleanSpokenText(rawText);
     if (!text) return { source: "error", note: "Kein Text zum Vorlesen vorhanden." };
 
@@ -249,7 +254,7 @@ export class CoachSpeaker {
       const note = `Gemini-Stimme (${chosenVoice})`;
       notify(note);
       try {
-        await this.playAudioUrl(cachedUrl, clipId, seq);
+        await this.playAudioUrl(cachedUrl, clipId, seq, win);
         return { source: "gemini", voice: chosenVoice, note };
       } catch {
         // Fall back to browser speech if autoplay or playback fails
@@ -273,7 +278,7 @@ export class CoachSpeaker {
         const note = `Gemini-Stimme (${payload.voice || chosenVoice})`;
         notify(note);
         try {
-          await this.playAudioUrl(url, clipId, seq);
+          await this.playAudioUrl(url, clipId, seq, win);
           return { source: "gemini", voice: payload.voice || chosenVoice, note };
         } catch {
           fallbackReason = "Audio-Wiedergabe blockiert.";

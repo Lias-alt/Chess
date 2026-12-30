@@ -1,3 +1,4 @@
+import { bindAudioUnlock, playChessSound } from "./chess-audio.mjs";
 import { initChessUi } from "./chess-ui.mjs";
 import { initOnlinePlay, pauseOnlinePlay } from "./online-ui.mjs";
 import { initLearning } from "./learning-ui.mjs";
@@ -149,6 +150,7 @@ const authErrorText = (error) => ({
 function showAuthMessage(message, success = false) {
   const node = document.querySelector("#auth-message");
   if (!node) return;
+  playChessSound(success ? "confirm" : "error", { win: window });
   node.textContent = message;
   node.classList.toggle("success", success);
   node.hidden = false;
@@ -343,6 +345,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   if (!routeIds.has(window.location.hash.slice(1))) {
     history.replaceState(null, "", "#home");
   }
+  bindAudioUnlock(document);
   initializeMoreNavDialog();
   renderRoute();
   window.addEventListener("hashchange", navigate);

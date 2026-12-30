@@ -1,3 +1,4 @@
+import { playChessSound } from "./chess-audio.mjs";
 import { defaults, categories, readSettings, writeSettings, resetSetting, readNotices, writeNotices, relativeTime } from "./preferences.mjs";
 import { createBackup, parseBackup, restoreBackup } from "./local-backup.mjs";
 
@@ -5,6 +6,7 @@ export function initPreferences(doc, storage) {
   const root = doc.querySelector("#settings-module"), noticeRoot = doc.querySelector("#notifications-module");
   if (!root || root.dataset.ready) return;
   root.dataset.ready = "true";
+  const sound = kind => playChessSound(kind, { win: doc.defaultView });
   let settings = readSettings(storage), notices = readNotices(storage), filter = "all";
   const el = (tag, text = "", cls = "") => { const n = doc.createElement(tag); n.textContent = text; n.className = cls; return n; };
   const button = (text, fn) => { const n = el("button", text, "button button-secondary"); n.type = "button"; n.onclick = fn; return n; };
@@ -16,7 +18,7 @@ export function initPreferences(doc, storage) {
     doc.documentElement.style.setProperty("--user-font-scale", `${settings.fontScale}%`);
     doc.dispatchEvent(new doc.defaultView.CustomEvent("karo-preferences-changed", { detail: { ...settings } }));
   }
-  const save = () => { if (!writeSettings(storage, settings)) state.textContent = "Speichern fehlgeschlagen. Browser-Speicher nicht verfügbar."; else { state.textContent = "Einstellungen gespeichert."; apply(); } };
+  const save = () => { if (!writeSettings(storage, settings)) { state.textContent = "Speichern fehlgeschlagen. Browser-Speicher nicht verfügbar."; apply(); sound("error"); } else { state.textContent = "Einstellungen gespeichert."; apply(); } };
   const state = el("p"); state.setAttribute("role", "status"); state.setAttribute("aria-live", "polite");
   function renderSettings() {
     root.replaceChildren(el("h2", "Lokale Einstellungen"), el("p", "Diese Einstellungen werden nur in diesem Browser gespeichert. Datenschutzoptionen werden erst mit Kontosynchronisierung wirksam.", "muted"));
@@ -26,7 +28,7 @@ export function initPreferences(doc, storage) {
     const contrast = select([["normal","Normal"],["high","Hoch" ]], settings.contrast); contrast.setAttribute("aria-label", "Kontrast"); contrast.onchange = () => { settings.contrast = contrast.value; save(); };
     display.append(field("Schriftgröße", scale), field("Kontrast", contrast)); root.append(display);
     const board = el("section", "", "route-card analysis-panel"); board.append(el("h3", "Brett und Bedienung"));
-    for (const [key,label] of [["boardCoordinates","Brettkoordinaten"],["autoRotate","Brett nach jedem Zug drehen"],["sound","Zugton"]]) {
+    for (const [key,label] of [["boardCoordinates","Brettkoordinaten"],["autoRotate","Brett nach jedem Zug drehen"]]) {
       const checkbox = doc.createElement("input"); checkbox.type="checkbox"; checkbox.checked=settings[key]; checkbox.onchange=()=>{settings[key]=checkbox.checked;save();};
       board.append(field(label, checkbox));
     }
@@ -53,6 +55,26 @@ export function initPreferences(doc, storage) {
       el("p", "Während einer laufenden Partie bleibt der Coach still. Die Sprachausgabe ist nur in der nachgelagerten Partieanalyse aktiv.", "small muted"),
     );
     root.append(board);
+    const audio = el("section", "", "route-card analysis-panel");
+    const enabled = doc.createElement("input");
+    enabled.type = "checkbox"; enabled.checked = settings.sound;
+    enabled.onchange = () => { settings.sound = enabled.checked; save(); if (settings.sound) sound("confirm"); };
+    audio.append(el("h3", "Ton"), field("Alle Töne und Sprachausgabe", enabled));
+    for (const [key, label] of [["gameVolume", "Spiel, Training und Coach"], ["uiVolume", "Oberfläche und Hinweise"]]) {
+      const slider = doc.createElement("input"), value = el("span");
+      slider.type = "range"; slider.min = "0"; slider.max = "100"; slider.step = "1";
+      slider.value = String(settings[key]); slider.dataset.volume = key;
+      slider.setAttribute("aria-label", label);
+      const displayLevel = () => {
+        value.textContent = " " + slider.value + " %";
+        slider.setAttribute("aria-valuetext", value.textContent.trim());
+      };
+      displayLevel();
+      slider.oninput = () => { displayLevel(); settings[key] = Number(slider.value); save(); };
+      slider.onchange = () => sound(key === "uiVolume" ? "confirm" : "move");
+      const row = field(label, slider); row.append(value); audio.append(row);
+    }
+    root.append(audio);
     const access = el("section", "", "route-card analysis-panel"); access.append(el("h3", "Animationen und Barrierefreiheit"));
     const reduced = doc.createElement("input"); reduced.type="checkbox"; reduced.checked=settings.reducedMotion; reduced.onchange=()=>{settings.reducedMotion=reduced.checked;save();};
     access.append(field("Bewegung reduzieren", reduced), el("p", "Die Systemeinstellung für reduzierte Bewegung wird ebenfalls berücksichtigt.", "muted")); root.append(access);
@@ -70,14 +92,28 @@ export function initPreferences(doc, storage) {
     file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;try{const backup=parseBackup(await chosen.text());const keys=Object.keys(backup.data);if(!doc.defaultView.confirm(`Backup vom ${new Date(backup.createdAt).toLocaleString()} mit ${keys.length} Datengruppen wiederherstellen? Vorhandene Datengruppen werden nicht überschrieben.`)){backupStatus.textContent="Wiederherstellung abgebrochen.";return;}const result=restoreBackup(storage,backup);backupStatus.textContent=result.conflicts.length?`Nicht importiert: Bereits vorhandene Daten (${result.conflicts.join(", ")}). Es wurde nichts geändert.`:`${result.restored.length} Datengruppen wiederhergestellt. Bitte die Seite neu laden.`;}catch(error){backupStatus.textContent=`Import fehlgeschlagen: ${error.message}`;}finally{file.value="";}};
     dataPanel.append(field("Backup-Datei wiederherstellen",file),backupStatus);root.append(dataPanel);
     const reset=el("section","","route-card analysis-panel"); reset.append(el("h3","Standardeinstellungen"));
-    const settingLabels = { fontScale: "Schriftgröße", contrast: "Kontrast", reducedMotion: "Bewegung reduzieren", sound: "Zugton", boardCoordinates: "Brettkoordinaten", autoRotate: "Brett drehen", liveMoveBadges: "Live-Zugbewertungen", coachVoice: "Karo-Coach-Stimme", coachAutoSpeak: "Coach automatisch vorlesen", visibility: "Sichtbarkeit", presence: "Anwesenheit", notifications: "Benachrichtigungen" };
+    const settingLabels = { fontScale: "Schriftgröße", contrast: "Kontrast", reducedMotion: "Bewegung reduzieren", sound: "Alle Töne", gameVolume: "Spiellautstärke", uiVolume: "Oberflächenlautstärke", boardCoordinates: "Brettkoordinaten", autoRotate: "Brett drehen", liveMoveBadges: "Live-Zugbewertungen", coachVoice: "Karo-Coach-Stimme", coachAutoSpeak: "Coach automatisch vorlesen", visibility: "Sichtbarkeit", presence: "Anwesenheit", notifications: "Benachrichtigungen" };
     const key=select(Object.keys(defaults).map((k)=>[k, settingLabels[k] ?? k]),"fontScale");
     reset.append(field("Einstellung auswählen",key),button("Auswahl zurücksetzen",()=>{settings=resetSetting(storage,settings,key.value);save();renderSettings();}),button("Alle lokalen Einstellungen zurücksetzen",()=>{settings=JSON.parse(JSON.stringify(defaults));save();renderSettings();}));root.append(reset);
   }
-  let serverNotices = [], serverState = "loading";
+  let serverNotices = [], serverState = "loading", inboxVersion = 0;
   async function loadServerNotices() {
-    try { const response=await fetch("/api/v1/notifications",{credentials:"same-origin"}); if(response.status===401){serverState="signed-out";serverNotices=[];}else if(!response.ok)throw new Error();else{const payload=await response.json();serverNotices=Array.isArray(payload.notifications)?payload.notifications:[];serverState="ready";} }
-    catch { serverState="error";serverNotices=[]; }
+    const version = ++inboxVersion;
+    const seen = new Set(serverNotices.map(n => n.id));
+    const hadInbox = serverState === "ready";
+    try {
+      const response = await fetch("/api/v1/notifications", { credentials: "same-origin" });
+      const payload = response.ok ? await response.json() : null;
+      if (version !== inboxVersion) return;
+      if (response.status !== 401 && !response.ok) throw new Error();
+      serverNotices = Array.isArray(payload?.notifications) ? payload.notifications : [];
+      serverState = response.status === 401 ? "signed-out" : "ready";
+    } catch {
+      if (version !== inboxVersion) return;
+      serverState = "error";
+      serverNotices = [];
+    }
+    if (hadInbox && settings.notifications.social && serverNotices.some(n => !n.readAt && !seen.has(n.id))) sound("notification");
     renderNotices();
   }
   function renderNotices(announcement = "") {
@@ -105,5 +141,20 @@ export function initPreferences(doc, storage) {
     }
     noticeRoot.append(status);
   }
+  doc.addEventListener("karo-preferences-changed", ({ detail }) => {
+    if (settings.sound === detail.sound) return;
+    settings.sound = detail.sound;
+    renderSettings();
+  });
+  doc.addEventListener("karo-auth-state", ({ detail }) => {
+    ++inboxVersion;
+    serverNotices = [];
+    serverState = detail ? "loading" : "signed-out";
+    renderNotices();
+    if (detail) void loadServerNotices();
+  });
+  doc.defaultView.addEventListener("hashchange", () => {
+    if (doc.defaultView.location.hash === "#settings" && serverState !== "loading") void loadServerNotices();
+  });
   renderSettings();renderNotices();apply();loadServerNotices();
 }

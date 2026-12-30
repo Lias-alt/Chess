@@ -1,3 +1,6 @@
+import { mateLines } from "./puzzle-lines.mjs";
+
+const queenMate = "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1";
 const move = (id, prompt, solution, explanation, hints = [], fen = "start") => ({ id, type: "move", prompt, solutions: Array.isArray(solution[0]) ? solution : [solution], explanation, hints, fen });
 const explain = (id, title, body, example) => ({ id, type: "explain", title, body, example });
 const lesson = (id, title, topic, level, description, steps) => ({ id, title, topic, level, description, steps });
@@ -20,7 +23,7 @@ export const courses = [
     lesson("forks", "Gabel und Doppelangriff", "Gabel", "Fortgeschritten", "Ein Zug greift zwei oder mehr Ziele gleichzeitig an.", [
       explain("fork-idea", "Zwei Ziele, eine Figur", "Bei einer Gabel bedroht eine Figur mehrere Ziele. Springer eignen sich gut, weil sie nicht blockiert werden können. Eine Gabel funktioniert nur, wenn der Gegner nicht alle bedrohten Ziele gleichzeitig retten kann.", "Suche nach einem Schachgebot, das zugleich Dame oder Turm angreift."),
       move("knight-fork", "Setze den schwarzen König mit Schach und greife gleichzeitig die Dame an.", ["Nc7+"], "Der Springer auf c7 greift den König auf e8 und die Dame auf d5 an: eine Gabel.", ["Der Springer steht auf e6.", "Ein Springerzug kann gleichzeitig König und Dame angreifen."], "4k3/8/4N3/3q4/8/8/8/K7 w - - 0 1"),
-      move("queen-double", "Finde den Zug, der den gegnerischen König mattsetzt.", ["Qg7#"], "Matt ist die stärkste Form des Doppelangriffs: Der König steht im Schach und kann nicht entkommen.", ["Die weiße Dame steht auf f7.", "Das Feld g7 ist durch den weißen König gedeckt."], "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1")
+      move("queen-double", "Finde den Zug, der den gegnerischen König mattsetzt.", mateLines[queenMate], "Die Dame gibt Schach. Der König versperrt die Fluchtfelder und schützt die Dame bei einem Matt aus der Nähe.", ["Die weiße Dame steht auf f7.", "Das Feld g7 ist durch den weißen König gedeckt."], queenMate)
     ]),
     lesson("pins-and-skewers", "Fesselung und Spieß", "Linienangriffe", "Fortgeschritten", "Nutze Linienfiguren, wenn hinter einer Figur ein wertvolleres Ziel steht.", [
       explain("pin-skewer", "Fesselung oder Spieß?", "Bei einer Fesselung kann eine Figur nicht sinnvoll wegziehen, weil dahinter ein wichtigeres Ziel steht. Beim Spieß wird zuerst das wertvollere Ziel angegriffen; weicht es aus, fällt das dahinterstehende Ziel.", "Linien prüfen: König, Dame, Turm und Läufer können eine Fesselung oder einen Spieß erzeugen."),
@@ -29,7 +32,7 @@ export const courses = [
     ]),
     lesson("defense-counterattack", "Verteidigen und Gegenangriff", "Verteidigung", "Fortgeschritten", "Beantworte direkte Drohungen zuerst und suche danach nach Gegenspiel.", [
       explain("defense-checklist", "Drohung zuerst prüfen", "Bei Schach bleiben nur legale Antworten: den Angreifer schlagen, die Linie blockieren oder den König wegziehen. Bei anderen Drohungen vergleiche Verteidigen, Tauschen und eine stärkere Gegenwirkung. Ein Gegenangriff ist nur gut, wenn die gegnerische Drohung dadurch tatsächlich entschärft wird.", "Nach jedem Zug des Gegners: Was droht konkret? Welche Antwort ist legal und lässt meine Figuren aktiv?"),
-      move("escape-rook-check", "Entziehe dich dem Turmschach mit einem sicheren Königszug.", [["Kd8"], ["Kf8"]], "Beide Züge verlassen die offene e-Linie und beenden das Schach.", ["Der Turm greift die e-Linie entlang an.", "Ziehe den König auf eine nicht angegriffene Nachbarlinie."], "4k3/8/8/8/8/8/8/4R1K1 b - - 0 1")
+      move("escape-rook-check", "Entziehe dich dem Turmschach mit einem sicheren Königszug.", [["Kd8"], ["Kf8"], ["Kd7"], ["Kf7"]], "Alle vier Königszüge verlassen die offene e-Linie und beenden das Schach.", ["Der Turm greift die e-Linie entlang an.", "Ziehe den König auf eine nicht angegriffene Nachbarlinie."], "4k3/8/8/8/8/8/8/4R1K1 b - - 0 1")
     ])
   ])] },
   { id: "strategy", title: "Strategie und gute Pläne", category: "Strategie", level: "Fortgeschritten", description: "Verbinde Entwicklung, Zentrum und Königssicherheit zu einem verständlichen Plan.", goals: ["Figuren aktiv entwickeln", "Zentrum und offene Linien nutzen", "Schwache Felder und Bauernstrukturen erkennen"], chapters: [chapter("planning", "Stellungsgefühl", [
@@ -61,13 +64,17 @@ export const courses = [
     ]),
     lesson("elementary-mates", "Elementare Mattführung", "Mattsetzen", "Anfänger", "Führe Dame und König zusammen, statt den gegnerischen König allein mit der Dame zu jagen.", [
       explain("mate-coordination", "Dame und König koordinieren", "Mit Dame und König gegen den alleinigen König wird der gegnerische König an den Rand gedrängt. Die eigene Dame kontrolliert Fluchtfelder, während der König näherkommt und die Dame deckt. Achte darauf, keinen Pattzug zu spielen.", "Vor dem Mattzug kontrolliere alle Fluchtfelder und prüfe, ob der König gedeckt ist."),
-      move("queen-mate", "Setze den schwarzen König mit Dame und König matt.", ["Qg7#"], "Die Dame gibt Matt; der weiße König deckt g7 und nimmt dem schwarzen König das Fluchtfeld.", ["Die Dame steht auf f7.", "Das Feld g7 ist durch den weißen König gedeckt."], "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1")
+      move("queen-mate", "Setze den schwarzen König mit Dame und König matt.", mateLines[queenMate], "Die Dame kann auf der achten Reihe oder direkt neben dem König mattsetzen. Der weiße König deckt g7 und h7.", ["Die Dame steht auf f7.", "Das Feld g7 ist durch den weißen König gedeckt."], queenMate)
     ])
   ])] },
   { id: "openings", title: "Eröffnungen mit Ideen", category: "Eröffnungen", level: "Anfänger", description: "Lerne typische Pläne ausgewählter Eröffnungen statt langer Zuglisten auswendig.", goals: ["Entwicklungspläne erkennen", "Typische Eröffnungsfehler vermeiden", "Italienisch und Sizilianisch einordnen"], chapters: [chapter("opening-ideas", "Prinzipien und Beispielaufstellungen", [
     lesson("italian-game", "Italienische Partie", "Eröffnung", "Anfänger", "Entwickle Figuren auf aktive Felder und richte den Läufer auf f7.", [
       explain("italian-plan", "Idee der Italienischen Partie", "Nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 entwickelt Weiß den Läufer aktiv und übt Druck auf f7 aus. Beide Seiten können danach rochieren und um das Zentrum kämpfen. Das ist ein Beispielplan, keine erzwungene Gewinnvariante.", "Vervollständige eine natürliche Entwicklungsfolge und rochiere anschließend, wenn es sicher ist."),
-      move("italian-sequence", "Spiele eine kurze, legale Beispielentwicklung für beide Seiten.", ["e4", "e5", "Nf3", "Nc6", "Bc4"], "Die Züge entwickeln Springer und Läufer und besetzen das Zentrum.", ["Beginne mit einem zentralen Bauernzug.", "Springer f3 greift den Bauern e5 an."]),
+      move("italian-sequence", "Erreiche in fünf Halbzügen die italienische Stellung mit Weiß auf e4, f3 (Springer), c4 (Läufer) und Schwarz auf e5, c6 (Springer).", [
+        ["e4", "e5", "Nf3", "Nc6", "Bc4"], ["e4", "Nc6", "Nf3", "e5", "Bc4"],
+        ["e4", "e5", "Bc4", "Nc6", "Nf3"], ["e4", "Nc6", "Bc4", "e5", "Nf3"],
+        ["Nf3", "e5", "e4", "Nc6", "Bc4"], ["Nf3", "Nc6", "e4", "e5", "Bc4"]
+      ], "Die Züge entwickeln Springer und Läufer und besetzen das Zentrum.", ["Ziehe den e-Bauern vor dem Läufer.", "Springer f3 greift den Bauern e5 an."]),
       explain("opening-mistakes", "Typische frühe Fehler", "Zu viele Bauernzüge, frühe Damenausflüge und unnötige Wiederholungszüge kosten Entwicklung. Prüfe vor jedem Zug, ob eine gegnerische Drohung besteht und ob deine Figuren noch auf den Grundreihen stehen.", "Eine Drohung zu beantworten ist wichtiger als ein allgemeiner Entwicklungsplan.")
     ]),
     lesson("sicilian-idea", "Sizilianisch: asymmetrisches Zentrum", "Eröffnung", "Fortgeschritten", "Die Sizilianische Verteidigung beantwortet 1.e4 mit einem Flankenbauernzug.", [

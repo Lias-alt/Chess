@@ -1,62 +1,90 @@
-/**
- * Synthesized Web Audio API wooden chess sound engine (offline, zero external assets).
- * Includes explicit user-gesture unlock and master gain + soft compressor for crisp, audible playback.
- */
+import { readSettings } from "./preferences.mjs";
 
-let sharedCtx = null;
-let masterGain = null;
-let unlockBound = false;
+// A single output per window. No context or queued sound before a gesture.
+const players = new WeakMap();
+const uiEvents = new Set(["button", "menuOpen", "menuClose", "notification", "confirm", "error"]);
+const tones = {
+  invalid: [240, 175], opponent: [346], connected: [395, 593],
+  win: [392, 494, 587], loss: [392, 330, 247], timeout: [330, 220],
+  correct: [525, 660], wrong: [294, 233], hint: [740, 659],
+  solved: [440, 554, 660], taskComplete: [490, 735], taskStart: [440],
+  progress: [349, 440, 523, 698], button: [355], menuOpen: [370, 466],
+  menuClose: [466, 370], notification: [622, 830], confirm: [494, 622], error: [277, 208]
+};
 
-function ensureAudioNodes(win = globalThis) {
-  const Ctor = win?.AudioContext ?? win?.webkitAudioContext;
-  if (!Ctor) return null;
-  if (!sharedCtx || sharedCtx.state === "closed") {
-    sharedCtx = new Ctor();
-    masterGain = sharedCtx.createGain();
-    masterGain.gain.value = 0.92;
-    if (typeof sharedCtx.createDynamicsCompressor === "function") {
-      const comp = sharedCtx.createDynamicsCompressor();
-      comp.threshold.value = -10;
-      comp.knee.value = 18;
-      comp.ratio.value = 4;
-      comp.attack.value = 0.003;
-      comp.release.value = 0.12;
-      masterGain.connect(comp);
-      comp.connect(sharedCtx.destination);
-    } else {
-      masterGain.connect(sharedCtx.destination);
-    }
-  }
-  return { ctx: sharedCtx, out: masterGain || sharedCtx.destination };
+export function soundVolume(win, group = "game") {
+  const player = players.get(win);
+  const prefs = player?.prefs;
+  if (!player?.activated || !prefs?.sound) return 0;
+  return (group === "ui" ? prefs.uiVolume : prefs.gameVolume) / 100;
 }
 
-/** Call inside user gestures (or bind once automatically) so Chrome/Safari/iOS unlock Web Audio immediately. */
-export function unlockChessAudio(win = globalThis) {
-  try {
-    const nodes = ensureAudioNodes(win);
-    if (!nodes) return;
-    const { ctx } = nodes;
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
-    }
-    // Silent 1-sample buffer unlocks iOS Safari audio output reliably
-    const buf = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    src.start(0);
-  } catch { /* ignore */ }
+function silence(player) {
+  player.active?.gain.disconnect();
+  player.active = null;
 }
 
-/** Automatically bind one-time audio unlock listeners to the document. */
 export function bindAudioUnlock(doc = globalThis.document) {
-  if (!doc || unlockBound) return;
-  unlockBound = true;
-  const win = doc.defaultView || globalThis;
-  const onGesture = () => unlockChessAudio(win);
-  doc.addEventListener("pointerdown", onGesture, { passive: true, capture: true });
-  doc.addEventListener("touchstart", onGesture, { passive: true, capture: true });
-  doc.addEventListener("keydown", onGesture, { passive: true, capture: true });
+  const win = doc?.defaultView;
+  if (!win || players.has(win)) return;
+  let storage;
+  try { storage = win.localStorage; } catch { /* use defaults */ }
+  const player = { prefs: readSettings(storage), ctx: null, active: null };
+  players.set(win, player);
+  const gesture = event => {
+    if (!event.isTrusted || event.repeat) return;
+    player.activated = true;
+    if (!player.prefs.sound) return;
+    try {
+      if (!player.ctx || player.ctx.state === "closed") {
+        const Audio = win.AudioContext ?? win.webkitAudioContext;
+        if (!Audio) return;
+        player.ctx = new Audio();
+      }
+      if (player.ctx.state !== "running") player.ctx.resume().catch(() => {});
+    } catch { /* Sound is optional. */ }
+  };
+  for (const type of ["pointerdown", "touchend", "keydown", "click"]) {
+    doc.addEventListener(type, gesture, { capture: true, passive: true });
+  }
+  doc.addEventListener("karo-preferences-changed", event => {
+    player.prefs = event.detail;
+    if (player.active) {
+      const level = soundVolume(win, player.active.group);
+      if (!level) silence(player);
+      else player.active.gain.gain.value = level;
+    }
+  });
+  const cue = kind => playChessSound(kind, { win });
+  doc.addEventListener("click", event => {
+    if (event.target.closest?.(".mobile-nav a, .sidebar .nav-item")) cue("button");
+  });
+  doc.addEventListener("toggle", event => {
+    if (event.target.matches?.("dialog,details")) cue(event.target.open ? "menuOpen" : "menuClose");
+  }, true);
+  doc.addEventListener("visibilitychange", () => { if (doc.hidden) silence(player); });
+  win.addEventListener("pagehide", () => silence(player));
+}
+
+export function resultSound(result, color) {
+  if (result.reason === "aborted") return "gameEnd";
+  if (!result.winner && result.reason !== "timeout") return "gameDraw";
+  const outcome = !result.winner ? "gameDraw" : !color ? "gameEnd" : result.winner === color ? "win" : "loss";
+  if (result.reason === "checkmate" || result.reason === "timeout") return result.reason + "-" + outcome;
+  return outcome;
+}
+
+export function onlineCue(previous, next) {
+  if (!previous || previous.gameId !== next.gameId) {
+    return !next.result && !next.moves.length ? "gameStart" : null;
+  }
+  if (next.sequence < previous.sequence || previous.result) return null;
+  if (next.sequence > previous.sequence) {
+    if (next.result) return resultSound(next.result, next.yourColor);
+    if (next.moves.length > previous.moves.length) return "board";
+  }
+  const opponent = next.yourColor === "w" ? "b" : "w";
+  return next.connected?.[opponent] && !previous.connected?.[opponent] ? "connected" : null;
 }
 
 /** Pure helper determining which sound cue belongs to a move/status transition. */
@@ -67,11 +95,12 @@ export function classifyMoveSound(move, status = null) {
     }
     return "gameDraw";
   }
-  if (status?.reason === "check") return "check";
+  if (move?.san?.endsWith("#")) return "checkmate-gameEnd";
+  if (status?.reason === "check" || move?.san?.endsWith("+")) return "check";
   if (!move) return "move";
-  if (move.promotion) return "promote";
+  if (move.promotion || move.san?.includes("=")) return "promote";
   if (move.san && (move.san.includes("O-O") || move.san.includes("0-0"))) return "castle";
-  if (move.captured) return "capture";
+  if (move.captured || move.san?.includes("x")) return "capture";
   return "move";
 }
 
@@ -130,8 +159,23 @@ function playTone(ctx, out, startAt, freq, peak = 0.24, dur = 0.22, type = "tria
   osc.stop(startAt + dur + 0.02);
 }
 
-function scheduleSound(ctx, out, kind) {
+function scheduleSound(ctx, out, kind, opponentTurn) {
   const now = ctx.currentTime + 0.005;
+  // Composite cues have a single envelope and are never queued as separate events.
+  if (opponentTurn) playTone(ctx, out, now + 0.105, tones.opponent[0], 0.075, 0.1, "sine");
+  if (kind.startsWith("checkmate-") || kind.startsWith("timeout-")) {
+    const [reason, outcome] = kind.split("-");
+    if (reason === "checkmate") playWoodClick(ctx, out, now, 132, 0.54, 0.13);
+    else playTone(ctx, out, now, 230, 0.19, 0.14);
+    kind = outcome;
+  }
+  if (Object.hasOwn(tones, kind)) {
+    const ui = uiEvents.has(kind);
+    tones[kind].forEach((freq, i) => playTone(ctx, out, now + (ui ? 0.055 : 0.085) * i +
+      (["win", "loss"].includes(kind) ? 0.1 : 0), freq, ui ? 0.14 : 0.19,
+      kind === "button" ? 0.055 : ui ? 0.11 : 0.18, "sine"));
+    return;
+  }
   switch (kind) {
     case "capture":
       playWoodClick(ctx, out, now, 155, 0.78, 0.115);
@@ -175,16 +219,29 @@ function scheduleSound(ctx, out, kind) {
   }
 }
 
-export function playChessSound(kind = "move", { enabled = true, win = globalThis } = {}) {
-  if (!enabled) return;
+export function playChessSound(kind = "move", { enabled = true, win = globalThis, opponentTurn = false } = {}) {
+  const player = players.get(win);
+  const ctx = player?.ctx;
+  const group = uiEvents.has(kind) ? "ui" : "game";
+  const level = soundVolume(win, group);
+  if (!enabled || !level || !ctx || ctx.state === "closed" || win.document?.hidden) return false;
+  const prev = player.active;
+  const elapsed = ctx.currentTime - (prev?.at ?? -1);
+  if (prev?.kind === kind && elapsed < (kind === "notification" ? 1 : 0.12)) return false;
+  if (prev?.group === "game" && group === "ui" && elapsed < 0.4) return false;
+  if (kind === "taskStart" && elapsed < 0.35) return false;
   try {
-    const nodes = ensureAudioNodes(win);
-    if (!nodes) return;
-    const { ctx, out } = nodes;
-    if (ctx.state === "suspended") {
-      ctx.resume().then(() => scheduleSound(ctx, out, kind)).catch(() => {});
-    } else {
-      scheduleSound(ctx, out, kind);
-    }
-  } catch { /* ignore blocked audio contexts */ }
+    silence(player);
+    const gain = ctx.createGain();
+    gain.gain.value = level;
+    gain.connect(ctx.destination);
+    const cue = { kind, at: ctx.currentTime, gain, group };
+    player.active = cue;
+    const play = () => {
+      if (player.active === cue && ctx.state === "running") scheduleSound(ctx, gain, kind, opponentTurn);
+    };
+    if (ctx.state === "running") play();
+    else ctx.resume().then(play).catch(() => {});
+    return true;
+  } catch { return false; }
 }

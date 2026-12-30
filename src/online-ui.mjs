@@ -7,7 +7,7 @@ import { readSettings, writeSettings } from "./preferences.mjs";
 import { AnalysisEngine } from "./analysis-engine.mjs";
 import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
-import { playChessSound, classifyMoveSound, unlockChessAudio, bindAudioUnlock } from "./chess-audio.mjs";
+import { playChessSound, classifyMoveSound, onlineCue, bindAudioUnlock } from "./chess-audio.mjs";
 import { computeSquareFx, computePremoveTargets, renderBoardFxLayer, formatClockMs } from "./chess-board-fx.mjs";
 
 const PIECE_NAMES = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
@@ -88,8 +88,9 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   let onlineEvalEngine = null;
   let onlineLiveReviews = new Map();
   let onlineEvalSeq = 0;
-  let lastPlayedOnlineGameId = null;
-  let lastPlayedOnlineSeq = -1;
+  let lastSoundSnapshot = null;
+  let warnedGame = null;
+  let knownChallenges = null;
   let onlinePrefs = (() => { try { return readSettings(win.localStorage); } catch { return readSettings(null); } })();
   const showOnlineLiveBadges = () => onlinePrefs?.liveMoveBadges === "always";
 
@@ -249,6 +250,11 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   function updateClockDom() {
     if (!snapshot || !onlineClockEls.w || !onlineClockEls.b) return;
     const clocks = currentClocks();
+    if (!paused && !snapshot.result && snapshot.turn === snapshot.yourColor && warnedGame !== snapshot.gameId
+      && clocks[snapshot.turn] > 0 && clocks[snapshot.turn] < 10000 && connectionState === "open") {
+      warnedGame = snapshot.gameId;
+      playChessSound("lowTime", { win });
+    }
     onlineClockEls.w.textContent = `Weiß (${snapshot.white?.label ?? "Weiß"}): ${formatClockMs(clocks.w)}`;
     onlineClockEls.b.textContent = `Schwarz (${snapshot.black?.label ?? "Schwarz"}): ${formatClockMs(clocks.b)}`;
   }
@@ -329,27 +335,16 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       if (msg.type === "snapshot") {
         const sameGame = snapshot?.gameId === msg.gameId;
         const prevLen = sameGame ? (snapshot?.moves?.length ?? 0) : -1;
-        const prevResult = sameGame ? snapshot?.result : null;
-        const prevSeq = lastPlayedOnlineGameId === msg.gameId ? lastPlayedOnlineSeq : -1;
+        const cue = onlineCue(lastSoundSnapshot, msg);
         snapshot = msg;
         snapshotReceivedAt = Date.now();
         selectedSquare = null;
-        if (prevSeq >= 0 && msg.sequence > prevSeq) {
-          if (msg.result && !prevResult) {
-            playChessSound(classifyMoveSound(null, { ended: true, reason: msg.result.reason }), { enabled: onlinePrefs.sound, win });
-          } else if (prevLen >= 0 && msg.moves?.length > prevLen) {
-            try {
-              const r = new StandardGame(msg.initialFen);
-              let lastMv = null;
-              for (const mv of msg.moves) lastMv = r.move(mv);
-              playChessSound(classifyMoveSound(lastMv, r.status()), { enabled: onlinePrefs.sound, win });
-            } catch {
-              playChessSound("move", { enabled: onlinePrefs.sound, win });
-            }
-          }
-        }
-        lastPlayedOnlineGameId = msg.gameId;
-        lastPlayedOnlineSeq = msg.sequence;
+        if (cue === "board") {
+          // SAN comes from the authoritative room. No second replay for audio.
+          const san = msg.events?.findLast(event => event.type === "move")?.san;
+          playChessSound(classifyMoveSound({ san }), { win, opponentTurn: msg.turn !== msg.yourColor });
+        } else if (cue) playChessSound(cue, { win });
+        if (lastSoundSnapshot?.gameId !== msg.gameId || msg.sequence >= lastSoundSnapshot.sequence) lastSoundSnapshot = msg;
         render();
         // Auto-execute queued online premove if it is now our turn and the move is strictly legal
         if (onlinePremove && !msg.result && msg.turn === msg.yourColor) {
@@ -378,6 +373,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         return;
       }
       if (msg.type === "error") {
+        playChessSound(msg.code === "illegal_move" ? "invalid" : "error", { win });
         statusNotice = errorText(msg.code);
         render();
       }
@@ -438,6 +434,10 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         incoming: Array.isArray(challengeData.incoming) ? challengeData.incoming : [],
         outgoing: Array.isArray(challengeData.outgoing) ? challengeData.outgoing : [],
       };
+      if (knownChallenges && onlinePrefs.notifications.game && challenges.incoming.some(c => !knownChallenges.has(c.id))) {
+        playChessSound("notification", { win });
+      }
+      knownChallenges = new Set(challenges.incoming.map(c => c.id));
       games = Array.isArray(gamesData.games) ? gamesData.games : [];
     } catch (error) {
       if (error.status === 401) {
@@ -495,7 +495,6 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         if (!isLive || snapshot.result) return false;
         const isOppTurn = snapshot.turn !== snapshot.yourColor;
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
-          unlockChessAudio(win);
           if (isOppTurn) {
             if (onlinePremoveSelect && event.squareFrom && computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor).includes(event.squareFrom)) {
               onlinePremove = { from: onlinePremoveSelect, to: event.squareFrom, promotion: "q" };
@@ -545,6 +544,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           const candidates = rules.moves(event.squareFrom).filter((m) => m.to === event.squareTo);
           if (!candidates.length) {
             if (event.squareFrom === event.squareTo) return false;
+            playChessSound("invalid", { win });
             statusNotice = "Dieser Zug ist nicht legal.";
             render();
             return false;
@@ -1155,6 +1155,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       closePresence();
       activeGameId = null;
       snapshot = null;
+      lastSoundSnapshot = knownChallenges = warnedGame = null;
       challenges = { incoming: [], outgoing: [] };
       games = [];
       socialFriends = [];

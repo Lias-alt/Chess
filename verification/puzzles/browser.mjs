@@ -53,22 +53,75 @@ try {
   };
   for (let i = 0; i < 100 && !await evaluate('Boolean(document.querySelector("#move-from option"))'); i++) await delay(100);
   assert.ok(await evaluate('Boolean(document.querySelector("#local-board svg"))'), "SVG board rendered");
+  const click = label => evaluate(`Array.from(document.querySelectorAll('#puzzle-module button')).find(b => b.textContent === ${JSON.stringify(label)}).click()`);
+  const answer = san => evaluate(`(() => {const f=document.querySelector('#puzzle-module .learning-move-form'); f.querySelector('select').value=${JSON.stringify(san)}; f.requestSubmit();})()`);
+  const puzzleText = () => evaluate("document.querySelector('#puzzle-module').textContent");
+  // Count starts on native Web Audio nodes without changing autoplay policy.
+  await evaluate(`window.audioStarts = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function(...args) { window.audioStarts++; return start.apply(this,args); }; true`);
   for (const [width, height] of [[1280,900],[390,844]]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
-    await evaluate(`location.hash='#puzzles'`); await delay(250);
-    assert.match(await evaluate(`document.querySelector('#puzzle-module').textContent`), /Tagesrätsel/);
-    await evaluate(`document.querySelector('#puzzle-module button').click()`); await delay(150);
-    const layout=await evaluate(`({scroll:document.documentElement.scrollWidth, viewport:innerWidth, width:document.querySelector('.learning-board').getBoundingClientRect().width})`);
+    await evaluate("location.hash='#puzzles'"); await delay(250);
+    assert.match(await puzzleText(), /Tagesrätsel/);
+    await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab',windowsVirtualKeyCode:9});
+    await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab',windowsVirtualKeyCode:9});
+    await evaluate("document.querySelector('#puzzle-module .karo-path-daily-btn').click()"); await delay(150);
+    const layout=await evaluate(`({scroll:document.documentElement.scrollWidth, viewport:innerWidth, width:document.querySelector('#puzzle-module .learning-board').getBoundingClientRect().width})`);
     assert.ok(layout.width>200 && layout.scroll<=layout.viewport+1,JSON.stringify(layout));
-    await evaluate(`document.querySelectorAll('#puzzle-module button')[3].click()`);
-    assert.match(await evaluate(`document.querySelector('#puzzle-module').textContent`), /Lösung aufgedeckt/);
-    await evaluate(`document.querySelector('#puzzle-module button').click()`);
-    await evaluate(`(() => {const s=document.querySelector('.puzzle-filter');s.value='solved';s.dispatchEvent(new Event('change'));})()`);
-    await evaluate(`(() => {const s=document.querySelector('.puzzle-filter');s.value='all';s.dispatchEvent(new Event('change'));})()`);
-    await evaluate(`Array.from(document.querySelectorAll('#puzzle-module button')).find(b=>b.textContent==='Rätsel öffnen').click()`);
-    await evaluate(`(() => {const f=document.querySelector('.learning-move-form'); f.querySelector('select').value='Qf8#'; f.requestSubmit();})()`);
-    assert.match(await evaluate(`document.querySelector('#puzzle-module').textContent`), /Rätsel gelöst/);
-    await evaluate(`document.querySelector('#puzzle-module button').click()`);
-    console.log(`Rätsel ${width}×${height}: Brett, Layout, Lösung und Filter geprüft`);
+    await click("Hinweis aufdecken");
+    await click("Lösung anzeigen");
+    assert.match(await puzzleText(), /Lösung aufgedeckt/);
+    await click("Alle Rätsel");
+    for (const filter of ["solved","all"]) {
+      await evaluate(`(() => {const s=document.querySelector('.puzzle-filter');s.value='${filter}';s.dispatchEvent(new Event('change'));})()`);
+    }
+    await click("Rätsel öffnen");
+    await answer("Qg8+");
+    assert.match(await puzzleText(), /Versuche es erneut/);
+    const before = await evaluate("audioStarts");
+    await answer("Qe8#");
+    assert.match(await puzzleText(), /Rätsel gelöst!Qe8#/);
+    assert.ok(await evaluate("audioStarts") > before, "solution makes sound");
+    await click("Alle Rätsel");
+    await evaluate("document.querySelectorAll('#puzzle-module article:has(h4) button')[1].click()");
+    await answer("Kg6+");
+    await click("Hinweis aufdecken");
+    assert.match(await puzzleText(), /Eine Fortsetzung ist Qb8#/);
+    await answer("Qe8#");
+    assert.match(await puzzleText(), /Kg6\+  Kg8  Qe8#/);
+    await click("← Zum Pfad");
+    await evaluate("location.hash='#settings'"); await delay(200);
+    assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "settings reflow");
+    await evaluate(`for (const el of document.querySelectorAll('[data-volume]')) {
+      el.value = el.dataset.volume === 'gameVolume' ? '51' : '23';
+      el.dispatchEvent(new Event('input'));
+    }`);
+    const prefs = await evaluate("JSON.parse(localStorage.getItem('karo.preferences.v1'))");
+    assert.equal(prefs.gameVolume,51);
+    assert.equal(prefs.uiVolume,23);
+    const toggle = () => evaluate("Array.from(document.querySelectorAll('#settings-module label')).find(l => l.textContent.includes('Alle Töne')).querySelector('input').click()");
+    await toggle();
+    const muted = await evaluate("audioStarts");
+    await evaluate("location.hash='#puzzles'"); await delay(180);
+    await evaluate("document.querySelector('#puzzle-module .karo-path-daily-btn').click()");
+    await click("Hinweis aufdecken");
+    assert.equal(await evaluate("audioStarts"), muted);
+    await click("← Zum Pfad");
+    await evaluate("location.hash='#settings'"); await delay(100);
+    await toggle();
+    await evaluate("location.hash='#learn'"); await delay(200);
+    await evaluate("document.querySelector('#learning-module .karo-path-list-btn').click()");
+    await evaluate("Array.from(document.querySelectorAll('#learning-module article')).find(c=>c.textContent.includes('Taktik:')).querySelector('button').click()");
+    await evaluate("document.querySelector('#learning-module .learning-course-grid button').click()");
+    await evaluate("Array.from(document.querySelectorAll('#learning-module button')).find(b => b.textContent === 'Weiter').click()");
+    const lessonStart = await evaluate("audioStarts");
+    for (const move of ["Nc7+", "Qh7#"]) {
+      await evaluate(`(() => {const f=document.querySelector('#learning-module .learning-move-form'); f.querySelector('select').value=${JSON.stringify(move)}; f.requestSubmit();})()`);
+    }
+    assert.match(await evaluate("document.querySelector('#learning-module').textContent"),/Lektion abgeschlossen/);
+    assert.ok(await evaluate("audioStarts") > lessonStart, "training feedback");
+    await evaluate("document.querySelector('#learning-module .karo-ex-nav button').click()");
+    console.log("Rätsel, Varianten, Sound, Lernen und Einstellungen geprüft", width, height);
   }
 } finally { socket?.close(); browser.kill(); server.close(); await delay(500); await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200}); }

@@ -20,6 +20,7 @@ import {
   updateEvalBar,
   renderEvalGraph,
 } from "./board-overlays.mjs";
+import { playChessSound, classifyMoveSound } from "./chess-audio.mjs";
 import { readSettings } from "./preferences.mjs";
 import { createCoachBubble, syncCoachBubbleSpeaking, sharedCoachSpeaker } from "./coach-voice.mjs";
 
@@ -199,8 +200,13 @@ export function initAnalysis(doc) {
   };
 
   const move = (m) => {
-    if (!tree.move(m)) message = "Dieser Zug ist nicht legal.";
-    else { clearEngineState(); message = ""; activeAiMoveExplain = null; }
+    if (!tree.move(m)) {
+      message = "Dieser Zug ist nicht legal.";
+      playChessSound("invalid", { win: doc.defaultView });
+    } else {
+      playChessSound(classifyMoveSound({ san: tree.current.san }), { win: doc.defaultView });
+      clearEngineState(); message = ""; activeAiMoveExplain = null;
+    }
     render();
   };
 
@@ -587,6 +593,7 @@ export function initAnalysis(doc) {
           if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {
             const candidate = tree.game().moves(event.squareFrom).find((m) => m.to === event.squareTo && (!m.promotion || m.promotion === "q"));
             if (candidate) queueMicrotask(() => move(candidate.san));
+            else if (event.squareFrom !== event.squareTo) playChessSound("invalid", { win: doc.defaultView });
             return false;
           }
           return true;
@@ -1142,6 +1149,8 @@ export function initAnalysis(doc) {
 
   doc.addEventListener("karo-preferences-changed", (event) => {
     preferences = event.detail;
+    if (!preferences.sound || !preferences.gameVolume) sharedCoachSpeaker.stop(doc.defaultView);
+    else if (sharedCoachSpeaker.audio) sharedCoachSpeaker.audio.volume = preferences.gameVolume / 100;
   });
   doc.addEventListener("karo-analysis-import", loadPending);
   doc.defaultView.addEventListener("pagehide", () => { unsubscribeSpeaker(); sharedCoachSpeaker.stop(doc.defaultView); engine.dispose(); }, { once: true });

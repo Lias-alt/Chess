@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { courses, allLessons, allTasks } from "../../src/learning-content.mjs";
@@ -57,4 +58,20 @@ test("corrupt and stale local progress is clamped to known lessons and tasks", (
   assert.deepEqual(stale.started, ["special-moves"]);
   assert.equal(stale.last, null); assert.deepEqual(stale.stats, { correct: 0, incorrect: 0, reviewCompleted: 4 });
   assert.deepEqual(stale.reviewQueue, ["special-moves:en-passant"]);
+});
+
+test("king escapes and move orders reach the actual lesson goals", () => {
+  const task = id => allTasks().find(t => t.step.id === id).step;
+  const escape = task("escape-rook-check");
+  for (const move of new Chess(escape.fen).moves()) assert.ok(checkSolution(escape, [move]));
+  const italian = task("italian-sequence");
+  const positions = new Set();
+  for (const line of italian.solutions) {
+    const game = new Chess();
+    for (const san of line) game.move(san);
+    positions.add(game.fen().split(" ").slice(0,4).join(" "));
+  }
+  assert.equal(new Set(italian.solutions.map(l => l.join(" "))).size, 6);
+  assert.equal(positions.size, 1);
+  assert.ok(!checkSolution(italian, ["e4","e5","Nf3","Nc6","Bb5"]));
 });

@@ -1,4 +1,5 @@
 import { StandardGame } from "./chess-rules.mjs";
+import { mateLines } from "./puzzle-lines.mjs";
 import { puzzles } from "./puzzle-content.mjs";
 
 const key = "karo.puzzles.v1";
@@ -9,24 +10,59 @@ export function dailyPuzzle(day) {
   return puzzles[((index % puzzles.length) + puzzles.length) % puzzles.length];
 }
 export function startPuzzle(puzzle) {
-  return { id: puzzle.id, ply: 0, mistakes: 0, hints: 0, revealed: false, complete: false };
+  return { id: puzzle.id, ply: 0, path: [], mistakes: 0, hints: 0, revealed: false, complete: false };
 }
+
+function continuations(puzzle, path) {
+  const lines = puzzle.mateIn ? mateLines[puzzle.fen] ?? []
+    : puzzle.solutions ?? [puzzle.line, ...(puzzle.alternatives ?? []).map(move => [move])];
+  return lines.filter(line => path.every((move, i) => line[i] === move));
+}
+
+export function solutionLine(puzzle, run) {
+  const lines = continuations(puzzle, run.path);
+  return lines.find(line => line.join(" ") === puzzle.line.join(" ")) ?? lines[0];
+}
+
 export function puzzleGame(puzzle, run) {
   const game = new StandardGame(puzzle.fen);
-  for (const move of puzzle.line.slice(0, run.ply)) if (!game.move(move)) throw new Error("Invalid puzzle line");
+  for (const move of run.path) if (!game.move(move)) throw new Error("Invalid puzzle line");
   return game;
 }
-export function playPuzzle(puzzle, run, input) {
+
+// Only choose from replies for the actual played prefix. Tests can select a specific defence.
+export function playPuzzle(puzzle, run, input, chooseReply = replies => replies[0]) {
   if (run.complete || run.revealed) return { run, correct: false };
   const game = puzzleGame(puzzle, run);
   const move = game.move(input);
-  if (!move || move.san !== puzzle.line[run.ply]) return { run: { ...run, mistakes: run.mistakes + 1 }, correct: false };
-  let ply = run.ply + 1;
-  if (ply < puzzle.line.length) {
-    if (!game.move(puzzle.line[ply])) throw new Error("Invalid puzzle reply");
-    ply++;
+  const path = [...run.path, move?.san];
+  const lines = move ? continuations(puzzle, path) : [];
+  if (!lines.length) {
+    const feedback = !move ? "Dieser Zug ist nicht legal."
+      : puzzle.mateIn ? game.status().reason === "stalemate" ? "Patt! Schwarz hat keinen Zug, steht aber nicht im Schach."
+        : "Dieser Zug erzwingt kein Matt in der verbleibenden Zugzahl."
+      : "Das Ziel fehlt noch. " + puzzle.goal;
+    return { run: { ...run, mistakes: run.mistakes + 1 }, correct: false, feedback };
   }
-  return { run: { ...run, ply, complete: ply === puzzle.line.length }, correct: true };
+  const complete = lines.some(line => line.length === path.length);
+  if (complete && puzzle.mateIn && game.status().reason !== "checkmate") throw new Error("Invalid mate line");
+  if (!complete) {
+    const replies = [...new Set(lines.map(line => line[path.length]))];
+    const preferred = solutionLine(puzzle, { path })[path.length];
+    const reply = chooseReply([preferred, ...replies.filter(m => m !== preferred)]);
+    if (!replies.includes(reply) || !game.move(reply)) throw new Error("Invalid puzzle reply");
+    path.push(reply);
+  }
+  return { run: { ...run, path, ply: path.length, complete }, correct: true };
+}
+
+export function puzzleExplanation(puzzle, run) {
+  if (run.path.every((move, i) => puzzle.line[i] === move)) return puzzle.explanation;
+  if (puzzle.mateIn === 1) return "Die Dame gibt Schach und dem König bleibt kein sicheres Feld.";
+  if (puzzle.mateIn) return "Mit dieser Zugfolge erzwingst du Matt. Auch gegen jede andere Verteidigung ist Matt innerhalb der Zuggrenze möglich.";
+  if (puzzle.id !== "discovered") return puzzle.explanation;
+  return "Der Läufer räumt die e-Linie. Der Turm auf e1 gibt dem König auf e8 Schach." +
+    (run.path[0] === "Bh5+" ? " Der Läufer gibt ebenfalls Schach." : "");
 }
 export function hintPuzzle(puzzle, run) { return { ...run, hints: Math.min(run.hints + 1, puzzle.hints.length) }; }
 export function revealPuzzle(run) { return { ...run, revealed: true }; }
