@@ -106,25 +106,33 @@ export function classifyMoveSound(move, status = null) {
 }
 
 function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) {
-  // Felt softens the first contact. The board answers with a low, damped resonance.
+  // A brief brush of felt across the board leads into the piece settling.
+  const slideDuration = 0.020;
+  const impactAt = startAt + slideDuration;
   const tuning = freq * (0.983 + Math.random() * 0.034);
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.048), ctx.sampleRate);
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (slideDuration + 0.048)), ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) {
-    const t = i / ctx.sampleRate;
-    const attack = Math.min(1, t / 0.003);
-    const contact = (Math.random() * 2 - 1) * Math.exp(-t / 0.006);
-    const grain = 0.13 * Math.sin(2 * Math.PI * tuning * 2.85 * t) * Math.exp(-t / 0.013);
+    const t = i / ctx.sampleRate - slideDuration;
+    const noise = Math.random() * 2 - 1;
+    if (t < 0) {
+      const progress = 1 + t / slideDuration;
+      data[i] = 0.20 * Math.sin(Math.PI * progress) * noise;
+      continue;
+    }
+    const attack = Math.min(1, t / 0.0015);
+    const contact = noise * Math.exp(-t / 0.007);
+    const grain = 0.24 * Math.sin(2 * Math.PI * tuning * 5.3 * t) * Math.exp(-t / 0.010);
     data[i] = attack * (contact + grain) * (1 - i / data.length);
   }
   const contact = ctx.createBufferSource();
   contact.buffer = buffer;
   const filter = ctx.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.setValueAtTime(tuning * 3.4, startAt);
-  filter.Q.setValueAtTime(0.72, startAt);
+  filter.frequency.setValueAtTime(tuning * 5.7, startAt);
+  filter.Q.setValueAtTime(0.77, startAt);
   const contactGain = ctx.createGain();
-  contactGain.gain.value = peak * 0.25;
+  contactGain.gain.value = peak * 0.45;
   contact.connect(filter);
   filter.connect(contactGain);
   contactGain.connect(out);
@@ -132,16 +140,16 @@ function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) 
 
   const body = ctx.createOscillator();
   body.type = "sine";
-  body.frequency.setValueAtTime(tuning, startAt);
+  body.frequency.setValueAtTime(tuning, impactAt);
   const bodyGain = ctx.createGain();
-  bodyGain.gain.setValueAtTime(0.0001, startAt);
-  bodyGain.gain.linearRampToValueAtTime(peak * 0.47, startAt + 0.006);
-  bodyGain.gain.exponentialRampToValueAtTime(peak * 0.085, startAt + 0.030);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+  bodyGain.gain.setValueAtTime(0.0001, impactAt);
+  bodyGain.gain.linearRampToValueAtTime(peak * 0.34, impactAt + 0.005);
+  bodyGain.gain.exponentialRampToValueAtTime(peak * 0.06, impactAt + 0.025);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, impactAt + dur);
   body.connect(bodyGain);
   bodyGain.connect(out);
-  body.start(startAt);
-  body.stop(startAt + dur);
+  body.start(impactAt);
+  body.stop(impactAt + dur);
 }
 
 function playTone(ctx, out, startAt, freq, peak = 0.24, dur = 0.22, type = "triangle") {
@@ -194,12 +202,12 @@ function scheduleSound(ctx, out, kind, opponentTurn, piecePlaced) {
       break;
     case "check":
       playWoodClick(ctx, out, now, 200, 0.58, 0.09);
-      playTone(ctx, out, now + 0.015, 659.25, 0.24, 0.22, "triangle");
+      playTone(ctx, out, now + 0.040, 659.25, 0.24, 0.22, "triangle");
       playTone(ctx, out, now + 0.085, 880, 0.2, 0.26, "sine");
       break;
     case "promote":
       playWoodClick(ctx, out, now, 210, 0.55, 0.09);
-      playTone(ctx, out, now + 0.025, 523.25, 0.22, 0.18, "triangle");
+      playTone(ctx, out, now + 0.045, 523.25, 0.22, 0.18, "triangle");
       playTone(ctx, out, now + 0.11, 659.25, 0.22, 0.2, "triangle");
       playTone(ctx, out, now + 0.195, 783.99, 0.24, 0.28, "sine");
       break;

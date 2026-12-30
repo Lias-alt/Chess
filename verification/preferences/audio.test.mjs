@@ -113,11 +113,11 @@ test("SAN from live room and analysis maps to the right effect", () => {
   }
 });
 
-test("accepted training moves place the wooden piece before the feedback", () => {
+test("accepted training moves brush the board, land, then give feedback", () => {
   const audio = harness();
   audio.unlock();
   assert.equal(audio.play("correct", { piecePlaced: true }), true);
   assert.equal(audio.starts.length, 4);
-  assert.equal(audio.starts[0], audio.starts[1], "the impact and wood resonance start together");
+  assert.ok(audio.starts[1] > audio.starts[0], "the felt brush precedes the board resonance");
   assert.ok(audio.starts[2] > audio.starts[1], "feedback follows the placement");
 });
