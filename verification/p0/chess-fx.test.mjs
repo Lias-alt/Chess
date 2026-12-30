@@ -49,6 +49,10 @@ test("findKingSquare and computeSquareFx compute legal dots, capture rings, chec
   assert.equal(findKingSquare(g, "b"), "e8");
 
   const fxStart = computeSquareFx(g, g.status(), "e2");
+  const hidden = computeSquareFx(g, g.status(), "e2", null, [], false);
+  assert.equal(hidden.selectedSquare, "e2");
+  assert.deepEqual(hidden.legalTargets, []);
+  assert.deepEqual(hidden.captureTargets, []);
   assert.equal(fxStart.selectedSquare, "e2");
   assert.deepEqual(fxStart.legalTargets.sort(), ["e3", "e4"]);
   assert.deepEqual(fxStart.captureTargets, []);

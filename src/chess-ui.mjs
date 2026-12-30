@@ -1,3 +1,4 @@
+import { bindBoardKeyboard } from "./board-keyboard.mjs";
 import { Chessboard, COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Markers.js";
 import { LocalMatchGame } from "./local-matches.mjs";
@@ -44,6 +45,7 @@ export function initChessUi(doc = document) {
   try { preferences = readSettings(doc.defaultView.localStorage); } catch { preferences = readSettings(null); }
   bindAudioUnlock(doc);
   let selected = null;
+  let syncKeyboard;
   let premove = null;
   let premoveSelect = null;
   let viewPly = null; // null = live position; 0..history.length = strictly read-only inspection
@@ -500,18 +502,19 @@ export function initChessUi(doc = document) {
     const view = snap || getViewSnapshot();
     board.removeMarkers();
     const last = view.lastMove;
-    if (last) for (const square of [last.from, last.to]) board.addMarker(MARKER_TYPE.square, square);
+    if (last && preferences.highlightMoves) for (const square of [last.from, last.to]) board.addMarker(MARKER_TYPE.square, square);
     const fxStatus = view.isLive ? game.status() : view.status;
     const activeSelect = !view.isLive ? null : (isBotTurnNow() ? premoveSelect : selected);
     const pm = view.isLive ? premove : null;
     const pmTargets = view.isLive && isBotTurnNow() && premoveSelect
       ? computePremoveTargets(view.rules, premoveSelect, playerColorNow())
       : [];
-    const fx = computeSquareFx(view.rules, fxStatus, activeSelect, pm, pmTargets);
+    const fx = computeSquareFx(view.rules, fxStatus, activeSelect, pm, pmTargets, preferences.showLegalTargets);
     renderBoardFxLayer(container, fx, flipped ? "b" : "w");
     const latestReview = getMatchReviews().get(view.ply);
     const showBadge = shouldShowLiveBadges(preferences, game.match.mode) && latestReview && last && latestReview.to === last.to;
     renderBoardBadge(container, showBadge ? latestReview : null, flipped ? "b" : "w");
+    if (doc.activeElement === container) syncKeyboard?.();
   }
 
   function renderBoardOnly() {
@@ -869,11 +872,26 @@ export function initChessUi(doc = document) {
             markers();
           }
         });
-        container.addEventListener("click", (ev) => {
+        const activate = (sq, keyboard = false) => {
           if (game.status().ended || isScrubbing()) return;
-          const sqEl = ev.target?.closest?.("[data-square]");
-          const sq = sqEl?.getAttribute?.("data-square");
-          if (!sq) return;
+          if (keyboard && !isBotTurnNow()) {
+            if (selected === sq) {
+              selected = null;
+              feedback("Auswahl aufgehoben.");
+              markers();
+              return;
+            }
+            if (game.moves(sq).length) {
+              selected = sq;
+              feedback(sq + " ausgewählt.");
+              markers();
+              return;
+            }
+            if (!selected) {
+              feedback("Wähle eine Figur, die ziehen kann.");
+              return;
+            }
+          }
           if (isBotTurnNow()) {
             const myColor = playerColorNow();
             if (!premoveSelect) {
@@ -900,7 +918,13 @@ export function initChessUi(doc = document) {
           const candidates = game.moves(selected).filter((m) => m.to === sq);
           if (!candidates.length) {
             if (game.moves(sq).length) { selected = sq; markers(); }
-            else { selected = null; markers(); }
+            else {
+              if (keyboard) {
+                feedback("Dieser Zug ist nicht legal.");
+                playChessSound("invalid", { win: doc.defaultView });
+              } else selected = null;
+              markers();
+            }
             return;
           }
           const fromSq = selected;
@@ -911,6 +935,22 @@ export function initChessUi(doc = document) {
             $("promotion-dialog").showModal();
           } else {
             commit(fromSq, sq);
+          }
+        };
+        container.addEventListener("click", ev => {
+          const square = ev.target?.closest?.("[data-square]")?.dataset.square;
+          if (square) activate(square);
+        });
+        syncKeyboard = bindBoardKeyboard(container, {
+          label: "Schachbrett",
+          orientation: () => flipped ? "b" : "w",
+          pieceAt: square => getViewSnapshot().rules.piece(square),
+          activate: square => activate(square, true),
+          cancel: () => {
+            if (!selected && !premove && !premoveSelect) return;
+            selected = premove = premoveSelect = null;
+            feedback("Auswahl aufgehoben.");
+            markers();
           }
         });
       }
@@ -926,8 +966,8 @@ export function initChessUi(doc = document) {
     if (promotionMove && ["q", "r", "b", "n"].includes(choice)) commit(promotionMove.from, promotionMove.to, choice);
     promotionMove = null;
   });
-  $("game-new").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; game.newGame(); feedback("Neues Spiel gestartet."); render(); });
-  $("game-reset").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; game.reset(); feedback("Ausgangsposition wiederhergestellt."); render(); });
+  $("game-new").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; selected = null; delete container.dataset.keyboardSquare; game.newGame(); feedback("Neues Spiel gestartet."); render(); });
+  $("game-reset").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; selected = null; delete container.dataset.keyboardSquare; game.reset(); feedback("Ausgangsposition wiederhergestellt."); render(); });
   $("game-undo").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; if (game.undo()) { getMatchReviews().delete(game.history().length + 1); feedback("Letzten Schritt rückgängig gemacht."); } render(); });
   $("game-flip").addEventListener("click", () => { flipped = !flipped; board?.setOrientation(flipped ? COLOR.black : COLOR.white, false); const snap = getViewSnapshot(); updatePlayerBars(snap.history); markers(snap); });
   $("game-claim").addEventListener("click", () => { feedback(game.claimDraw() ? "Remis beansprucht." : "In dieser Stellung besteht kein Remisanspruch."); render(); });
@@ -979,6 +1019,8 @@ export function initChessUi(doc = document) {
     newMoveWhileScrubbing = false;
     premove = null;
     premoveSelect = null;
+    selected = null;
+    delete container.dataset.keyboardSquare;
     warnedColors.clear();
     playChessSound("gameStart", { enabled: preferences.sound, win: doc.defaultView });
     showVsBanner(event.detail || {});

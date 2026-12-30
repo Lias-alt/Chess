@@ -57,7 +57,8 @@ export function bindAudioUnlock(doc = globalThis.document) {
   });
   const cue = kind => playChessSound(kind, { win });
   doc.addEventListener("click", event => {
-    if (event.target.closest?.(".mobile-nav a, .sidebar .nav-item")) cue("button");
+    if (!event.isTrusted) return;
+    if (event.target.closest?.(".mobile-nav a, .sidebar .nav-item, #play-hub-root button[aria-pressed]")) cue("button");
   });
   doc.addEventListener("toggle", event => {
     if (event.target.matches?.("dialog,details")) cue(event.target.open ? "menuOpen" : "menuClose");

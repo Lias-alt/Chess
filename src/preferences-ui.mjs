@@ -28,7 +28,7 @@ export function initPreferences(doc, storage) {
     const contrast = select([["normal","Normal"],["high","Hoch" ]], settings.contrast); contrast.setAttribute("aria-label", "Kontrast"); contrast.onchange = () => { settings.contrast = contrast.value; save(); };
     display.append(field("Schriftgröße", scale), field("Kontrast", contrast)); root.append(display);
     const board = el("section", "", "route-card analysis-panel"); board.append(el("h3", "Brett und Bedienung"));
-    for (const [key,label] of [["boardCoordinates","Brettkoordinaten"],["autoRotate","Brett nach jedem Zug drehen"]]) {
+    for (const [key,label] of [["boardCoordinates","Brettkoordinaten"],["showLegalTargets","Legale Zielfelder anzeigen"],["highlightMoves","Letzten Zug hervorheben"],["autoRotate","Brett nach jedem Zug drehen"]]) {
       const checkbox = doc.createElement("input"); checkbox.type="checkbox"; checkbox.checked=settings[key]; checkbox.onchange=()=>{settings[key]=checkbox.checked;save();};
       board.append(field(label, checkbox));
     }
@@ -74,6 +74,15 @@ export function initPreferences(doc, storage) {
       slider.onchange = () => sound(key === "uiVolume" ? "confirm" : "move");
       const row = field(label, slider); row.append(value); audio.append(row);
     }
+    const preview = el("div", "", "chess-actions");
+    for (const [label, cue] of [["Zug anhören", "move"], ["Schlag anhören", "capture"], ["Zeitwarnung anhören", "lowTime"], ["Menüton anhören", "menuOpen"]]) {
+      preview.append(button(label, () => {
+        if (!settings.sound) state.textContent = "Aktiviere den Ton, um die Hörprobe abzuspielen.";
+        else if (!(cue === "menuOpen" ? settings.uiVolume : settings.gameVolume)) state.textContent = "Erhöhe die Lautstärke für diese Hörprobe.";
+        else if (sound(cue)) state.textContent = "";
+      }));
+    }
+    audio.append(preview);
     root.append(audio);
     const access = el("section", "", "route-card analysis-panel"); access.append(el("h3", "Animationen und Barrierefreiheit"));
     const reduced = doc.createElement("input"); reduced.type="checkbox"; reduced.checked=settings.reducedMotion; reduced.onchange=()=>{settings.reducedMotion=reduced.checked;save();};
@@ -92,7 +101,7 @@ export function initPreferences(doc, storage) {
     file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;try{const backup=parseBackup(await chosen.text());const keys=Object.keys(backup.data);if(!doc.defaultView.confirm(`Backup vom ${new Date(backup.createdAt).toLocaleString()} mit ${keys.length} Datengruppen wiederherstellen? Vorhandene Datengruppen werden nicht überschrieben.`)){backupStatus.textContent="Wiederherstellung abgebrochen.";return;}const result=restoreBackup(storage,backup);backupStatus.textContent=result.conflicts.length?`Nicht importiert: Bereits vorhandene Daten (${result.conflicts.join(", ")}). Es wurde nichts geändert.`:`${result.restored.length} Datengruppen wiederhergestellt. Bitte die Seite neu laden.`;}catch(error){backupStatus.textContent=`Import fehlgeschlagen: ${error.message}`;}finally{file.value="";}};
     dataPanel.append(field("Backup-Datei wiederherstellen",file),backupStatus);root.append(dataPanel);
     const reset=el("section","","route-card analysis-panel"); reset.append(el("h3","Standardeinstellungen"));
-    const settingLabels = { fontScale: "Schriftgröße", contrast: "Kontrast", reducedMotion: "Bewegung reduzieren", sound: "Alle Töne", gameVolume: "Spiellautstärke", uiVolume: "Oberflächenlautstärke", boardCoordinates: "Brettkoordinaten", autoRotate: "Brett drehen", liveMoveBadges: "Live-Zugbewertungen", coachVoice: "Karo-Coach-Stimme", coachAutoSpeak: "Coach automatisch vorlesen", visibility: "Sichtbarkeit", presence: "Anwesenheit", notifications: "Benachrichtigungen" };
+    const settingLabels = { fontScale: "Schriftgröße", contrast: "Kontrast", reducedMotion: "Bewegung reduzieren", sound: "Alle Töne", gameVolume: "Spiellautstärke", uiVolume: "Oberflächenlautstärke", boardCoordinates: "Brettkoordinaten", showLegalTargets: "Legale Zielfelder", highlightMoves: "Letzten Zug hervorheben", autoRotate: "Brett drehen", liveMoveBadges: "Live-Zugbewertungen", coachVoice: "Karo-Coach-Stimme", coachAutoSpeak: "Coach automatisch vorlesen", visibility: "Sichtbarkeit", presence: "Anwesenheit", notifications: "Benachrichtigungen" };
     const key=select(Object.keys(defaults).map((k)=>[k, settingLabels[k] ?? k]),"fontScale");
     reset.append(field("Einstellung auswählen",key),button("Auswahl zurücksetzen",()=>{settings=resetSetting(storage,settings,key.value);save();renderSettings();}),button("Alle lokalen Einstellungen zurücksetzen",()=>{settings=JSON.parse(JSON.stringify(defaults));save();renderSettings();}));root.append(reset);
   }

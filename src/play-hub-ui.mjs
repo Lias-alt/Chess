@@ -261,7 +261,10 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     wrap.append(pawnHandSvg());
 
     const timeBtn = btn("", () => {
-      openTimeControlDialog(doc, storage, () => render());
+      openTimeControlDialog(doc, storage, () => {
+        render();
+        root.querySelector(".karo-time-trigger")?.focus({ preventScroll: true });
+      });
     }, "karo-time-trigger");
     const tIcon = el("span", timeIconGlyph(timeOpt.category), "karo-time-trigger-icon");
     tIcon.setAttribute("aria-hidden", "true");
@@ -278,6 +281,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
         playMode = val;
         savePlayMode(storage, val);
         render();
+        root.querySelector('.karo-mode-opt[data-mode="' + val + '"]')?.focus({ preventScroll: true });
       }, `karo-mode-opt${playMode === val ? " is-active" : ""}`);
       mb.dataset.mode = val;
       mb.setAttribute("aria-pressed", String(playMode === val));
@@ -302,6 +306,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
           selectedBotId = lvl.id;
           saveBotLevel(storage, lvl.id);
           render();
+          root.querySelector('.karo-strength-chip[data-level="' + lvl.id + '"]')?.focus({ preventScroll: true });
         }, `karo-strength-chip${String(coachLevel) === lvl.id ? " is-active" : ""}`);
         chip.dataset.level = lvl.id;
         chip.setAttribute("aria-label", lvl.label);

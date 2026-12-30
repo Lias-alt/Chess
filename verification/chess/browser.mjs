@@ -59,6 +59,13 @@ try {
   for (const [width, height] of [[1280, 900], [390, 844]]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
     await delay(250);
+    await evaluate("document.dispatchEvent(new CustomEvent('karo-open-play-subview', {detail:{screen:'hub'}}))");
+    await evaluate("document.querySelector('#play-hub-root .karo-mode-opt[data-mode=local]').click()");
+    assert.equal(await evaluate("document.activeElement?.dataset.mode"), "local");
+    await evaluate("document.querySelector('#play-hub-root .karo-time-trigger').click()");
+    assert.ok(await evaluate("Boolean(document.querySelector('dialog[open] .karo-time-option'))"));
+    await evaluate("Array.from(document.querySelectorAll('dialog[open] .karo-time-option')).find(b => b.textContent === '3 min').click()");
+    assert.equal(await evaluate("document.activeElement?.textContent.trim().includes('3 min')"), true);
     await evaluate(`(() => { const root=document.querySelector('#play-hub-root'); const start=[...root.querySelectorAll('button')].find(b=>/Partie starten/.test(b.textContent)); if(!start) throw new Error('Play hub start button missing'); start.click(); })()`);
     await delay(250);
     assert.ok(await evaluate(`Boolean(document.querySelector('#local-board svg'))`), "local board opens from the Play hub");
@@ -80,6 +87,22 @@ try {
     assert.ok(layout.scroll <= layout.viewport + 1, JSON.stringify(layout));
     await evaluate(`document.querySelector('#game-new').click()`);
     const center = async (square) => evaluate(`(() => { const r = document.querySelector('#local-board .square[data-square="${square}"]').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await evaluate("document.querySelector('#local-board').focus()");
+    const press = async key => {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    };
+    await press("Enter");
+    assert.ok(await evaluate("Boolean(document.querySelector('#local-board .karo-fx-dot'))"));
+    await press("Escape");
+    assert.equal(await evaluate("Boolean(document.querySelector('#local-board .karo-fx-dot'))"), false);
+    await press("Enter");
+    await press("ArrowUp");
+    await press("ArrowUp");
+    await press("Enter");
+    assert.match(await evaluate("document.querySelector('#move-history').textContent"), /e4/);
+    await evaluate("document.querySelector('#game-undo').click()");
+    await delay(400);
     const from = await center("e2"), to = await center("e4");
     const targetInfo = await evaluate(`JSON.stringify({from:[${from.x},${from.y}],to:[${to.x},${to.y}],height:innerHeight,scrollY,board:document.querySelector('#local-board').getBoundingClientRect().toJSON(),targets:[document.elementFromPoint(${from.x},${from.y})?.outerHTML.slice(0,100),document.elementFromPoint(${to.x},${to.y})?.outerHTML.slice(0,100)]})`);
     const click = async ({x,y}) => {

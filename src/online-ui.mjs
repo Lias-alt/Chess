@@ -1,3 +1,4 @@
+import { bindBoardKeyboard } from "./board-keyboard.mjs";
 import { Chessboard, COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Markers.js";
 import { StandardGame, replayToPly } from "./chess-rules.mjs";
@@ -456,7 +457,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
     board.removeMarkers();
     const isLive = !viewSnap || viewSnap.isLive;
     const last = viewSnap ? viewSnap.lastMove : snapshot?.moves?.at(-1);
-    if (last) {
+    if (last && onlinePrefs.highlightMoves) {
       board.addMarker(MARKER_TYPE.square, last.from);
       board.addMarker(MARKER_TYPE.square, last.to);
     }
@@ -469,7 +470,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       const oppTurn = isLive && !snapshot.result && snapshot.turn !== snapshot.yourColor;
       const activeSel = !isLive ? null : (oppTurn ? onlinePremoveSelect : selectedSquare);
       const pmTargets = isLive && oppTurn && onlinePremoveSelect ? computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor) : [];
-      renderBoardFxLayer(boardNode, computeSquareFx(rules, statusForFx, activeSel, isLive ? onlinePremove : null, pmTargets), orientation);
+      renderBoardFxLayer(boardNode, computeSquareFx(rules, statusForFx, activeSel, isLive ? onlinePremove : null, pmTargets, onlinePrefs.showLegalTargets), orientation);
       const ply = viewSnap ? viewSnap.ply : (snapshot.moves?.length ?? 0);
       const rev = showOnlineLiveBadges() ? onlineLiveReviews.get(snapshot.gameId)?.get(ply) : null;
       renderBoardBadge(boardNode, rev && last && rev.to === last.to ? rev : null, orientation);
@@ -487,7 +488,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         position: viewSnap ? viewSnap.fen : snapshot.fen,
         orientation: snapshot.yourColor === "b" ? COLOR.black : COLOR.white,
         assetsUrl: "/vendor/cm-chessboard/assets/",
-        style: { cssClass: "karo", animationDuration: 0 },
+        style: { cssClass: "karo", showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
       applyMarkers(rules, viewSnap);
@@ -581,11 +582,13 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           applyMarkers(rules);
         }
       });
-      container.addEventListener("click", (ev) => {
+      const activate = (sq, keyboard = false) => {
         if (!isLive || snapshot.result) return;
-        const sqEl = ev.target?.closest?.("[data-square]");
-        const sq = sqEl?.getAttribute?.("data-square");
-        if (!sq) return;
+        if (keyboard && isMyTurn && rules.moves(sq).length) {
+          selectedSquare = selectedSquare === sq ? null : sq;
+          applyMarkers(rules);
+          return;
+        }
         if (!isMyTurn) {
           if (!onlinePremoveSelect) {
             const p = rules.piece(sq);
@@ -610,7 +613,11 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         const candidates = rules.moves(selectedSquare).filter((m) => m.to === sq);
         if (!candidates.length) {
           const piece = rules.piece(sq);
-          selectedSquare = piece && piece.color === snapshot.yourColor && rules.moves(sq).length ? sq : null;
+          if (keyboard) {
+            playChessSound("invalid", { win });
+          } else {
+            selectedSquare = piece && piece.color === snapshot.yourColor && rules.moves(sq).length ? sq : null;
+          }
           applyMarkers(rules);
           return;
         }
@@ -623,6 +630,20 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           else sendAction("move", { move: { from: fromSq, to: sq, promotion: "q" } });
         } else {
           sendAction("move", { move: { from: fromSq, to: sq } });
+        }
+      };
+      container.addEventListener("click", ev => {
+        const square = ev.target?.closest?.("[data-square]")?.dataset.square;
+        if (square) activate(square);
+      });
+      bindBoardKeyboard(container, {
+        label: "Online-Schachbrett",
+        orientation: () => snapshot.yourColor,
+        pieceAt: square => rules.piece(square),
+        activate: square => activate(square, true),
+        cancel: () => {
+          selectedSquare = onlinePremove = onlinePremoveSelect = null;
+          applyMarkers(rules, viewSnap);
         }
       });
     } catch {
@@ -668,6 +689,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   }
 
   function render() {
+    const keyboardSquare = doc.activeElement === boardNode ? boardNode?.dataset.keyboardSquare ?? "" : null;
     destroyBoard();
     onlineClockEls = { w: null, b: null };
     onlinePgnOutput = null;
@@ -724,7 +746,16 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       onlineClockEls.b = el("strong");
       clocks.append(onlineClockEls.w, onlineClockEls.b);
       updateClockDom();
+      for (const [color, clock] of Object.entries(onlineClockEls)) {
+        clock.classList.toggle("is-turn", !snapshot.result && snapshot.turn === color);
+      }
       gamePanel.append(clocks);
+      if (!snapshot.result) {
+        const turnLabel = snapshot.turn === snapshot.yourColor ? "Du bist am Zug" : "Dein Gegner ist am Zug";
+        const turn = el("p", turnLabel, "karo-online-turn");
+        turn.setAttribute("role", "status");
+        gamePanel.append(turn);
+      }
 
       if (snapshot.result) {
         const reason = REASON_LABELS[snapshot.result.reason] ?? snapshot.result.reason;
@@ -762,6 +793,10 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       boardWrap.append(container);
       gamePanel.append(boardWrap);
       mountOnlineBoard(container, viewRules, viewSnap);
+      if (keyboardSquare !== null && container.tabIndex === 0) {
+        if (keyboardSquare) container.dataset.keyboardSquare = keyboardSquare;
+        container.focus({ preventScroll: true });
+      }
 
       // Compact read-only move scrub bar for online play
       if (totalMoves > 0) {

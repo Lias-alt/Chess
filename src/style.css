@@ -1090,3 +1090,33 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 :root[data-reduced-motion="true"] .karo-vs-banner,
 :root[data-reduced-motion="true"] .karo-fx-check,
 :root[data-reduced-motion="true"] svg.cm-chessboard .karo-svg-check { animation: none !important; }
+
+/* Keep the keyboard cursor distinct from selection and legal destination markers. */
+.karo-board-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:is(#local-board, .online-chessboard):focus-visible .karo-keyboard-square {
+  stroke: #f9f8ff;
+  stroke-width: 3px;
+  stroke-dasharray: 6 3;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px #121519);
+}
+#play-hub-root button[aria-pressed]:active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.online-game-panel .local-clocks .is-turn {
+  border-inline-start: 4px solid var(--accent);
+  font-weight: 850;
+}
+.karo-online-turn {
+  margin-block: .4rem;
+  font-weight: 700;
+}

@@ -140,8 +140,8 @@ export function openTimeControlDialog(doc, storage, onChange) {
     b.onclick = () => {
       current = { ...opt };
       saveSelectedTime(storage, current, doc);
-      onChange?.(current);
       dlg.close();
+      onChange?.(current);
     };
     return b;
   };
@@ -183,8 +183,8 @@ export function openTimeControlDialog(doc, storage, onChange) {
     const inc = Math.max(0, Math.min(60, Math.round(Number(incIn.value) || 0)));
     current = { id: "custom", label: inc > 0 ? `${mins}+${inc}` : `${mins} min`, baseSec: mins * 60, incSec: inc, category: "Custom" };
     saveSelectedTime(storage, current, doc);
-    onChange?.(current);
     dlg.close();
+    onChange?.(current);
   };
   more.append(customForm);
   body.append(more);

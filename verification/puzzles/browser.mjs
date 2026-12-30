@@ -100,6 +100,9 @@ try {
     const prefs = await evaluate("JSON.parse(localStorage.getItem('karo.preferences.v1'))");
     assert.equal(prefs.gameVolume,51);
     assert.equal(prefs.uiVolume,23);
+    const previewStart = await evaluate("audioStarts");
+    await evaluate("Array.from(document.querySelectorAll('#settings-module button')).find(b => b.textContent === 'Schlag anhören').click()");
+    assert.ok(await evaluate("audioStarts") > previewStart, "sound preview");
     const toggle = () => evaluate("Array.from(document.querySelectorAll('#settings-module label')).find(l => l.textContent.includes('Alle Töne')).querySelector('input').click()");
     await toggle();
     const muted = await evaluate("audioStarts");

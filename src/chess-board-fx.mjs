@@ -125,7 +125,7 @@ export function computePremoveTargets(rules, fromSq, color) {
 }
 
 /** Pure helper computing all visual FX markers for the current board position. */
-export function computeSquareFx(rules, status, selectedSquare = null, premove = null, premoveTargets = []) {
+export function computeSquareFx(rules, status, selectedSquare = null, premove = null, premoveTargets = [], showLegalTargets = true) {
   const fx = {
     selectedSquare: selectedSquare || null,
     legalTargets: [],
@@ -139,7 +139,7 @@ export function computeSquareFx(rules, status, selectedSquare = null, premove = 
   };
   if (!rules) return fx;
 
-  if (selectedSquare && !status?.ended && !fx.premoveTargets.length) {
+  if (showLegalTargets && selectedSquare && !status?.ended && !fx.premoveTargets.length) {
     const moves = rules.moves(selectedSquare) ?? [];
     const seen = new Set();
     for (const m of moves) {

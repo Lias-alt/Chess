@@ -2,7 +2,7 @@ export const SETTINGS_KEY = "karo.preferences.v1";
 export const NOTICE_KEY = "karo.notices.v1";
 export const categories = ["game", "social", "learning", "system"];
 export const defaults = Object.freeze({ fontScale: 100, contrast: "normal", reducedMotion: false, sound: true, gameVolume: 65, uiVolume: 35,
-  boardCoordinates: true, autoRotate: false, liveMoveBadges: "bots", coachVoice: "Charon", coachAutoSpeak: true, visibility: "group", presence: false,
+  boardCoordinates: true, showLegalTargets: true, highlightMoves: true, autoRotate: false, liveMoveBadges: "bots", coachVoice: "Charon", coachAutoSpeak: true, visibility: "group", presence: false,
   notifications: { game: true, social: true, learning: true, system: true } });
 const clone = (x) => JSON.parse(JSON.stringify(x));
 export function readSettings(storage) {
@@ -11,7 +11,7 @@ export function readSettings(storage) {
     const out = clone(defaults);
     if ([100, 110, 125, 150, 200].includes(raw.fontScale)) out.fontScale = raw.fontScale;
     if (["normal", "high"].includes(raw.contrast)) out.contrast = raw.contrast;
-    for (const k of ["reducedMotion", "sound", "boardCoordinates", "autoRotate", "coachAutoSpeak", "presence"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
+    for (const k of ["reducedMotion", "sound", "boardCoordinates", "showLegalTargets", "highlightMoves", "autoRotate", "coachAutoSpeak", "presence"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
     for (const key of ["gameVolume", "uiVolume"]) {
       if (Number.isInteger(raw[key]) && raw[key] >= 0 && raw[key] <= 100) out[key] = raw[key];
     }
