@@ -7,7 +7,7 @@ const FILES = "abcdefgh";
 const SVG_NS = "http://www.w3.org/2000/svg";
 let boardFinishId = 0;
 
-/** Give each board its own SVG paint servers and corner inlays. */
+/** Give each board its own SVG paint servers. */
 export function finishKaroBoard(container) {
   const svg = container.querySelector("svg.cm-chessboard");
   if (!svg || svg.classList.contains("karo-jade-board")) return;
@@ -34,21 +34,38 @@ export function finishKaroBoard(container) {
   }
   svg.prepend(defs);
   svg.classList.add("karo-jade-board");
-  const inlay = create("g");
-  inlay.setAttribute("class", "karo-corner-inlays");
-  inlay.setAttribute("aria-hidden", "true");
-  for (const [x, y, angle] of [[0, 0, 0], [91, 0, 90], [91, 91, 180], [0, 91, 270]]) {
-    const corner = create("svg");
-    for (const [key, value] of Object.entries({ x: `${x}%`, y: `${y}%`, width: "9%", height: "9%", viewBox: "0 0 48 48" })) {
-      corner.setAttribute(key, value);
-    }
-    const line = create("path");
-    line.setAttribute("d", "M4 35V4h31 M8 22V8h14 M8 15l7-7 M15 15l4-4 4 4-4 4z");
-    line.setAttribute("transform", `rotate(${angle} 24 24)`);
-    corner.append(line);
-    inlay.append(corner);
+}
+
+/** Repeated gold vine, centered leaf and corner rosettes sit outside the grid. */
+export function createJadeFrame(doc) {
+  const add = (parent, tag, attributes) => {
+    const node = doc.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (parent) parent.append(node);
+    return node;
+  };
+  const frame = add(null, "svg", {
+    class: "karo-jade-ornaments", viewBox: "0 0 1000 1000", "aria-hidden": "true", focusable: "false",
+  });
+  for (const [inset, radius, width] of [[5, 23, 6], [14, 17, 1.8], [46, 7, 2.4]]) {
+    add(frame, "rect", { x: inset, y: inset, width: 1000 - 2 * inset, height: 1000 - 2 * inset, rx: radius, "stroke-width": width });
   }
-  svg.append(inlay);
+  for (const angle of [0, 90, 180, 270]) {
+    const edge = add(frame, "g", { transform: `rotate(${angle} 500 500)` });
+    const rosette = add(edge, "g", { class: "karo-frame-rosette", transform: "translate(30 30)" });
+    add(rosette, "circle", { r: 17 });
+    add(rosette, "path", { d: "M0-15Q3-4 14-9Q6-2 14 9Q3 4 0 15Q-3 4-14 9Q-6 2-14-9Q-3-4 0-15Z", class: "karo-frame-gilded" });
+    add(rosette, "circle", { r: 3.5, class: "karo-frame-jewel" });
+    for (const x of [70, 180, 290, 400, 510, 620, 730, 840]) {
+      add(edge, "path", {
+        transform: `translate(${x} 30)`,
+        d: "M0 0C18-20 37-18 55 0S92 20 110 0M0 0C18 20 37 18 55 0S92-20 110 0M23 0Q35-14 47 0Q35 14 23 0ZM63 0Q75-14 87 0Q75 14 63 0Z",
+      });
+    }
+    add(edge, "path", { d: "M500 18L516 30L500 42L484 30Z", class: "karo-frame-gilded" });
+    add(edge, "path", { d: "M500 24L508 30L500 36L492 30Z", class: "karo-frame-jewel" });
+  }
+  return frame;
 }
 
 /** Format chess clock ms cleanly (e.g. "4:59", or "0:08.4" when under 20 seconds). */

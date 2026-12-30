@@ -1,5 +1,5 @@
 import { Chessboard } from "cm-chessboard/src/Chessboard.js";
-import { finishKaroBoard } from "./chess-board-fx.mjs";
+import { createJadeFrame, finishKaroBoard } from "./chess-board-fx.mjs";
 import { defaults, readSettings, boardThemes, pieceSets } from "./preferences.mjs";
 
 const assetsUrl = "/vendor/cm-chessboard/assets/";
@@ -10,7 +10,13 @@ export class KaroBoard extends Chessboard {
     const doc = container.ownerDocument;
     let settings = defaults;
     try { settings = readSettings(doc.defaultView.localStorage); } catch { /* Storage can be blocked. */ }
-    super(container, {
+    const shell = doc.createElement("div");
+    shell.className = "karo-board-shell";
+    shell.dataset.boardTheme = settings.boardTheme;
+    const mount = doc.createElement("div");
+    shell.append(mount, createJadeFrame(doc));
+    container.append(shell);
+    super(mount, {
       ...options,
       assetsUrl,
       // Each board references its own sprite. The library's shared cache uses
@@ -18,11 +24,15 @@ export class KaroBoard extends Chessboard {
       assetsCache: false,
       style: { ...options.style, cssClass: "karo", pieces: { file: pieceFile(settings.pieceSet) } },
     });
-    finishKaroBoard(container);
+    this.shell = shell;
+    finishKaroBoard(mount);
     this.view.svg.dataset.boardTheme = settings.boardTheme;
     this.onAppearanceChange = ({ detail }) => {
       const { boardTheme, pieceSet } = detail;
-      if (Object.hasOwn(boardThemes, boardTheme)) this.view.svg.dataset.boardTheme = boardTheme;
+      if (Object.hasOwn(boardThemes, boardTheme)) {
+        this.shell.dataset.boardTheme = boardTheme;
+        this.view.svg.dataset.boardTheme = boardTheme;
+      }
       if (!Object.hasOwn(pieceSets, pieceSet)) return;
       const file = pieceFile(pieceSet);
       if (this.props.style.pieces.file === file) return;
@@ -41,5 +51,6 @@ export class KaroBoard extends Chessboard {
   destroy() {
     this.context.ownerDocument.removeEventListener("karo-preferences-changed", this.onAppearanceChange);
     super.destroy();
+    this.shell.remove();
   }
 }

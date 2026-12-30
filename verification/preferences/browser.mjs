@@ -59,7 +59,7 @@ try {
   assert.ok(await evaluate('Boolean(document.querySelector("#local-board svg"))'), `SVG board rendered. ${pageErrors.join("\n")}`);
   await evaluate('document.querySelector("#welcome-sign-in[open] [data-welcome-skip]")?.click()');
   assert.equal(await evaluate('document.querySelector("#local-board svg.cm-chessboard").dataset.boardTheme'), "jade");
-  assert.equal(await evaluate('document.querySelectorAll("#local-board .karo-corner-inlays path").length'), 4);
+  assert.equal(await evaluate('document.querySelectorAll("#local-board .karo-frame-rosette").length'), 4);
   assert.match(await evaluate('document.querySelector("#local-board use.piece").getAttribute("href")'), /staunty\.svg#/);
   await evaluate(`(async()=>{const {createNotice}=await import('/src/preferences.mjs');createNotice(localStorage,{category:'system',title:'Browser-Prüfung',body:'Temporäre Testmeldung',at:Date.now()});return true})()`);
   for (const [width,height] of [[1280,900],[390,844]]) {
@@ -72,6 +72,17 @@ try {
     }
     await evaluate(`location.hash='#settings'`); await delay(250);
     assert.ok(await evaluate(`Boolean(document.querySelector('#settings-module h2'))`));
+    await evaluate(`(() => {
+      const jade = document.querySelector('#settings-module select[aria-label="Brettdesign"]');
+      jade.value = "jade";
+      jade.dispatchEvent(new Event("change"));
+    })()`);
+    const jadeLayout = await evaluate(`(() => {
+      const shell = document.querySelector(".board-appearance-preview .karo-board-shell");
+      const art = shell.querySelector(".karo-jade-ornaments");
+      return { padding: parseFloat(getComputedStyle(shell).paddingLeft), visible: getComputedStyle(art).display === "block" };
+    })()`);
+    assert.ok(jadeLayout.visible && jadeLayout.padding >= 8, "Jade has a visible frame beyond the playing grid");
     const theme = width === 1280 ? "slate" : "classic";
     await evaluate(`for (const [label, value] of [["Brettdesign", "${theme}"], ["Figurensatz", "standard"]]) {
       const control = document.querySelector('#settings-module select[aria-label="' + label + '"]');
@@ -79,6 +90,7 @@ try {
       control.dispatchEvent(new Event("change"));
     }`);
     assert.equal(await evaluate('document.querySelector(".board-appearance-preview svg.cm-chessboard").dataset.boardTheme'), theme);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".board-appearance-preview .karo-jade-ornaments")).display'), "none");
     assert.match(await evaluate('document.querySelector(".board-appearance-preview use.piece").getAttribute("href")'), /standard\.svg#/);
     for (let i = 0; i < 30 && !await evaluate('document.querySelector(".board-appearance-preview use.piece").getBBox().width > 0'); i++) await delay(50);
     assert.ok(await evaluate('document.querySelector(".board-appearance-preview use.piece").getBBox().width > 0'), "piece sprite visibly renders");
