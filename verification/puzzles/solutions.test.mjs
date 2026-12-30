@@ -1,15 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { puzzles } from "../../src/puzzle-content.mjs";
+import { puzzles, trainingPuzzles } from "../../src/puzzle-content.mjs";
+import { puzzlePositionKey, queenForks } from "../../src/puzzle-motifs.mjs";
 import { startPuzzle, playPuzzle, puzzleGame, solutionLine } from "../../src/puzzle-progress.mjs";
 import { mateLines } from "../../src/puzzle-lines.mjs";
-import { mateCatalogue } from "../../scripts/puzzle-mates.mjs";
+import { forcedMates, mateCatalogue } from "../../scripts/puzzle-mates.mjs";
 
 const find = id => puzzles.find(p => p.id === id);
 test("published lines match exhaustive mate search, including early mates", () => {
   assert.deepEqual(mateLines, mateCatalogue());
-  for (const [id, first, count] of [["mate1",4,4],["mate2",6,10],["mate3",5,77],["combo",6,10]]) {
+  for (const [id, first, count] of [["mate1",4,4],["mate2",6,10],["mate3",5,77]]) {
     const puzzle = find(id);
     const lines = mateLines[puzzle.fen];
     assert.equal(lines.length, count);
@@ -61,7 +62,7 @@ test("legal checks, stalemate and cooperative mates are not forced solutions", (
 });
 
 test("every legal tactical move matches the specified motif and target", () => {
-  for (const p of puzzles.filter(p => !p.mateIn)) {
+  for (const p of puzzles.filter(p => !p.mateIn && !p.target)) {
     const board = new Chess(p.fen);
     let count = 0;
     for (const san of board.moves()) {
@@ -93,5 +94,30 @@ test("every legal tactical move matches the specified motif and target", () => {
       board.undo();
     }
     assert.equal(count, p.id === "discovered" ? 9 : 1);
+  }
+});
+
+test("the expanded catalogue has unique positions and rises in difficulty", () => {
+  assert.ok(puzzles.length >= 130);
+  assert.equal(new Set(puzzles.map(p => p.id)).size, puzzles.length);
+  assert.equal(new Set(puzzles.map(p => puzzlePositionKey(p.fen))).size, puzzles.length);
+  const tiers = ["Einfach", "Mittel", "Schwer"];
+  const order = trainingPuzzles.map(p => tiers.indexOf(p.level));
+  assert.deepEqual(order, [...order].sort());
+  for (const p of puzzles.filter(p => p.id.startsWith("training-mate") && p.mateIn > 1)) {
+    assert.equal(forcedMates(p.fen, p.mateIn - 1).length, 0, p.id);
+  }
+  for (const p of puzzles.filter(p => p.target)) {
+    const lines = queenForks(p.fen, p.target);
+    assert.ok(lines.length, p.id);
+    assert.deepEqual(p.solutions, lines);
+    for (const san of new Chess(p.fen).moves()) {
+      assert.equal(playPuzzle(p, startPuzzle(p), san).correct, lines.some(line => line[0] === san));
+    }
+    for (const [first, reply, capture] of lines) {
+      const { run } = playPuzzle(p, startPuzzle(p), first, () => reply);
+      assert.equal(run.complete, false);
+      assert.equal(playPuzzle(p, run, capture).run.complete, true);
+    }
   }
 });

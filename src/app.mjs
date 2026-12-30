@@ -154,6 +154,8 @@ function showAuthMessage(message, success = false) {
   node.textContent = message;
   node.classList.toggle("success", success);
   node.hidden = false;
+  const welcomeStatus = document.querySelector("#welcome-status");
+  if (welcomeStatus) welcomeStatus.textContent = message;
 }
 
 function setAuthStatus(text) {
@@ -174,6 +176,7 @@ function setAuthMode(mode) {
 }
 
 function renderAccount(user) {
+  if (user) document.querySelector("#welcome-sign-in[open]")?.close();
   const EventConstructor = document.defaultView?.CustomEvent ?? globalThis.CustomEvent;
   if (EventConstructor) document.dispatchEvent(new EventConstructor("karo-auth-state", { detail: user ?? null }));
   document.querySelector("#auth-panel").hidden = Boolean(user);
@@ -224,9 +227,38 @@ async function loadBootstrapForMember() {
 async function refreshAccount() {
   try { renderAccount((await api("/api/v1/me")).user); }
   catch (error) {
-    if (error.status === 401) renderAccount(null);
+    if (error.status === 401) {
+      renderAccount(null);
+      showFirstVisitSignIn();
+    }
     else { renderAccount(null); showAuthMessage(authErrorText(error)); }
   }
+}
+
+let welcomeOffered = false;
+function showFirstVisitSignIn() {
+  const dialog = document.querySelector("#welcome-sign-in");
+  const login = document.querySelector("#login-form");
+  if (!dialog?.showModal || !login || welcomeOffered) return;
+  const key = "karo.welcome-seen.v1";
+  try { if (localStorage.getItem(key)) return; } catch { /* use the current visit */ }
+  welcomeOffered = true;
+  const origin = document.createComment("login form");
+  login.before(origin);
+  login.hidden = false;
+  dialog.querySelector("#welcome-form").append(login);
+  dialog.addEventListener("close", () => {
+    origin.replaceWith(login);
+    login.hidden = document.querySelector("#register-tab").classList.contains("active");
+  }, { once: true });
+  dialog.querySelector("[data-welcome-skip]").onclick = () => dialog.close();
+  dialog.querySelector("[data-welcome-register]").onclick = () => {
+    dialog.close();
+    location.hash = "profile";
+    document.querySelector("#register-tab").click();
+  };
+  dialog.showModal();
+  try { localStorage.setItem(key, "1"); } catch { /* use the current visit */ }
 }
 
 async function loadAdmin() {

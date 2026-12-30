@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { classifyMoveSound } from "../../src/chess-audio.mjs";
-import { formatClockMs, materialSummary, findKingSquare, computeSquareFx, computePremoveTargets } from "../../src/chess-board-fx.mjs";
+import { formatClockMs, materialSummary, findKingSquare, computeSquareFx, computePremoveTargets, projectPremoves } from "../../src/chess-board-fx.mjs";
 import { defaults } from "../../src/preferences.mjs";
 import { StandardGame } from "../../src/chess-rules.mjs";
 import { searchPosition } from "../../src/analysis-search.mjs";
@@ -10,6 +10,18 @@ import { Chess } from "chess.js";
 
 test("sounds are enabled by default per user preference", () => {
   assert.equal(defaults.sound, true);
+});
+
+test("premove preview supports chained moves without changing the played position", () => {
+  const game = new StandardGame();
+  const queue = [{ from: "g1", to: "f3" }, { from: "f3", to: "g5" }, { from: "e2", to: "e4" }];
+  const projected = projectPremoves(game, queue);
+  assert.equal(projected.piece("g5").type, "n");
+  assert.equal(projected.piece("f3"), null);
+  assert.equal(projected.piece("e4").type, "p");
+  assert.equal(game.piece("g1").type, "n");
+  assert.equal(game.history().length, 0);
+  assert.equal(computeSquareFx(game, game.status(), null, queue).premoveQueue.length, 3);
 });
 
 test("classifyMoveSound distinguishes move, capture, castle, promote, check, mate, timeout, and draw", () => {

@@ -47,6 +47,14 @@ export const AI_BOT_LEVELS = Object.freeze(
   STOCKFISH_ELO_TIERS.map(({ id, elo, label }) => ({ id, elo, label })),
 );
 
+function beginnerMove(fen, chance, random) {
+  if (random() >= chance) return null;
+  const legal = new Chess(fen).moves({ verbose: true });
+  const move = legal[Math.floor(random() * legal.length)];
+  if (!move) return null;
+  return { from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) };
+}
+
 const aiLevelToSearch = (id) => {
   const cfg = buildStockfishStrengthConfig(id);
   if (cfg.elo <= 600) return { depth: 1, timeMs: 280, fallback: "easy", pool: 4, softenCp: 240 };
@@ -86,12 +94,14 @@ export async function chooseAiBotMove({
   let strongMove = null;
   let candidates = [];
   let source = "local";
+  const beginnerChance = ({ 400: 0.92, 600: 0.70, 800: 0.42, 1000: 0.18 })[levelStr];
+  if (beginnerChance) strongMove = beginnerMove(fen, beginnerChance, random);
 
-  if (book) {
+  if (!strongMove && book) {
     strongMove = { from: book.from, to: book.to };
     candidates = [{ ...book, scoreCp: 20, mate: null }];
     source = "book";
-  } else if (stockfishClient) {
+  } else if (!strongMove && stockfishClient) {
     try {
       const sfMove = await stockfishClient.chooseMove(fen, levelStr, random);
       if (sfMove) {
@@ -178,9 +188,13 @@ export class LocalBotEngine {
   }
   async chooseMove({ fen, level = "easy" }) {
     if (!["easy", "medium", "hard"].includes(level)) throw new RangeError("Unbekannte Bot-Stufe.");
+    if (level === "easy") {
+      const move = beginnerMove(fen, 0.85, this.random);
+      if (move) return move;
+    }
     if (this.stockfishClient) {
       try {
-        const elo = { easy: "600", medium: "1200", hard: "1800" }[level];
+        const elo = { easy: "600", medium: "1200", hard: "1950" }[level];
         const sfMove = await this.stockfishClient.chooseMove(fen, elo, this.random);
         if (sfMove) return sfMove;
       } catch { /* fallback below */ }

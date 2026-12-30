@@ -175,6 +175,23 @@
         <a class="karo-more-row" href="#play" data-more-link data-open-play="coach"><span class="karo-more-ic" style="color:#d6a46b" aria-hidden="true">🎓</span><span>Mit Karo-Coach spielen</span></a>
       </div>
     </dialog>
+    <dialog id="welcome-sign-in" class="karo-welcome" aria-labelledby="welcome-title">
+      <div class="karo-welcome-art" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><use href="/vendor/cm-chessboard/assets/pieces/staunty.svg#wn"/></svg>
+        <svg viewBox="0 0 40 40"><use href="/vendor/cm-chessboard/assets/pieces/staunty.svg#wk"/></svg>
+        <svg viewBox="0 0 40 40"><use href="/vendor/cm-chessboard/assets/pieces/staunty.svg#br"/></svg>
+      </div>
+      <div class="karo-welcome-content">
+        <h1 id="welcome-title">Willkommen bei Karo</h1>
+        <p>Mit deinem Konto kannst du gegen Freunde spielen.</p>
+        <div id="welcome-form"></div>
+        <p id="welcome-status" role="status"></p>
+        <div class="chess-actions">
+          <button type="button" class="button button-secondary" data-welcome-register>Mit Einladung registrieren</button>
+          <button type="button" class="button button-secondary" data-welcome-skip>Ohne Konto weiterspielen</button>
+        </div>
+      </div>
+    </dialog>
     <script type="module" src="/src/app.mjs"></script>
   </body>
 </html>

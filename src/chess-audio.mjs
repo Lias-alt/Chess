@@ -107,7 +107,7 @@ export function classifyMoveSound(move, status = null) {
 
 function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) {
   // A brief brush of felt across the board leads into the piece settling.
-  const slideDuration = 0.020;
+  const slideDuration = 0.027;
   const impactAt = startAt + slideDuration;
   const tuning = freq * (0.983 + Math.random() * 0.034);
   const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (slideDuration + 0.048)), ctx.sampleRate);
@@ -117,7 +117,7 @@ function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) 
     const noise = Math.random() * 2 - 1;
     if (t < 0) {
       const progress = 1 + t / slideDuration;
-      data[i] = 0.20 * Math.sin(Math.PI * progress) * noise;
+      data[i] = 0.24 * Math.sin(Math.PI * progress) * noise * (0.8 + 0.2 * Math.sin(2 * Math.PI * 95 * t));
       continue;
     }
     const attack = Math.min(1, t / 0.0015);
@@ -129,7 +129,7 @@ function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) 
   contact.buffer = buffer;
   const filter = ctx.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.setValueAtTime(tuning * 5.7, startAt);
+  filter.frequency.setValueAtTime(tuning * 5.2, startAt);
   filter.Q.setValueAtTime(0.77, startAt);
   const contactGain = ctx.createGain();
   contactGain.gain.value = peak * 0.45;

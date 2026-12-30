@@ -21,6 +21,9 @@ export function saveMatches(storage, data) {
 }
 
 export class LocalMatchGame {
+  #cachedGame;
+  #cachedRules;
+
   constructor(storage, now = Date.now, id = () => crypto.randomUUID()) {
     this.storage = storage; this.now = now; this.id = id; this.data = readMatches(storage);
     if (!this.data.matches.some((m) => m.id === this.data.active)) this.start();
@@ -58,13 +61,21 @@ export class LocalMatchGame {
   }
   clocks() { return this.match.control ? clockAt(this.match.game, Math.max(this.now(), this.match.game.since)) : null; }
   rules() { return restoreRules(this.match.game); }
+  #readRules() {
+    const game = this.match.game;
+    if (this.#cachedGame !== game) {
+      this.#cachedRules = restoreRules(game);
+      this.#cachedGame = game;
+    }
+    return this.#cachedRules;
+  }
   fen() { return this.match.game.fen; }
   turn() { return this.match.game.turn; }
-  piece(sq) { return this.rules().piece(sq); }
-  moves(sq) { return this.match.game.result ? [] : this.rules().moves(sq); }
-  history() { return this.rules().history(); }
+  piece(sq) { return this.#readRules().piece(sq); }
+  moves(sq) { return this.match.game.result ? [] : this.#readRules().moves(sq); }
+  history() { return this.#readRules().history(); }
   status() {
-    const game = this.match.game, status = this.rules().status();
+    const game = this.match.game, status = this.#readRules().status();
     return game.result ? { ...status, ended: true, reason: game.result.reason, claimable: false, winner: game.result.winner } : status;
   }
   move(input) {

@@ -5,12 +5,17 @@ import { resolve, extname, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
+import { Chess } from "chess.js";
 
 const root = resolve(import.meta.dirname, "../../dist");
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, "http://localhost").pathname;
+    if (path === "/api/v1/me") {
+      res.writeHead(401, { "content-type": "application/json" }).end('{"error":"unauthorized"}');
+      return;
+    }
     const file = resolve(root, `.${path === "/" ? "/index.html" : path}`);
     if (!file.startsWith(root + sep)) throw new Error("Invalid path");
     res.setHeader("content-type", types[extname(file)] ?? "application/octet-stream");
@@ -51,8 +56,13 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
     return result.result.value;
   };
-  for (let i = 0; i < 100 && !await evaluate('Boolean(document.querySelector("#move-from option"))'); i++) await delay(100);
+  for (let i = 0; i < 100 && !await evaluate('Boolean(document.querySelector("#local-board svg"))'); i++) await delay(100);
   assert.ok(await evaluate('Boolean(document.querySelector("#local-board svg"))'), "SVG board rendered");
+  assert.ok(await evaluate('document.querySelector("#welcome-sign-in").open'), "first visit opens sign-in");
+  await evaluate('document.querySelector("[data-welcome-skip]").click()');
+  await send("Page.reload");
+  await delay(350);
+  assert.ok(await evaluate('!document.querySelector("#welcome-sign-in").open && document.querySelector("#auth-panel #login-form")'), "returning visit keeps sign-in in profile");
   const click = label => evaluate(`Array.from(document.querySelectorAll('#puzzle-module button')).find(b => b.textContent === ${JSON.stringify(label)}).click()`);
   const answer = san => evaluate(`(() => {const f=document.querySelector('#puzzle-module .learning-move-form'); f.querySelector('select').value=${JSON.stringify(san)}; f.requestSubmit();})()`);
   const puzzleText = () => evaluate("document.querySelector('#puzzle-module').textContent");
@@ -64,6 +74,10 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
     await evaluate("location.hash='#puzzles'"); await delay(250);
     assert.match(await puzzleText(), /Tagesrätsel/);
+    await evaluate("document.querySelector('.karo-path-stage-nav button:last-child').click()");
+    assert.match(await puzzleText(), /Etappe 2\//);
+    await evaluate("document.querySelector('.karo-path-stage-nav button:first-child').click()");
+    assert.match(await puzzleText(), /Etappe 1\//);
     await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Tab', code:'Tab',windowsVirtualKeyCode:9});
     await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Tab', code:'Tab',windowsVirtualKeyCode:9});
     await evaluate("document.querySelector('#puzzle-module .karo-path-daily-btn').click()"); await delay(150);
@@ -76,15 +90,18 @@ try {
     for (const filter of ["solved","all"]) {
       await evaluate(`(() => {const s=document.querySelector('.puzzle-filter');s.value='${filter}';s.dispatchEvent(new Event('change'));})()`);
     }
-    await click("Rätsel öffnen");
+    await evaluate("document.querySelector('[data-puzzle-id=mate1] button').click()");
     await answer("Qg8+");
     assert.match(await puzzleText(), /Versuche es erneut/);
     const before = await evaluate("audioStarts");
     await answer("Qe8#");
     assert.match(await puzzleText(), /Rätsel gelöst!Qe8#/);
+    assert.ok(await evaluate('Boolean(document.querySelector(".karo-puzzle-mate .karo-svg-check.is-mate"))'), "mate is shown on the final board");
+    await click("Nächstes Rätsel →");
+    assert.ok(await evaluate('Boolean(document.querySelector(".karo-puzzle-arrive"))'), "next puzzle enters with a transition");
     assert.ok(await evaluate("audioStarts") > before, "solution makes sound");
     await click("Alle Rätsel");
-    await evaluate("document.querySelectorAll('#puzzle-module article:has(h4) button')[1].click()");
+    await evaluate("document.querySelector('[data-puzzle-id=mate2] button').click()");
     await answer("Kg6+");
     await click("Hinweis aufdecken");
     assert.match(await puzzleText(), /Eine Fortsetzung ist Qb8#/);
@@ -127,4 +144,33 @@ try {
     await evaluate("document.querySelector('#learning-module .karo-ex-nav button').click()");
     console.log("Rätsel, Varianten, Sound, Lernen und Einstellungen geprüft", width, height);
   }
+  await evaluate(`(async () => {
+    const { LocalMatchGame } = await import('/src/local-matches.mjs');
+    const game = new LocalMatchGame(localStorage);
+    game.start({ fen: '7k/7p/8/8/8/8/P7/1N2K3 b - - 0 1', mode: 'bot', bot: { color: 'b', level: 'easy' } });
+    location.hash = 'play';
+  })()`);
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: "Math.random = () => 0.1" });
+  await send("Page.reload");
+  for (let i = 0; i < 100 && !await evaluate('Boolean(document.querySelector("#local-board svg"))'); i++) await delay(40);
+  await evaluate(`(() => {
+    const board = document.querySelector('#local-board');
+    for (const square of ['b1', 'c3', 'c3', 'd5']) {
+      board.dataset.keyboardSquare = square;
+      board.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    }
+  })()`);
+  const readPremoveGame = () => evaluate(`(() => {
+    const data = JSON.parse(localStorage.getItem('karo.local-matches.v1'));
+    return data.matches.find(match => match.id === data.active).game;
+  })()`);
+  let premoveGame;
+  for (let i = 0; i < 100; i++) {
+    premoveGame = await readPremoveGame();
+    if (new Chess(premoveGame.fen).get("d5")?.type === "n") break;
+    await delay(70);
+  }
+  assert.deepEqual(new Chess(premoveGame.fen).get("d5"), { type: "n", color: "w" },
+    "the second queued knight move executed on the following turn");
+  console.log("Zwei aufeinanderfolgende Premoves gegen den Bot geprüft");
 } finally { socket?.close(); browser.kill(); server.close(); await delay(500); await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200}); }

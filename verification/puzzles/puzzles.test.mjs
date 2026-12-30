@@ -19,6 +19,15 @@ test("each theme has a legal original line and each player step completes", () =
   }
 });
 
+test("daily selection skips solved positions and stops when the catalogue is exhausted", () => {
+  const date = "2026-01-02";
+  const first = dailyPuzzle(date);
+  const previous = { id: first.id, day: "2026-01-01", daily: true, solved: true };
+  assert.notEqual(dailyPuzzle(date, [previous]).id, first.id);
+  assert.equal(dailyPuzzle(date, [{ ...previous, day: date }]).id, first.id);
+  assert.equal(dailyPuzzle(date, puzzles.map(p => ({ id: p.id, solved: true }))), null);
+});
+
 test("multi-move line advances through the scripted reply", () => {
   const puzzle = puzzles.find((p) => p.id === "mate3");
   let run = startPuzzle(puzzle);

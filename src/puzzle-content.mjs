@@ -1,3 +1,5 @@
+import { extraPuzzles } from "./puzzle-expansion.mjs";
+
 export const themes = ["Matt in 1", "Matt in 2", "Matt in 3", "Gabeln", "Fesselungen", "Spieße", "Abzugsschach", "Doppelangriffe", "Verteidigung", "Kombinationen"];
 
 // The example line is preferred for hints. Mate solutions are generated offline.
@@ -11,5 +13,10 @@ export const puzzles = [
   { id: "discovered", goal: "Öffne mit dem Läufer die Turmlinie und gib Abzugsschach.", alternatives: ["Bd3+", "Bc4+", "Ba6+", "Bf3+", "Bg4+", "Bh5+", "Bf1+", "Bd1+"], theme: themes[6], level: "Mittel", fen: "4k3/8/8/8/8/8/4B3/K3R3 w - - 0 1", line: ["Bb5+"], hints: ["Der Läufer verdeckt den Turm.", "Der Läufer kann nach b5 ziehen."], explanation: "Der Zug öffnet die e-Linie für den Turm. Auch der Läufer auf b5 gibt Schach." },
   { id: "double", goal: "Greife mit der Dame König und Läufer gleichzeitig an.", theme: themes[7], level: "Einfach", fen: "4k2b/8/8/8/8/8/8/1K1Q4 w - - 0 1", line: ["Qh5+"], hints: ["Suche ein Schach mit Angriff auf den Läufer.", "Die Dame erreicht h5."], explanation: "Von h5 greift die Dame den König e8 diagonal und den Läufer h8 auf der h-Linie an." },
   { id: "defense", goal: "Blockiere das Turmschach mit einem gedeckten Läufer.", theme: themes[8], level: "Einfach", fen: "4r1k1/8/8/8/8/8/3B1P2/4K3 w - - 0 1", line: ["Be3"], hints: ["Unterbrich die e-Linie.", "Der Läufer kann auf e3 blockieren."], explanation: "Der Läufer auf e3 unterbricht das Turmschach auf der e-Linie." },
-  { id: "combo", mateIn: 2, theme: themes[9], level: "Mittel", fen: "7k/8/5K2/4Q3/8/8/8/8 w - - 0 1", line: ["Kf7+", "Kh7", "Qg7#"], hints: ["Arbeite mit König und Dame zusammen.", "Der König kann durch Kf7 die Diagonale öffnen."], explanation: "Der König unterstützt die Dame beim abschließenden Matt auf g7." }
+  ...extraPuzzles.map(puzzle => puzzle.mateIn === 3 && puzzle.id.endsWith("-1")
+    ? { ...puzzle, theme: themes[9] }
+    : puzzle),
 ];
+
+const levels = ["Einfach", "Mittel", "Schwer"];
+export const trainingPuzzles = [...puzzles].sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level));

@@ -12,7 +12,7 @@ import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { queueAnalysisPgn } from "./profile-history.mjs";
 import { playChessSound, classifyMoveSound, resultSound, bindAudioUnlock } from "./chess-audio.mjs";
-import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, renderBoardFxLayer } from "./chess-board-fx.mjs";
+import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer } from "./chess-board-fx.mjs";
 
 const pieceNames = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const colorName = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -46,7 +46,7 @@ export function initChessUi(doc = document) {
   bindAudioUnlock(doc);
   let selected = null;
   let syncKeyboard;
-  let premove = null;
+  const premove = [];
   let premoveSelect = null;
   let viewPly = null; // null = live position; 0..history.length = strictly read-only inspection
   let newMoveWhileScrubbing = false;
@@ -325,7 +325,7 @@ export function initChessUi(doc = document) {
     const nextBot = m.bot ? { ...m.bot, color: nextOrientation === "w" ? "b" : "w" } : null;
     viewPly = null;
     newMoveWhileScrubbing = false;
-    premove = null;
+    premove.length = 0;
     premoveSelect = null;
     game.start({ control: m.control, orientation: nextOrientation, mode: m.mode, bot: nextBot });
     flipped = nextOrientation === "b";
@@ -507,7 +507,7 @@ export function initChessUi(doc = document) {
     const activeSelect = !view.isLive ? null : (isBotTurnNow() ? premoveSelect : selected);
     const pm = view.isLive ? premove : null;
     const pmTargets = view.isLive && isBotTurnNow() && premoveSelect
-      ? computePremoveTargets(view.rules, premoveSelect, playerColorNow())
+      ? computePremoveTargets(projectPremoves(view.rules, premove), premoveSelect, playerColorNow())
       : [];
     const fx = computeSquareFx(view.rules, fxStatus, activeSelect, pm, pmTargets, preferences.showLegalTargets);
     renderBoardFxLayer(container, fx, flipped ? "b" : "w");
@@ -525,7 +525,7 @@ export function initChessUi(doc = document) {
     updatePlayerBars(snap.history);
     if (!board) mountBoard();
     if (board) {
-      const anim = board.setPosition(snap.fen, !(preferences.reducedMotion));
+      const anim = board.setPosition(snap.fen, false);
       queueMicrotask(() => markers(snap));
       if (anim && typeof anim.then === "function") {
         anim.then(() => markers(snap)).catch(() => {});
@@ -661,7 +661,7 @@ export function initChessUi(doc = document) {
     $("keyboard-move").querySelector('[type="submit"]').disabled = status.ended || !sources.length;
     if (!board) mountBoard();
     if (board) {
-      const anim = board.setPosition(snap.fen, !(preferences.reducedMotion));
+      const anim = board.setPosition(snap.fen, false);
       queueMicrotask(() => markers(snap));
       if (anim && typeof anim.then === "function") {
         anim.then(() => markers(snap)).catch(() => {});
@@ -683,7 +683,7 @@ export function initChessUi(doc = document) {
     if (match.mode === "ai-bot") {
       feedback("Karo KI denkt nach …");
     }
-    queueMicrotask(async () => {
+    setTimeout(async () => {
       try {
         const startedAt = Date.now();
         let chosen = null;
@@ -702,7 +702,8 @@ export function initChessUi(doc = document) {
           chosen = await bot.chooseMove({ fen: expectedFen, level: match.bot.level || "easy" });
         }
         const elapsed = Date.now() - startedAt;
-        if (elapsed < 320) await new Promise((r) => setTimeout(r, 320 - elapsed));
+        const delay = match.control && match.control.baseMs <= 120000 ? 1050 : 650;
+        if (elapsed < delay) await new Promise(resolve => setTimeout(resolve, delay - elapsed));
         if (game.match.id !== expectedId || game.fen() !== expectedFen || game.status().ended || game.turn() !== match.bot.color || !chosen) return;
         const committed = game.move(chosen);
         if (committed) {
@@ -712,8 +713,8 @@ export function initChessUi(doc = document) {
           if (!nextStatus.ended) {
             playChessSound(classifyMoveSound(committed, nextStatus), { enabled: preferences.sound, win: doc.defaultView });
           }
-          const queued = premove;
-          premove = null;
+          if (nextStatus.ended || isScrubbing()) premove.length = 0;
+          const queued = premove.shift();
           premoveSelect = null;
           botPending = false;
           render(true);
@@ -723,7 +724,9 @@ export function initChessUi(doc = document) {
             if (legalMatch) {
               queueMicrotask(() => commit(queued.from, queued.to, legalMatch.promotion ? (queued.promotion || "q") : "q"));
             } else {
-              feedback("Premove war nicht mehr legal.");
+              premove.length = 0;
+              feedback("Vorgemerkte Zugfolge abgebrochen. Der nächste Zug war nicht mehr legal.");
+              markers();
             }
           }
         }
@@ -751,6 +754,7 @@ export function initChessUi(doc = document) {
     const dailyId = mode === "daily" ? game.match.dailyId : null;
     const move = game.move({ from, to, promotion });
     if (!move) { playChessSound("invalid", { win: doc.defaultView }); feedback("Zug nicht ausgeführt. Prüfe Stellung und Uhr."); render(); return false; }
+    board?.setPosition(game.fen(), false);
     if (dailyId && !matchControls.daily.move(dailyId, { from, to, promotion })) { feedback("Der Daily-Zug konnte nicht gespeichert werden."); }
     selected = null;
     const ply = game.history().length;
@@ -786,17 +790,16 @@ export function initChessUi(doc = document) {
           }
           if (isBotTurnNow()) {
             const myColor = playerColorNow();
-            if (premoveSelect && event.squareFrom && computePremoveTargets(game.rules(), premoveSelect, myColor).includes(event.squareFrom)) {
-              premove = { from: premoveSelect, to: event.squareFrom, promotion: "q" };
+            if (premoveSelect && event.squareFrom && computePremoveTargets(projectPremoves(game.rules(), premove), premoveSelect, myColor).includes(event.squareFrom)) {
+              premove.push({ from: premoveSelect, to: event.squareFrom, promotion: "q" });
               premoveSelect = null;
-              feedback(`Premove vorgemerkt: ${premove.from}→${premove.to}`);
+              feedback(`Premove vorgemerkt: ${premove.at(-1).from}→${premove.at(-1).to} · ${premove.length} vorgemerkt`);
               markers();
               return false;
             }
-            const p = game.piece(event.squareFrom);
+            const p = projectPremoves(game, premove).piece(event.squareFrom);
             if (!p || p.color !== myColor) {
               premoveSelect = null;
-              premove = null;
               markers();
               return false;
             }
@@ -831,10 +834,10 @@ export function initChessUi(doc = document) {
           if (isBotTurnNow()) {
             const myColor = playerColorNow();
             if (event.squareFrom === event.squareTo) return false;
-            if (computePremoveTargets(game.rules(), event.squareFrom, myColor).includes(event.squareTo)) {
-              premove = { from: event.squareFrom, to: event.squareTo, promotion: "q" };
+            if (computePremoveTargets(projectPremoves(game.rules(), premove), event.squareFrom, myColor).includes(event.squareTo)) {
+              premove.push({ from: event.squareFrom, to: event.squareTo, promotion: "q" });
               premoveSelect = null;
-              feedback(`Premove vorgemerkt: ${premove.from}→${premove.to}`);
+              feedback(`Premove vorgemerkt: ${premove.at(-1).from}→${premove.at(-1).to} · ${premove.length} vorgemerkt`);
               queueMicrotask(markers);
             }
             return false;
@@ -865,8 +868,8 @@ export function initChessUi(doc = document) {
         container.addEventListener("touchmove", (ev) => { ev.preventDefault(); }, { passive: false });
         container.addEventListener("contextmenu", (ev) => {
           ev.preventDefault();
-          if (premove || premoveSelect) {
-            premove = null;
+          if (premove.length || premoveSelect) {
+            premove.length = 0;
             premoveSelect = null;
             feedback("Premove abgebrochen.");
             markers();
@@ -895,21 +898,21 @@ export function initChessUi(doc = document) {
           if (isBotTurnNow()) {
             const myColor = playerColorNow();
             if (!premoveSelect) {
-              const p = game.piece(sq);
+              const p = projectPremoves(game, premove).piece(sq);
               if (p && p.color === myColor) { premoveSelect = sq; markers(); }
-              else if (premove) { premove = null; feedback("Premove abgebrochen."); markers(); }
+
               return;
             }
             if (sq === premoveSelect) return;
-            if (computePremoveTargets(game.rules(), premoveSelect, myColor).includes(sq)) {
-              premove = { from: premoveSelect, to: sq, promotion: "q" };
+            if (computePremoveTargets(projectPremoves(game.rules(), premove), premoveSelect, myColor).includes(sq)) {
+              premove.push({ from: premoveSelect, to: sq, promotion: "q" });
               premoveSelect = null;
-              feedback(`Premove vorgemerkt: ${premove.from}→${premove.to}`);
+              feedback(`Premove vorgemerkt: ${premove.at(-1).from}→${premove.at(-1).to} · ${premove.length} vorgemerkt`);
               markers();
             } else {
-              const p = game.piece(sq);
+              const p = projectPremoves(game, premove).piece(sq);
               premoveSelect = p && p.color === myColor ? sq : null;
-              if (!premoveSelect) premove = null;
+
               markers();
             }
             return;
@@ -947,8 +950,8 @@ export function initChessUi(doc = document) {
           pieceAt: square => getViewSnapshot().rules.piece(square),
           activate: square => activate(square, true),
           cancel: () => {
-            if (!selected && !premove && !premoveSelect) return;
-            selected = premove = premoveSelect = null;
+            if (!selected && !premove.length && !premoveSelect) return;
+            selected = premoveSelect = null; premove.length = 0;
             feedback("Auswahl aufgehoben.");
             markers();
           }
@@ -966,9 +969,9 @@ export function initChessUi(doc = document) {
     if (promotionMove && ["q", "r", "b", "n"].includes(choice)) commit(promotionMove.from, promotionMove.to, choice);
     promotionMove = null;
   });
-  $("game-new").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; selected = null; delete container.dataset.keyboardSquare; game.newGame(); feedback("Neues Spiel gestartet."); render(); });
-  $("game-reset").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; selected = null; delete container.dataset.keyboardSquare; game.reset(); feedback("Ausgangsposition wiederhergestellt."); render(); });
-  $("game-undo").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove = null; premoveSelect = null; if (game.undo()) { getMatchReviews().delete(game.history().length + 1); feedback("Letzten Schritt rückgängig gemacht."); } render(); });
+  $("game-new").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove.length = 0; premoveSelect = null; selected = null; delete container.dataset.keyboardSquare; game.newGame(); feedback("Neues Spiel gestartet."); render(); });
+  $("game-reset").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove.length = 0; premoveSelect = null; selected = null; delete container.dataset.keyboardSquare; game.reset(); feedback("Ausgangsposition wiederhergestellt."); render(); });
+  $("game-undo").addEventListener("click", () => { viewPly = null; newMoveWhileScrubbing = false; premove.length = 0; premoveSelect = null; if (game.undo()) { getMatchReviews().delete(game.history().length + 1); feedback("Letzten Schritt rückgängig gemacht."); } render(); });
   $("game-flip").addEventListener("click", () => { flipped = !flipped; board?.setOrientation(flipped ? COLOR.black : COLOR.white, false); const snap = getViewSnapshot(); updatePlayerBars(snap.history); markers(snap); });
   $("game-claim").addEventListener("click", () => { feedback(game.claimDraw() ? "Remis beansprucht." : "In dieser Stellung besteht kein Remisanspruch."); render(); });
   $("game-agree").addEventListener("click", () => {
@@ -1017,7 +1020,7 @@ export function initChessUi(doc = document) {
   doc.addEventListener("karo-match-started", (event) => {
     viewPly = null;
     newMoveWhileScrubbing = false;
-    premove = null;
+    premove.length = 0;
     premoveSelect = null;
     selected = null;
     delete container.dataset.keyboardSquare;

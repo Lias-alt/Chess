@@ -710,6 +710,9 @@
   .karo-learn-path-shell { height: calc(100dvh - 134px - env(safe-area-inset-bottom)); min-height: 440px; border-radius: 14px; }
 }
 .karo-path-topbar { position: relative; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: rgb(33 32 29 / 88%); backdrop-filter: blur(8px); border-bottom: 1px solid rgb(255 255 255 / 10%); }
+.karo-path-stage-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: #282724; }
+.karo-path-stage-label { color: #ede9de; font-size: .82rem; text-align: center; }
+.karo-path-stage-nav .button { font-size: .82rem; padding-inline: 8px; }
 .karo-path-coach-mini { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; border: 2px solid var(--accent); }
 .karo-path-coach-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .karo-path-title-wrap { flex: 1 1 auto; min-width: 0; display: grid; }
@@ -1119,4 +1122,43 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 .karo-online-turn {
   margin-block: .4rem;
   font-weight: 700;
+}
+
+.karo-welcome {
+  width: min(660px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 0;
+  color: #f7f5ec;
+  background: #232820;
+  border: 1px solid #59644e;
+  border-radius: 22px;
+  overflow: auto;
+}
+.karo-welcome::backdrop { background: rgb(10 13 10 / 78%); }
+.karo-welcome-art {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: clamp(110px, 30vw, 215px);
+  background: radial-gradient(ellipse at 50% 100%, #92ab66, transparent 73%), linear-gradient(140deg, #293520, #485936);
+  overflow: hidden;
+}
+.karo-welcome-art svg { width: min(25%, 125px); aspect-ratio: 1; filter: drop-shadow(0 10px 12px #172017); }
+.karo-welcome-art svg:first-child { transform: rotate(-12deg) translateY(9%); }
+.karo-welcome-art svg:nth-child(2) { width: min(30%, 158px); z-index: 1; }
+.karo-welcome-art svg:last-child { transform: rotate(12deg) translateY(9%); }
+.karo-welcome-content { padding: clamp(18px, 5vw, 36px); }
+.karo-welcome-content h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.6rem); }
+#welcome-status:empty { display: none; }
+.karo-puzzle-final { width: min(100%, 520px); margin-block: 10px 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .karo-puzzle-arrive { animation: karo-puzzle-arrive 200ms ease-out; }
+  :root:not([data-reduced-motion="true"]) .karo-puzzle-mate .karo-svg-check.is-mate { animation: karo-puzzle-mate 500ms ease-out both; }
+}
+@keyframes karo-puzzle-arrive {
+  from { opacity: 0.3; transform: translateY(5px); }
+}
+@keyframes karo-puzzle-mate {
+  from { opacity: 0.25; }
+  45% { opacity: 1; }
 }

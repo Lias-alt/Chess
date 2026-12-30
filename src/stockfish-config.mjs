@@ -59,7 +59,7 @@ export function buildStockfishStrengthConfig(level) {
   }
 
   const clampedElo = Math.max(1320, Math.min(2850, elo));
-  const movetimeMs = clampedElo >= 2200 ? 1100 : clampedElo >= 1800 ? 850 : 600;
+  const movetimeMs = clampedElo >= 2200 ? 1450 : clampedElo >= 1800 ? 950 : 600;
   return {
     elo: clampedElo,
     mode: "elo",

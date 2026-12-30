@@ -9,7 +9,7 @@ import { AnalysisEngine } from "./analysis-engine.mjs";
 import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { playChessSound, classifyMoveSound, onlineCue, bindAudioUnlock } from "./chess-audio.mjs";
-import { computeSquareFx, computePremoveTargets, renderBoardFxLayer, formatClockMs } from "./chess-board-fx.mjs";
+import { computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, formatClockMs } from "./chess-board-fx.mjs";
 
 const PIECE_NAMES = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const COLOR_LABEL = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -64,6 +64,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   let games = [];
   let activeGameId = null;
   let snapshot = null;
+  let pendingMoveSequence = null;
+  let pendingMoveFen = null;
   let snapshotReceivedAt = 0;
   let connectionState = "idle"; // idle | connecting | open | reconnecting | error
   let statusNotice = "";
@@ -71,7 +73,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
   let boardNode = null;
   bindAudioUnlock(doc);
   let selectedSquare = null;
-  let onlinePremove = null;
+  const onlinePremove = [];
   let onlinePremoveSelect = null;
   let onlineViewPly = null;
   let promotionPending = null;
@@ -266,6 +268,14 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       render();
       return false;
     }
+    if (type === "move") {
+      if (pendingMoveSequence === snapshot.sequence || snapshot.result || snapshot.turn !== snapshot.yourColor) return false;
+      const preview = new StandardGame(snapshot.fen);
+      if (!preview.move(extra.move)) return false;
+      pendingMoveSequence = snapshot.sequence;
+      pendingMoveFen = preview.fen();
+      board?.setPosition(pendingMoveFen, false);
+    }
     const clientMsgId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     socket.send(JSON.stringify({
       type,
@@ -337,6 +347,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         const sameGame = snapshot?.gameId === msg.gameId;
         const prevLen = sameGame ? (snapshot?.moves?.length ?? 0) : -1;
         const cue = onlineCue(lastSoundSnapshot, msg);
+        if (sameGame && msg.sequence < snapshot.sequence) return;
+        if (!sameGame || msg.result) onlinePremove.length = 0;
         snapshot = msg;
         snapshotReceivedAt = Date.now();
         selectedSquare = null;
@@ -346,24 +358,23 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           playChessSound(classifyMoveSound({ san }), { win, opponentTurn: msg.turn !== msg.yourColor });
         } else if (cue) playChessSound(cue, { win, piecePlaced: prevLen >= 0 && msg.moves.length > prevLen });
         if (lastSoundSnapshot?.gameId !== msg.gameId || msg.sequence >= lastSoundSnapshot.sequence) lastSoundSnapshot = msg;
-        render();
         // Auto-execute queued online premove if it is now our turn and the move is strictly legal
-        if (onlinePremove && !msg.result && msg.turn === msg.yourColor) {
-          const queued = onlinePremove;
-          onlinePremove = null;
+        if (onlinePremove.length && !msg.result && msg.turn === msg.yourColor && onlineViewPly === null && pendingMoveSequence !== msg.sequence) {
+          const queued = onlinePremove.shift();
           onlinePremoveSelect = null;
           try {
             const rr = new StandardGame(msg.initialFen);
             for (const mv of msg.moves) rr.move(mv);
             const match = rr.moves(queued.from).find((m) => m.to === queued.to);
             if (match) {
-              queueMicrotask(() => sendAction("move", { move: match.promotion ? { from: queued.from, to: queued.to, promotion: queued.promotion || "q" } : { from: queued.from, to: queued.to } }));
+              sendAction("move", { move: match.promotion ? { from: queued.from, to: queued.to, promotion: queued.promotion || "q" } : { from: queued.from, to: queued.to } });
             } else {
-              statusNotice = "Premove war nicht mehr legal.";
-              render();
+              onlinePremove.length = 0;
+              statusNotice = "Vorgemerkte Zugfolge abgebrochen. Der nächste Zug war nicht mehr legal.";
             }
           } catch { /* ignore */ }
         }
+        render();
         if (prevLen >= 0 && msg.moves?.length > prevLen) evaluateLatestOnlineMove();
         return;
       }
@@ -374,6 +385,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         return;
       }
       if (msg.type === "error") {
+        pendingMoveSequence = null;
+        onlinePremove.length = 0;
         playChessSound(msg.code === "illegal_move" ? "invalid" : "error", { win });
         statusNotice = errorText(msg.code);
         render();
@@ -381,6 +394,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
     };
     ws.onclose = (event) => {
       if (socket !== ws) return;
+      pendingMoveSequence = null;
       closeGameSocket(false);
       if (paused || activeGameId !== gameId) return;
       if (event.code === 4001 || event.code === 4003 || event.code === 4009) {
@@ -405,6 +419,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
 
   async function openGame(gameId) {
     closeGameSocket(true);
+    onlinePremove.length = 0;
+    pendingMoveSequence = null;
     activeGameId = gameId;
     reconnectAttempt = 0;
     selectedSquare = null;
@@ -469,7 +485,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       const orientation = snapshot.yourColor === "b" ? "b" : "w";
       const oppTurn = isLive && !snapshot.result && snapshot.turn !== snapshot.yourColor;
       const activeSel = !isLive ? null : (oppTurn ? onlinePremoveSelect : selectedSquare);
-      const pmTargets = isLive && oppTurn && onlinePremoveSelect ? computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor) : [];
+      const pmTargets = isLive && oppTurn && onlinePremoveSelect ? computePremoveTargets(projectPremoves(rules, onlinePremove), onlinePremoveSelect, snapshot.yourColor) : [];
       renderBoardFxLayer(boardNode, computeSquareFx(rules, statusForFx, activeSel, isLive ? onlinePremove : null, pmTargets, onlinePrefs.showLegalTargets), orientation);
       const ply = viewSnap ? viewSnap.ply : (snapshot.moves?.length ?? 0);
       const rev = showOnlineLiveBadges() ? onlineLiveReviews.get(snapshot.gameId)?.get(ply) : null;
@@ -485,7 +501,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
     const isMyTurn = isLive && !snapshot.result && snapshot.turn === snapshot.yourColor;
     try {
       board = new Chessboard(container, {
-        position: viewSnap ? viewSnap.fen : snapshot.fen,
+        position: isLive && !snapshot.result && pendingMoveSequence === snapshot.sequence
+          ? pendingMoveFen : viewSnap?.fen ?? snapshot.fen,
         orientation: snapshot.yourColor === "b" ? COLOR.black : COLOR.white,
         assetsUrl: "/vendor/cm-chessboard/assets/",
         style: { cssClass: "karo", showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
@@ -497,14 +514,14 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         const isOppTurn = snapshot.turn !== snapshot.yourColor;
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
           if (isOppTurn) {
-            if (onlinePremoveSelect && event.squareFrom && computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor).includes(event.squareFrom)) {
-              onlinePremove = { from: onlinePremoveSelect, to: event.squareFrom, promotion: "q" };
+            if (onlinePremoveSelect && event.squareFrom && computePremoveTargets(projectPremoves(rules, onlinePremove), onlinePremoveSelect, snapshot.yourColor).includes(event.squareFrom)) {
+              onlinePremove.push({ from: onlinePremoveSelect, to: event.squareFrom, promotion: "q" });
               onlinePremoveSelect = null;
               applyMarkers(rules);
               return false;
             }
-            const p = rules.piece(event.squareFrom);
-            if (!p || p.color !== snapshot.yourColor) { onlinePremoveSelect = null; onlinePremove = null; applyMarkers(rules); return false; }
+            const p = projectPremoves(rules, onlinePremove).piece(event.squareFrom);
+            if (!p || p.color !== snapshot.yourColor) { onlinePremoveSelect = null; applyMarkers(rules); return false; }
             onlinePremoveSelect = event.squareFrom;
             applyMarkers(rules);
             return true;
@@ -535,8 +552,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         }
         if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {
           if (isOppTurn) {
-            if (event.squareFrom !== event.squareTo && computePremoveTargets(rules, event.squareFrom, snapshot.yourColor).includes(event.squareTo)) {
-              onlinePremove = { from: event.squareFrom, to: event.squareTo, promotion: "q" };
+            if (event.squareFrom !== event.squareTo && computePremoveTargets(projectPremoves(rules, onlinePremove), event.squareFrom, snapshot.yourColor).includes(event.squareTo)) {
+              onlinePremove.push({ from: event.squareFrom, to: event.squareTo, promotion: "q" });
               onlinePremoveSelect = null;
               queueMicrotask(() => applyMarkers(rules));
             }
@@ -576,8 +593,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       container.addEventListener("touchmove", (ev) => { ev.preventDefault(); }, { passive: false });
       container.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
-        if (onlinePremove || onlinePremoveSelect) {
-          onlinePremove = null;
+        if (onlinePremove.length || onlinePremoveSelect) {
+          onlinePremove.length = 0;
           onlinePremoveSelect = null;
           applyMarkers(rules);
         }
@@ -591,20 +608,20 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         }
         if (!isMyTurn) {
           if (!onlinePremoveSelect) {
-            const p = rules.piece(sq);
+            const p = projectPremoves(rules, onlinePremove).piece(sq);
             if (p && p.color === snapshot.yourColor) { onlinePremoveSelect = sq; applyMarkers(rules); }
-            else if (onlinePremove) { onlinePremove = null; applyMarkers(rules); }
+
             return;
           }
           if (sq === onlinePremoveSelect) return;
-          if (computePremoveTargets(rules, onlinePremoveSelect, snapshot.yourColor).includes(sq)) {
-            onlinePremove = { from: onlinePremoveSelect, to: sq, promotion: "q" };
+          if (computePremoveTargets(projectPremoves(rules, onlinePremove), onlinePremoveSelect, snapshot.yourColor).includes(sq)) {
+            onlinePremove.push({ from: onlinePremoveSelect, to: sq, promotion: "q" });
             onlinePremoveSelect = null;
             applyMarkers(rules);
           } else {
-            const p = rules.piece(sq);
+            const p = projectPremoves(rules, onlinePremove).piece(sq);
             onlinePremoveSelect = p && p.color === snapshot.yourColor ? sq : null;
-            if (!onlinePremoveSelect) onlinePremove = null;
+
             applyMarkers(rules);
           }
           return;
@@ -642,7 +659,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         pieceAt: square => rules.piece(square),
         activate: square => activate(square, true),
         cancel: () => {
-          selectedSquare = onlinePremove = onlinePremoveSelect = null;
+          selectedSquare = onlinePremoveSelect = null; onlinePremove.length = 0;
           applyMarkers(rules, viewSnap);
         }
       });

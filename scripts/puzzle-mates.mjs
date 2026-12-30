@@ -2,7 +2,7 @@ import { puzzles } from "../src/puzzle-content.mjs";
 import { Chess } from "chess.js";
 
 // Enumerate every winning attack, retaining a branch only if every defence loses.
-// These small, pawnless K+Q vs K positions have no draw claims within five plies.
+// The catalogue starts from fresh positions and searches at most five plies.
 export function forcedMates(fen, turns) {
   const chess = new Chess(fen);
   const cache = new Map();

@@ -1,5 +1,6 @@
 import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
 import { playChessSound } from "./chess-audio.mjs";
+import { computeSquareFx, renderBoardFxLayer } from "./chess-board-fx.mjs";
 import { StandardGame } from "./chess-rules.mjs";
 import { courses, allLessons, allTasks } from "./learning-content.mjs";
 import { readProgress, saveProgress, courseProgress, lessonStepCount, recordAnswer, queueReview, finishReviewTask } from "./learning-progress.mjs";
@@ -17,6 +18,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
   let board, course = null, lesson = null, stepIndex = 0, message = "", screen = "path";
   let stepGame = null, matchingLines = [], lineIndex = 0, hintIndex = 0, solutionShown = false, reviewMode = false, currentTaskId = null;
   let search = "", categoryFilter = "", levelFilter = "";
+  let finalMate = null;
 
   const element = (tag, text = "", className = "") => { const node = doc.createElement(tag); node.textContent = text; if (className) node.className = className; return node; };
   const button = (text, fn, cls = "button button-secondary") => {
@@ -165,6 +167,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
   }
 
   function prepareStep() {
+    finalMate = null;
     const step = lesson.steps[stepIndex];
     stepGame = step?.type === "move" ? new StandardGame(step.fen === "start" || !step.fen ? undefined : step.fen) : null;
     matchingLines = step?.solutions ?? (step?.move ? [[step.move]] : []); lineIndex = 0; hintIndex = 0; solutionShown = false;
@@ -173,14 +176,24 @@ export function initLearning(doc = document, storage = window.localStorage) {
   }
 
   function finishStep(piecePlaced = false) {
+    const mate = piecePlaced === true && stepGame?.status().reason === "checkmate";
     stepIndex++;
-    if (stepIndex >= lesson.steps.length || reviewMode) sound("progress", piecePlaced === true);
+    if (mate) sound("checkmate-win");
+    else if (stepIndex >= lesson.steps.length || reviewMode) sound("progress", piecePlaced === true);
     else if (currentTaskId) sound("taskComplete", piecePlaced === true);
     else if (lesson.steps[stepIndex]?.type === "move") sound("taskStart");
-    if (reviewMode && currentTaskId) {
+    if (reviewMode && currentTaskId && !mate) {
       finishReviewTask(progress, currentTaskId); persist(); message = "Wiederholung richtig abgeschlossen."; reviewMode = false; reviewOverview(); return;
     }
-    progress.lessons[lesson.id] = Math.max(lessonStepCount(lesson, progress), stepIndex); persist();
+    if (reviewMode && currentTaskId) finishReviewTask(progress, currentTaskId);
+    else progress.lessons[lesson.id] = Math.max(lessonStepCount(lesson, progress), stepIndex);
+    persist();
+    if (mate) {
+      finalMate = stepGame;
+      message = stepIndex >= lesson.steps.length ? "Schachmatt. Lektion abgeschlossen." : "Schachmatt. Aufgabe gelöst.";
+      exercise();
+      return;
+    }
     if (stepIndex >= lesson.steps.length) { message = "Lektion abgeschlossen."; exercise(); return; }
     message = "Richtig. Weiter geht’s."; prepareStep();
   }
@@ -211,6 +224,22 @@ export function initLearning(doc = document, storage = window.localStorage) {
     const progressLine = element("p", `Schritt ${Math.min(stepIndex + 1, lesson.steps.length)} von ${lesson.steps.length}${reviewMode ? " · Wiederholung" : ""}`, "muted"); root.append(progressLine);
     const stepProgress = doc.createElement("progress"); stepProgress.max = lesson.steps.length; stepProgress.value = stepIndex; stepProgress.setAttribute("aria-label", `Schritt ${stepIndex + 1} von ${lesson.steps.length}`); root.append(stepProgress);
     const feedback = element("p", message, "learning-feedback"); feedback.setAttribute("role", "status"); feedback.setAttribute("aria-live", "polite"); root.append(feedback);
+    if (finalMate) {
+      const finalBoard = element("div", "", "learning-board karo-puzzle-final karo-puzzle-mate");
+      root.append(finalBoard);
+      try {
+        board = new Chessboard(finalBoard, { position: finalMate.fen(), assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
+        renderBoardFxLayer(finalBoard, computeSquareFx(finalMate, finalMate.status()), "w");
+      } catch { finalBoard.remove(); }
+      if (reviewMode) {
+        root.append(button("Zur Wiederholungsliste", reviewOverview, true));
+        return;
+      }
+      if (step) {
+        root.append(button("Weiter", prepareStep, "button button-cta"));
+        return;
+      }
+    }
     if (!step) {
       const doneCard = element("article", "", "route-card learning-card");
       doneCard.append(element("h3", "Lektion abgeschlossen!"), element("p", "Sehr gut – dein Fortschritt im Lernpfad wurde gespeichert."));

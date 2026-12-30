@@ -125,13 +125,34 @@ export function computePremoveTargets(rules, fromSq, color) {
 }
 
 /** Pure helper computing all visual FX markers for the current board position. */
+export function projectPremoves(rules, queue) {
+  const squares = new Map();
+  const piece = square => squares.has(square) ? squares.get(square) : rules.piece(square);
+  for (const { from, to, promotion } of queue) {
+    const moving = piece(from);
+    if (!moving) continue;
+    squares.set(from, null);
+    squares.set(to, moving.type === "p" && /^[a-h][18]$/.test(to)
+      ? { ...moving, type: promotion || "q" } : moving);
+    if (moving.type === "k" && from[0] === "e" && ["c", "g"].includes(to[0])) {
+      const rookFrom = (to[0] === "g" ? "h" : "a") + from[1];
+      const rookTo = (to[0] === "g" ? "f" : "d") + from[1];
+      squares.set(rookTo, piece(rookFrom));
+      squares.set(rookFrom, null);
+    }
+  }
+  return { piece };
+}
+
 export function computeSquareFx(rules, status, selectedSquare = null, premove = null, premoveTargets = [], showLegalTargets = true) {
+  const queue = Array.isArray(premove) ? premove : premove ? [premove] : [];
   const fx = {
     selectedSquare: selectedSquare || null,
     legalTargets: [],
     captureTargets: [],
-    premoveFrom: premove?.from || null,
-    premoveTo: premove?.to || null,
+    premoveFrom: queue[0]?.from || null,
+    premoveTo: queue[0]?.to || null,
+    premoveQueue: queue,
     premoveTargets: Array.isArray(premoveTargets) ? premoveTargets : [],
     kingCheckSq: null,
     mateLoserSq: null,
@@ -254,8 +275,12 @@ export function renderBoardFxLayer(hostEl, fx, orientation = "w") {
         under.append(rect);
       };
 
-      if (fx.premoveFrom) addSqFill(fx.premoveFrom, "#eb6150", 0.56, "karo-svg-premove");
-      if (fx.premoveTo) addSqFill(fx.premoveTo, "#eb6150", 0.68, "karo-svg-premove");
+      const origins = new Set(fx.premoveQueue.map(move => move.from));
+      const destinations = new Set(fx.premoveQueue.map(move => move.to));
+      for (const square of origins) {
+        if (!destinations.has(square)) addSqFill(square, "#eb6150", 0.48, "karo-svg-premove");
+      }
+      for (const square of destinations) addSqFill(square, "#eb6150", 0.60, "karo-svg-premove");
 
       if (fx.kingCheckSq) {
         const sqRect = boardGroup.querySelector(`rect[data-square="${fx.kingCheckSq}"]`);
