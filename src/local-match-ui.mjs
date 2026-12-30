@@ -120,6 +120,12 @@ export function initLocalMatchControls(doc, game, refreshBoard) {
     }
     if (!daily.games.length) dailyList.append(el("p", "Noch keine Daily-Partien.", "small muted"));
   }
+  doc.addEventListener("karo-resume-local-match", event => {
+    if (!game.open(event.detail?.id)) return;
+    doc.dispatchEvent(new doc.defaultView.CustomEvent("karo-open-play-subview", { detail: { screen: "play-local" } }));
+    refreshBoard(true);
+    refresh();
+  });
   const timer = doc.defaultView.setInterval(() => { if (game.tick()) { refreshBoard(); refresh(); } else showClocks(); }, 250);
   refresh(); return { refresh, daily, stop: () => doc.defaultView.clearInterval(timer) };
 }

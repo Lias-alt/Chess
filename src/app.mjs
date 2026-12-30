@@ -378,6 +378,10 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     history.replaceState(null, "", "#home");
   }
   bindAudioUnlock(document);
+  document.querySelector(".karo-hero-play")?.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    document.dispatchEvent(new window.CustomEvent("karo-open-play-subview", { detail: { screen: "hub" } }));
+  });
   initializeMoreNavDialog();
   renderRoute();
   window.addEventListener("hashchange", navigate);

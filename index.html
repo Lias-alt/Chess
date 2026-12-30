@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#262421" />
+    <meta name="theme-color" content="#1c1e19" />
     <meta name="description" content="Karo — Schach, Analyse und Lernen im privaten Kreis." />
     <title>Karo — Schach im eigenen Kreis</title>
     <link rel="stylesheet" href="/src/style.css" />
@@ -18,20 +18,20 @@
       <aside class="sidebar" aria-label="Hauptnavigation">
         <a class="brand" href="#home" aria-label="Karo Startseite">
           <span class="brand-mark" aria-hidden="true">K</span>
-          <span>Karo</span>
+          <span class="brand-name">Karo</span>
         </a>
         <nav class="nav-list" aria-label="Bereiche">
-          <a class="nav-item" href="#home" data-route="home"><span class="nav-icon" aria-hidden="true">⌂</span>Startseite</a>
-          <a class="nav-item" href="#play" data-route="play"><span class="nav-icon" aria-hidden="true">♞</span>Spielen</a>
-          <a class="nav-item" href="#puzzles" data-route="puzzles"><span class="nav-icon" aria-hidden="true">◇</span>Rätsel</a>
-          <a class="nav-item" href="#learn" data-route="learn"><span class="nav-icon" aria-hidden="true">▤</span>Lernen</a>
-          <a class="nav-item" href="#openings" data-route="openings"><span class="nav-icon" aria-hidden="true">♙</span>Eröffnungen</a>
-          <a class="nav-item" href="#analysis" data-route="analysis"><span class="nav-icon" aria-hidden="true">⌕</span>Analyse</a>
-          <a class="nav-item" href="#profile" data-route="profile"><span class="nav-icon" aria-hidden="true">◉</span>Profil</a>
-          <a class="nav-item" href="#friends" data-route="friends"><span class="nav-icon" aria-hidden="true">♧</span>Freunde</a>
+          <a class="nav-item" href="#home" data-route="home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Startseite</span></a>
+          <a class="nav-item" href="#play" data-route="play"><span class="nav-icon" aria-hidden="true">♞</span><span class="nav-label">Spielen</span></a>
+          <a class="nav-item" href="#puzzles" data-route="puzzles"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Rätsel</span></a>
+          <a class="nav-item" href="#learn" data-route="learn"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Lernen</span></a>
+          <a class="nav-item" href="#openings" data-route="openings"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Eröffnungen</span></a>
+          <a class="nav-item" href="#analysis" data-route="analysis"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-label">Analyse</span></a>
+          <a class="nav-item" href="#profile" data-route="profile"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Profil</span></a>
+          <a class="nav-item" href="#friends" data-route="friends"><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-label">Freunde</span></a>
         </nav>
         <div class="sidebar-bottom">
-          <a class="nav-item" href="#settings" data-route="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Einstellungen</a>
+          <a class="nav-item" href="#settings" data-route="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Einstellungen</span></a>
           <div class="privacy-note"><span class="privacy-dot"></span>Privater Spielkreis</div>
         </div>
       </aside>
@@ -45,16 +45,15 @@
         </header>
 
         <div class="app-view" id="view-home" data-view="home">
-          <header class="view-heading home-desktop-heading">
-            <div><p class="eyebrow">DEIN PRIVATER SCHACHRAUM</p><h1 tabindex="-1">Willkommen zurück.</h1><p class="welcome-copy">Spielen, lernen und eigene Fortschritte im Blick behalten.</p></div>
+          <header class="karo-home-hero">
+            <div class="karo-hero-art" aria-hidden="true"></div>
+            <div class="karo-hero-copy">
+              <h1 tabindex="-1">Bereit für eine Partie?</h1>
+              <p>Spiele gegen Freunde, einen Bot oder zu zweit am selben Gerät.</p>
+              <a class="button button-cta karo-hero-play" href="#play">Spielen <span aria-hidden="true">→</span></a>
+            </div>
           </header>
-          <div class="karo-home-feed">
-            <div id="dashboard-data" aria-live="polite"></div>
-          </div>
-          <div class="home-sticky-cta" aria-label="Schnellstart">
-            <button id="home-split-time" class="karo-split-time-btn" type="button" aria-label="Bedenkzeit wählen">⚡ 5 min</button>
-            <a class="button button-cta karo-split-play-btn" href="#play">Spielen</a>
-          </div>
+          <div id="dashboard-data"></div>
         </div>
 
         <section class="app-view route-view route-view-wide" id="view-play" data-view="play" hidden aria-labelledby="play-page-title">

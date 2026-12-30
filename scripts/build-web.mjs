@@ -13,6 +13,7 @@ for (const file of ["style.css", "app.mjs", "dashboard-ui.mjs", "time-control.mj
   await copy(`src/${file}`, `src/${file}`);
 }
 await copy("src/assets/images/karo_coach_avatar_1798491945103.jpg", "src/assets/images/karo_coach_avatar_1798491945103.jpg");
+await copy("src/assets/images/karo-home-knight.jpg", "src/assets/images/karo-home-knight.jpg");
 await copy("node_modules/chess.js/dist/esm/chess.js", "vendor/chess.js/chess.js");
 await copy("node_modules/chess.js/LICENSE", "vendor/chess.js/LICENSE");
 for (const entry of ["src", "assets", "LICENSE"]) {

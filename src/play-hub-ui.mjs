@@ -212,31 +212,6 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     return head;
   }
 
-  function pawnHandSvg() {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = doc.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 120 96");
-    svg.setAttribute("class", "karo-hub-emblem");
-    svg.setAttribute("aria-hidden", "true");
-    const add = (tag, attrs) => {
-      const n = doc.createElementNS(ns, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-      svg.append(n);
-    };
-    // Pedestal ring (subtle chessboard accent)
-    add("ellipse", { cx: 60, cy: 78, rx: 38, ry: 11, fill: "#1a1916" });
-    add("ellipse", { cx: 60, cy: 75, rx: 32, ry: 8.5, fill: "#4f7827" });
-    add("ellipse", { cx: 60, cy: 73, rx: 28, ry: 6.5, fill: "#81b64c" });
-    // Classic ivory chess pawn
-    add("path", { d: "M41 72 C42 63 49 58 51 48 L69 48 C71 58 78 63 79 72 Z", fill: "#eeeed2", stroke: "#262421", "stroke-width": 2, "stroke-linejoin": "round" });
-    add("ellipse", { cx: 60, cy: 48, rx: 14, ry: 4.5, fill: "#d9d8ba", stroke: "#262421", "stroke-width": 2 });
-    add("circle", { cx: 60, cy: 31, r: 13.5, fill: "#f6f6e8", stroke: "#262421", "stroke-width": 2 });
-    // Subtle specular highlight
-    add("circle", { cx: 55.5, cy: 26.5, r: 3.5, fill: "#ffffff", opacity: "0.75" });
-    add("path", { d: "M48 68 C50 61 53 56 54 52", fill: "none", stroke: "#ffffff", "stroke-width": 2.5, "stroke-linecap": "round", opacity: "0.55" });
-    return svg;
-  }
-
   async function loadFriends() {
     try {
       const res = await fetch("/api/v1/social", { credentials: "same-origin" });
@@ -258,7 +233,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     const timeOpt = readSelectedTime(storage);
     const wrap = el("div", "", "karo-hub");
     wrap.append(buildHubHeader("Spielen"));
-    wrap.append(pawnHandSvg());
+
 
     const timeBtn = btn("", () => {
       openTimeControlDialog(doc, storage, () => {
@@ -352,7 +327,8 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
       return svg;
     };
 
-    const modes = el("div", "", "karo-hub-modes");
+    const modes = el("section", "", "karo-hub-modes");
+    modes.append(el("h3", "Weitere Spielmodi", "karo-hub-section-title"));
     const modeRow = (iconPaths, iconBg, iconColor, title, fn, sub = "") => {
       const r = btn("", fn, "karo-hub-mode-row");
       const ic = el("span", "", "karo-hub-mode-icon");
@@ -424,8 +400,11 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
       modes.append(extra);
     }
 
-    if (strengthRow) wrap.append(timeBtn, modeSwitch, strengthRow, startBtn, modes);
-    else wrap.append(timeBtn, modeSwitch, startBtn, modes);
+    const setup = el("section", "", "karo-hub-setup");
+    setup.append(el("h3", "Neue Partie", "karo-hub-section-title"), modeSwitch, timeBtn);
+    if (strengthRow) setup.append(strengthRow);
+    setup.append(startBtn);
+    wrap.append(setup, modes);
     root.replaceChildren(wrap);
   }
 

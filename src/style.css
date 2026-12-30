@@ -537,87 +537,8 @@
 .karo-more-row:hover { background: var(--surface-raised); }
 .karo-more-ic { width: 26px; text-align: center; font-size: 19px; }
 
-/* ===== HOME FEED ===== */
-.karo-home-feed { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; padding-bottom: 14px; }
-#dashboard-data { display: grid; gap: 14px; }
-.karo-home-task-strip { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(136px, 0.9fr); gap: 10px; }
-.karo-home-puzzle-card { display: flex; gap: 12px; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #3c4d32 0%, #302e2b 75%); border: 1px solid #4d6140; align-items: center; }
-.karo-home-puzzle-thumb { flex: 0 0 58px; width: 58px; height: 58px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, #52853e, #2f5523); color: #f6f6f2; font-size: 30px; box-shadow: 0 4px 0 #233f1b; }
-.karo-home-puzzle-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 8px; }
-.karo-home-puzzle-title { margin: 0; font-size: 17px; font-weight: 800; }
-.karo-home-puzzle-progress { display: grid; gap: 5px; }
-.karo-gold-meta { font-size: 12px; font-weight: 750; color: #f0c419; font-variant-numeric: tabular-nums; }
 .karo-gold-bar { width: 100%; height: 9px; border-radius: 999px; background: rgb(0 0 0 / 40%); overflow: hidden; }
 .karo-gold-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e6a64c, #f5cb38); transition: width .2s ease; }
-.karo-home-solve-btn { justify-self: start; min-height: 36px; padding: 0 14px; font-size: 13px; }
-.karo-home-daily-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-.karo-home-daily-icon { font-size: 24px; color: #f0c419; }
-.karo-home-daily-card h3 { margin: 0; font-size: 14px; }
-.karo-home-daily-card p { margin: 0; }
-.karo-home-daily-btn { min-height: 34px; padding: 0 12px; font-size: 12px; }
-
-.karo-home-feature-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-.karo-home-feature-copy { display: grid; gap: 2px; min-width: 0; }
-.karo-home-kicker { font-size: 11px; font-weight: 750; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
-.karo-home-feature-btn { flex: 0 0 auto; min-height: 40px; padding: 0 16px; }
-
-.karo-home-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; }
-.karo-home-sec-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
-.karo-home-sec-link { font-size: 13px; font-weight: 650; color: var(--muted); }
-.karo-home-sec-link:hover { color: var(--text); }
-
-.karo-home-tiles { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-.karo-home-tiles::-webkit-scrollbar { display: none; }
-.karo-home-tile { flex: 0 0 108px; display: grid; justify-items: center; gap: 4px; padding: 14px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
-@media (min-width: 761px) {
-  .karo-home-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
-  .karo-home-tile { flex: initial; }
-}
-.karo-home-tile:hover { background: var(--surface-raised); }
-.karo-home-tile-icon { font-size: 24px; line-height: 1; }
-.karo-home-tile-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
-.karo-home-tile-lbl { font-size: 12px; color: var(--muted); }
-
-.karo-home-friends-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-.karo-home-friends-row::-webkit-scrollbar { display: none; }
-.karo-home-friend-card { flex: 0 0 120px; display: grid; justify-items: center; gap: 7px; padding: 12px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
-.karo-home-friend-av { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 10px; background: var(--surface-raised); font-size: 22px; font-weight: 750; }
-.karo-home-friend-name { font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.karo-home-friend-btn { min-height: 32px; width: 100%; padding: 0 8px; font-size: 11px; }
-
-.karo-home-history { display: grid; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
-.karo-home-empty-row { margin: 0; padding: 14px; }
-.karo-home-hist-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid rgb(255 255 255 / 5%); }
-.karo-home-hist-row:last-child { border-bottom: 0; }
-.karo-home-hist-row:hover { background: var(--surface-raised); }
-.karo-home-hist-ic { font-size: 18px; width: 22px; text-align: center; color: #f0c419; }
-.karo-home-hist-meta { flex: 1 1 auto; min-width: 0; display: grid; }
-.karo-res-sq { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 6px; font-weight: 900; font-size: 15px; line-height: 1; }
-.karo-res-sq.is-win { background: var(--win); color: #111c08; }
-.karo-res-sq.is-loss { background: var(--danger); color: #fff; }
-.karo-res-sq.is-draw { background: var(--draw); color: #fff; }
-.karo-hist-star { color: var(--accent); font-size: 17px; }
-
-.karo-home-activity { display: grid; gap: 8px; }
-.karo-home-act-card { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
-.karo-home-act-card:hover { background: var(--surface-raised); }
-.karo-home-act-ic { font-size: 22px; width: 32px; text-align: center; color: var(--accent); }
-.karo-home-act-copy { display: grid; gap: 2px; }
-
-/* Sticky Split CTA bar on Home (5 min | Spielen) */
-.home-sticky-cta { display: none; }
-@media (max-width: 760px) {
-  .home-desktop-heading { display: none; }
-  .play-desktop-heading { display: none; }
-  .main-content { padding: 0 12px 136px; }
-  .topbar { height: 52px; padding-inline: 2px; border-bottom-color: rgb(255 255 255 / 6%); }
-  .mobile-brand { display: inline-flex; font-size: 19px; margin: 0 auto; }
-  .home-sticky-cta { position: fixed; z-index: 25; left: 0; right: 0; bottom: calc(63px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 8px 12px; background: linear-gradient(to top, rgb(38 36 33 / 98%) 72%, transparent); }
-  .karo-split-time-btn { flex: 0 0 auto; min-width: 76px; min-height: 52px; padding: 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-raised); color: var(--text); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; }
-  .karo-split-time-ic { color: #f0c419; font-size: 16px; line-height: 1; }
-  .karo-split-play-btn { flex: 1 1 auto; }
-  .karo-home-task-strip { grid-template-columns: minmax(0, 1.85fr) minmax(122px, 0.85fr); }
-}
 
 /* ===== SPIELEN-HUB, BOTS, COACH & FRIENDS ===== */
 #view-play:not([data-play-screen="play-local"]) > .chess-actions,
@@ -1061,18 +982,10 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 .karo-hub-mode-row:active { transform: scale(0.985); }
 .karo-hub-mode-chev { margin-left: auto; font-size: 20px; color: var(--muted); padding-right: 4px; }
 
-.karo-home-puzzle-card, .karo-home-daily-card, .karo-home-feature-card, .karo-home-tile, .karo-home-act-card {
-  box-shadow: 0 5px 16px rgb(0 0 0 / 20%);
-  transition: transform .12s ease, border-color .14s ease, background .14s ease;
-}
-.karo-home-tile:hover, .karo-home-act-card:hover { transform: translateY(-1px); border-color: var(--line-strong); }
-.karo-home-tile:active, .karo-home-act-card:active { transform: scale(0.98); }
-
 /* Reduced motion guards */
 @media (prefers-reduced-motion: reduce) {
   .button-cta, .karo-path-node, .karo-diamond-tile, .karo-gold-bar-fill, .karo-mode-opt, .karo-strength-chip,
-  .karo-bot-card, .karo-hub-mode-row, .karo-home-puzzle-card, .karo-home-daily-card, .karo-home-feature-card,
-  .karo-home-tile, .karo-home-act-card, .karo-live-icon-btn, .karo-sheet-opt-btn { transition: none !important; }
+  .karo-bot-card, .karo-hub-mode-row, .karo-live-icon-btn, .karo-sheet-opt-btn { transition: none !important; }
   .karo-vs-banner, .karo-fx-check, svg.cm-chessboard .karo-svg-check { animation: none !important; }
 }
 :root[data-reduced-motion="true"] .button-cta,
@@ -1083,11 +996,6 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 :root[data-reduced-motion="true"] .karo-strength-chip,
 :root[data-reduced-motion="true"] .karo-bot-card,
 :root[data-reduced-motion="true"] .karo-hub-mode-row,
-:root[data-reduced-motion="true"] .karo-home-puzzle-card,
-:root[data-reduced-motion="true"] .karo-home-daily-card,
-:root[data-reduced-motion="true"] .karo-home-feature-card,
-:root[data-reduced-motion="true"] .karo-home-tile,
-:root[data-reduced-motion="true"] .karo-home-act-card,
 :root[data-reduced-motion="true"] .karo-live-icon-btn,
 :root[data-reduced-motion="true"] .karo-sheet-opt-btn { transition: none !important; }
 :root[data-reduced-motion="true"] .karo-vs-banner,
@@ -1161,4 +1069,102 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 @keyframes karo-puzzle-mate {
   from { opacity: 0.25; }
   45% { opacity: 1; }
+}
+
+/* Shared surfaces and responsive navigation */
+:root {
+  --page: #1c1e19;
+  --sidebar: #181a16;
+  --surface: #272a22;
+  --surface-raised: #32372b;
+  --surface-soft: #21241d;
+  --line: #3b4134;
+  --line-strong: #565f4a;
+  --muted: #c1c5b7;
+  --accent: #abd37c;
+  --accent-hover: #bddf99;
+  --accent-shadow: #56793a;
+  --radius-card: 16px;
+  --shadow-card: 0 12px 30px rgb(0 0 0 / 19%);
+}
+html, body { background: var(--page); }
+.sidebar { overflow-y: auto; }
+.sidebar-bottom { padding-top: 16px; }
+.topbar { border-bottom-color: var(--line); }
+.route-view { padding-block-start: clamp(18px, 3vw, 36px); }
+.route-view, .chess-controls, .learning-workspace > *, .analysis-panel { min-width: 0; }
+.panel, .route-card { box-shadow: none; }
+.chess-actions > *, .analysis-controls > * { min-width: 0; overflow-wrap: anywhere; }
+.karo-hub-setup { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-soft); }
+.karo-hub-section-title { margin: 0 0 4px; font-size: 1rem; }
+.karo-hub-modes { align-content: start; margin: 0; min-width: 0; }
+.karo-hub-mode-row { box-shadow: none; }
+
+#view-home { max-width: 1220px; padding-block: clamp(12px, 3vw, 34px) 28px; }
+.karo-home-hero { position: relative; display: grid; isolation: isolate; overflow: hidden; min-height: 320px; border-radius: 22px; border: 1px solid #49513c; background: #22291b; }
+.karo-hero-art { position: absolute; z-index: -2; inset: 0 0 0 36%; background: center 52% / cover no-repeat url("/src/assets/images/karo-home-knight.jpg"); }
+.karo-home-hero::before { content: ""; z-index: -1; position: absolute; inset: 0; background: linear-gradient(90deg, #22291b 36%, rgb(34 41 27 / 62%) 52%, transparent 76%); }
+.karo-hero-copy { align-self: center; padding: clamp(22px, 5vw, 60px); max-width: 565px; }
+.karo-hero-copy h1 { margin: 0; max-width: 12ch; font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: .98; letter-spacing: -.06em; text-wrap: balance; }
+.karo-hero-copy p { margin: 18px 0 25px; max-width: 34ch; color: #e0e6d6; }
+.karo-hero-play { display: inline-flex; gap: 24px; align-items: center; min-height: 52px; padding-inline: 25px; }
+.karo-hero-play span { font-size: 1.2em; }
+#dashboard-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .39fr); gap: clamp(16px, 3vw, 32px); margin-block-start: 28px; }
+#dashboard-data h2 { margin: 0 0 12px; font-size: 1.22rem; letter-spacing: -.025em; }
+.karo-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.karo-dashboard-card, .karo-dashboard-side-link { display: flex; align-items: center; gap: 12px; padding: 14px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.karo-dashboard-card:hover, .karo-dashboard-side-link:hover { border-color: var(--line-strong); background: var(--surface-raised); }
+.karo-dashboard-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 10px; background: #35452d; color: var(--accent); font-size: 22px; }
+.karo-dashboard-copy { min-width: 0; flex: 1; }
+.karo-dashboard-copy h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.karo-dashboard-copy p, .karo-dashboard-copy small, .karo-dashboard-side-link span { display: block; margin: 4px 0 0; color: var(--muted); font-size: .79rem; }
+.karo-dashboard-copy small { color: var(--accent); }
+.karo-dashboard-arrow { color: var(--muted); font-size: 1.25rem; }
+.karo-dashboard-side-link { align-items: start; flex-direction: column; gap: 0; margin-bottom: 8px; }
+
+@media (min-width: 761px) {
+  #view-play[data-play-screen="hub"] .karo-play-hub-root { max-width: 1040px; }
+  .karo-hub { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 18px; }
+  .karo-hub > .karo-hub-header { display: none; }
+  :root[data-route="play"][data-live-game="true"] .chess-workspace {
+    grid-template-columns: minmax(0, min(58vh, 590px)) minmax(240px, 1fr);
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  :root { --sidebar-width: 78px; }
+  .sidebar { padding: 20px 8px 12px; align-items: stretch; }
+  .brand { justify-content: center; padding: 0 0 24px; }
+  .brand-name, .sidebar .privacy-note { display: none; }
+  .sidebar .nav-item { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 0; font-size: .62rem; }
+  .sidebar .nav-icon { font-size: 1.1rem; }
+  .main-content { padding-inline: clamp(18px, 3vw, 36px); }
+  .karo-home-hero { min-height: 280px; }
+  #dashboard-data { grid-template-columns: 1fr; }
+  .karo-dashboard-activity { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .karo-dashboard-activity h2 { grid-column: 1 / -1; margin: 0 0 4px; }
+  .karo-dashboard-side-link { margin: 0; }
+  .karo-bot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  :root[data-route="play"][data-live-game="true"] .chess-workspace { grid-template-columns: 1fr; }
+  :root[data-route="play"][data-live-game="true"] .chess-board-wrap { position: static; max-width: 600px; margin-inline: auto; width: 100%; }
+}
+@media (max-width: 760px) {
+  .main-content { padding: 0 14px calc(78px + env(safe-area-inset-bottom)); }
+  .topbar { height: 54px; }
+  .play-desktop-heading { display: none; }
+  .mobile-nav { background: rgb(24 26 22 / 97%); }
+  .karo-home-hero { min-height: 278px; border-radius: 17px; }
+  .karo-home-hero::before { background: linear-gradient(90deg, #22291b 26%, rgb(34 41 27 / 74%) 47%, transparent 85%); }
+  .karo-hero-art { inset-inline-start: 26%; }
+  .karo-hero-copy { padding: 22px; }
+  .karo-hero-copy p { max-width: min(27ch, 82%); margin: 12px 0 18px; }
+  #dashboard-data { grid-template-columns: 1fr; margin-top: 20px; }
+  .karo-dashboard-card { padding: 12px; gap: 8px; }
+  .karo-dashboard-icon { flex-basis: 30px; height: 30px; font-size: 17px; }
+  .karo-dashboard-arrow { display: none; }
+  .karo-hub-setup { padding: 14px; }
+}
+@media (max-width: 370px) {
+  .karo-dashboard-grid { grid-template-columns: 1fr; }
 }
