@@ -1,4 +1,5 @@
-import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { playChessSound } from "./chess-audio.mjs";
 import { computeSquareFx, renderBoardFxLayer } from "./chess-board-fx.mjs";
 import { StandardGame } from "./chess-rules.mjs";
@@ -217,7 +218,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
       const finalBoard = element("div", "", "learning-board karo-puzzle-final karo-puzzle-mate");
       root.append(finalBoard);
       try {
-        board = new Chessboard(finalBoard, { position: finalMate.fen(), assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
+        board = new KaroBoard(finalBoard, { position: finalMate.fen(), style: { animationDuration: 0 } });
         renderBoardFxLayer(finalBoard, computeSquareFx(finalMate, finalMate.status()), "w");
       } catch { finalBoard.remove(); }
       if (reviewMode) {
@@ -255,7 +256,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
     if (step.explanation) root.append(element("p", `Warum: ${step.explanation}`, "learning-example"));
     if (solutionShown) root.append(element("p", `Beispiellinie: ${matchingLines[0].join(" · ")}`, "learning-solution"));
     try {
-      board = new Chessboard(boardNode, { position: stepGame.fen(), assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
+      board = new KaroBoard(boardNode, { position: stepGame.fen(), style: { animationDuration: 0 } });
       board.enableMoveInput((event) => {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) return stepGame.moves(event.squareFrom).length > 0;
         if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {

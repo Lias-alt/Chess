@@ -1,4 +1,5 @@
 import { StandardGame } from "./chess-rules.mjs";
+import { boardThemes, pieceSets } from "./preferences.mjs";
 
 export const BACKUP_FORMAT = "karo-local-backup";
 export const BACKUP_VERSION = 1;
@@ -26,6 +27,10 @@ function validateEntry(key, value) {
   if (key === "karo.local-matches.v1" && (!isRecord(value) || !Array.isArray(value.matches) || value.active != null && typeof value.active !== "string")) throw new Error("Ungültige lokale Partien.");
   if (["karo.openings.v1", "karo.learning.v1", "karo.puzzles.v1", "karo.preferences.v1", "karo.local-profiles.v1"].includes(key) && !isRecord(value)) throw new Error(`Ungültige Daten für ${key}.`);
   if (key === "karo.notices.v1" && !Array.isArray(value)) throw new Error("Ungültige Benachrichtigungsdaten.");
+  if (key === "karo.preferences.v1" && (
+    ("boardTheme" in value && (typeof value.boardTheme !== "string" || !Object.hasOwn(boardThemes, value.boardTheme))) ||
+    ("pieceSet" in value && (typeof value.pieceSet !== "string" || !Object.hasOwn(pieceSets, value.pieceSet)))
+  )) throw new Error("Ungültiges Brettdesign oder ungültiger Figurensatz im Backup.");
   if (key === "karo.preferences.v1" && (["gameVolume","uiVolume"].some(k => k in value && (!Number.isInteger(value[k]) || value[k] < 0 || value[k] > 100)) ||
     ("sound" in value && typeof value.sound !== "boolean") || value.fontScale !== undefined && ![100,110,125,150,200].includes(value.fontScale) || value.contrast !== undefined && !["normal","high"].includes(value.contrast))) throw new Error("Ungültige Einstellung im Backup.");
   if (key === "karo.notices.v1" && value.some((n) => !isRecord(n) || typeof n.id !== "string" || typeof n.title !== "string" || typeof n.read !== "boolean" || !Number.isSafeInteger(n.at))) throw new Error("Ungültige Benachrichtigung im Backup.");

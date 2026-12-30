@@ -1,5 +1,6 @@
 import { playChessSound } from "./chess-audio.mjs";
-import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { puzzles } from "./puzzle-content.mjs";
 import { puzzleGame } from "./puzzle-progress.mjs";
 import { createLocalBattle, startBattleTurn, tickBattle, playBattleMove } from "./local-battle.mjs";
@@ -45,7 +46,7 @@ export function initLocalBattle(doc, anchor) {
     const send = el("button", "Zug prüfen", "button button-primary"); send.type = "submit";
     form.append(field("Zug auswählen", select), send); form.onsubmit = (e) => { e.preventDefault(); submitMove(select.value); }; root.append(form);
     try {
-      board = new Chessboard(boardNode, { position: game.fen(), assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
+      board = new KaroBoard(boardNode, { position: game.fen(), style: { animationDuration: 0 } });
       board.enableMoveInput((event) => {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) return game.moves(event.squareFrom).length > 0;
         if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {

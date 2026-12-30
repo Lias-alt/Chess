@@ -1,5 +1,6 @@
 import { classifyMoveSound, playChessSound } from "./chess-audio.mjs";
-import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { StandardGame } from "./chess-rules.mjs";
 import { openings, searchOpenings } from "./openings-content.mjs";
 import { readOpeningData, saveOpeningData, makeCollection, addRepertoireLine, findAcceptedMoves } from "./openings-data.mjs";
@@ -66,7 +67,7 @@ export function initOpenings(doc=document, storage=window.localStorage) {
   notation.append(transfer);
   wrap.append(stage,notation);
   const gameNow=game;
-  try { board=new Chessboard(boardNode,{position:game.fen(),assetsUrl:"/vendor/cm-chessboard/assets/",style:{cssClass:"karo",animationDuration:0}}); board.enableMoveInput(ev=>{if(ev.type===INPUT_EVENT_TYPE.moveInputStarted)return gameNow.moves(ev.squareFrom).length>0;if(ev.type===INPUT_EVENT_TYPE.validateMoveInput){const m=gameNow.moves(ev.squareFrom).find(x=>x.to===ev.squareTo&&(!x.promotion||x.promotion==="q"));if(m)queueMicrotask(()=>{if(opts.onMove)opts.onMove(m.san);else if (moveTo(m.san)) {playMoveSound(m.san);render();}});return false;}return true;});}catch{wrap.append(el("p","Brett nicht verfügbar; verwende die Fortsetzungsbuttons.","muted"));}
+  try { board=new KaroBoard(boardNode,{position:game.fen(),style:{animationDuration:0}}); board.enableMoveInput(ev=>{if(ev.type===INPUT_EVENT_TYPE.moveInputStarted)return gameNow.moves(ev.squareFrom).length>0;if(ev.type===INPUT_EVENT_TYPE.validateMoveInput){const m=gameNow.moves(ev.squareFrom).find(x=>x.to===ev.squareTo&&(!x.promotion||x.promotion==="q"));if(m)queueMicrotask(()=>{if(opts.onMove)opts.onMove(m.san);else if (moveTo(m.san)) {playMoveSound(m.san);render();}});return false;}return true;});}catch{wrap.append(el("p","Brett nicht verfügbar; verwende die Fortsetzungsbuttons.","muted"));}
   const importField=doc.createElement("input");importField.placeholder="FEN einsetzen";importField.setAttribute("aria-label","FEN importieren");const fenButton=btn("FEN laden",()=>{try{game=new StandardGame(importField.value);history=[];cursor=0;selected={fen:game.fen(),moves:[]};message="";}catch{message="Ungültige FEN-Stellung.";}render();});transfer.append(importField,fenButton);
   const tree=new AnalysisTree(selected?.fen||undefined);for(const san of history.slice(0,cursor))tree.move(san);tree.headers={...tree.headers,Event:"Lokaler Opening Explorer",Opening:selected?.name||""};const pgn=el("textarea");pgn.setAttribute("aria-label","PGN Import oder Export");pgn.value=exportPgn(tree);const pgnActions=el("div","","opening-actions");pgnActions.append(btn("PGN importieren",()=>{try{const imported=importPgn(pgn.value)[0];game=new StandardGame(imported.nodes.get(0).fen);selected={fen:game.fen(),name:imported.headers.Opening || "Importierte Partie"};history=[];cursor=0;let node=imported.nodes.get(0);while(node.children.length){node=imported.nodes.get(node.children[0]);moveTo(node.san);}message="PGN importiert.";}catch(e){message=`PGN konnte nicht importiert werden: ${e.message}`;}render();}),btn("In Analyse öffnen",()=>{try{queueAnalysisPgn(pgn.value);window.location.hash="#analysis";}catch{message="Übergabe nicht verfügbar.";render();}}));transfer.append(pgn,pgnActions);container.append(wrap);
  }

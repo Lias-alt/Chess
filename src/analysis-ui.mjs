@@ -1,4 +1,5 @@
-import { Chessboard, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Markers.js";
 import { Arrows, ARROW_TYPE } from "cm-chessboard/src/extensions/arrows/Arrows.js";
 import { StandardGame } from "./chess-rules.mjs";
@@ -577,11 +578,10 @@ export function initAnalysis(doc) {
     destroyBoard();
     boardHost = container;
     try {
-      board = new Chessboard(container, {
+      board = new KaroBoard(container, {
         position: fen,
         orientation: flipped ? "b" : "w",
-        assetsUrl: "/vendor/cm-chessboard/assets/",
-        style: { cssClass: "karo", animationDuration: 0 },
+        style: { animationDuration: 0 },
         extensions: [
           { class: Markers, props: { autoMarkers: null } },
           { class: Arrows },

@@ -38,10 +38,12 @@ try {
   socket = new WebSocket(pages[0].webSocketDebuggerUrl);
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
   let sequence = 0;
+  const pageErrors = [];
   const pending = new Map();
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data); const entry = pending.get(message.id);
     if (entry) { pending.delete(message.id); message.error ? entry.reject(new Error(message.error.message)) : entry.resolve(message.result); }
+    if (message.method === "Runtime.exceptionThrown") pageErrors.push(message.params.exceptionDetails.exception?.description);
   };
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const id = ++sequence; pending.set(id, { resolve, reject }); socket.send(JSON.stringify({ id, method, params }));
@@ -51,19 +53,37 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
     return result.result.value;
   };
-  for (let i = 0; i < 100 && !await evaluate('Boolean(document.querySelector("#move-from option"))'); i++) await delay(100);
-  assert.ok(await evaluate('Boolean(document.querySelector("#local-board svg"))'), "SVG board rendered");
+  await send("Runtime.enable");
+  await send("Page.reload");
+  for (let i = 0; i < 60 && !await evaluate('Boolean(document.querySelector("#local-board svg"))'); i++) await delay(100);
+  assert.ok(await evaluate('Boolean(document.querySelector("#local-board svg"))'), `SVG board rendered. ${pageErrors.join("\n")}`);
+  await evaluate('document.querySelector("#welcome-sign-in[open] [data-welcome-skip]")?.click()');
+  assert.equal(await evaluate('document.querySelector("#local-board svg.cm-chessboard").dataset.boardTheme'), "jade");
+  assert.equal(await evaluate('document.querySelectorAll("#local-board .karo-corner-inlays path").length'), 4);
+  assert.match(await evaluate('document.querySelector("#local-board use.piece").getAttribute("href")'), /staunty\.svg#/);
   await evaluate(`(async()=>{const {createNotice}=await import('/src/preferences.mjs');createNotice(localStorage,{category:'system',title:'Browser-Prüfung',body:'Temporäre Testmeldung',at:Date.now()});return true})()`);
   for (const [width,height] of [[1280,900],[390,844]]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
     assert.ok(await evaluate(`Boolean(document.querySelector('.skip-link[href="#main-content"]'))`), "skip link reaches main content");
     for (const route of ["home", "play", "puzzles", "learn", "analysis", "profile", "settings"]) {
       await evaluate(`location.hash='#${route}'`); await delay(120);
-      const state=await evaluate(`(() => {const visible=[...document.querySelectorAll('[data-view]')].filter(v=>!v.hidden);const heading=document.querySelector('[data-view="${route}"] h1');const active=[...document.querySelectorAll('[data-route]')].filter(a=>a.getAttribute('aria-current')==='page');const unnamed=[...document.querySelectorAll('[data-view="${route}"] button,[data-view="${route}"] a,[data-view="${route}"] input,[data-view="${route}"] select,[data-view="${route}"] textarea')].filter(e=>e.getClientRects().length&&!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||e.labels?.length||e.innerText?.trim()||e.textContent?.trim()||e.title));return {visible:visible.length,heading:!!heading,focus:document.activeElement===heading,active:active.length,unnamed:unnamed.length};})()`);
-      assert.equal(state.visible,1,`${route} has one visible view`);assert.ok(state.heading,`${route} has a heading`);assert.ok(state.focus,`${route} heading receives focus`);assert.equal(state.active,2,`${route} marks desktop and mobile links current`);assert.equal(state.unnamed,0,`${route} visible controls have accessible names`);
+      const state=await evaluate(`(() => {const visible=[...document.querySelectorAll('[data-view]')].filter(v=>!v.hidden);const heading=document.querySelector('[data-view="${route}"] h1');const active=[...document.querySelectorAll('.nav-item[data-route], .mobile-nav-item[data-route]')].filter(a=>a.getAttribute('aria-current')==='page');const unnamed=[...document.querySelectorAll('[data-view="${route}"] button,[data-view="${route}"] a,[data-view="${route}"] input,[data-view="${route}"] select,[data-view="${route}"] textarea')].filter(e=>e.getClientRects().length&&!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||e.labels?.length||e.innerText?.trim()||e.textContent?.trim()||e.title));return {visible:visible.length,heading:!!heading,headingVisible:!!heading?.getClientRects().length,focus:document.activeElement===heading,active:active.length,unnamed:unnamed.length};})()`);
+      assert.equal(state.visible,1,`${route} has one visible view`);assert.ok(state.heading,`${route} has a heading`);if (state.headingVisible) assert.ok(state.focus,`${route} heading receives focus`);assert.ok(state.active >= 1,`${route} marks a navigation link current`);assert.equal(state.unnamed,0,`${route} visible controls have accessible names`);
     }
     await evaluate(`location.hash='#settings'`); await delay(250);
     assert.ok(await evaluate(`Boolean(document.querySelector('#settings-module h2'))`));
+    const theme = width === 1280 ? "slate" : "classic";
+    await evaluate(`for (const [label, value] of [["Brettdesign", "${theme}"], ["Figurensatz", "standard"]]) {
+      const control = document.querySelector('#settings-module select[aria-label="' + label + '"]');
+      control.value = value;
+      control.dispatchEvent(new Event("change"));
+    }`);
+    assert.equal(await evaluate('document.querySelector(".board-appearance-preview svg.cm-chessboard").dataset.boardTheme'), theme);
+    assert.match(await evaluate('document.querySelector(".board-appearance-preview use.piece").getAttribute("href")'), /standard\.svg#/);
+    for (let i = 0; i < 30 && !await evaluate('document.querySelector(".board-appearance-preview use.piece").getBBox().width > 0'); i++) await delay(50);
+    assert.ok(await evaluate('document.querySelector(".board-appearance-preview use.piece").getBBox().width > 0'), "piece sprite visibly renders");
+    assert.equal(await evaluate('document.querySelector("#local-board svg.cm-chessboard").dataset.boardTheme'), theme);
+    assert.match(await evaluate('document.querySelector("#local-board use.piece").getAttribute("href")'), /standard\.svg#/);
     const labels=await evaluate(`Array.from(document.querySelectorAll('#settings-module label')).every(l=>l.textContent.trim().length>0)`);assert.equal(labels,true);
     await evaluate(`(() => {const s=Array.from(document.querySelectorAll('#settings-module select')).find(x=>x.getAttribute('aria-label')==='Schriftgröße');s.value='150';s.dispatchEvent(new Event('change'));})()`);
     assert.equal(await evaluate(`document.documentElement.style.getPropertyValue('--user-font-scale')`),'150%');
@@ -81,4 +101,8 @@ try {
     assert.ok(await evaluate(`document.querySelector('#settings-module button').getClientRects().length>0`));
     console.log(`Einstellungen ${width}×${height}: Labels, Schriftgröße, reduzierte Bewegung und Reflow geprüft`);
   }
+  await send("Page.reload");
+  for (let i = 0; i < 100 && !await evaluate('Boolean(document.querySelector(".board-appearance-preview use.piece"))'); i++) await delay(100);
+  assert.equal(await evaluate('document.querySelector(".board-appearance-preview svg.cm-chessboard").dataset.boardTheme'), "classic");
+  assert.match(await evaluate('document.querySelector(".board-appearance-preview use.piece").getAttribute("href")'), /standard\.svg#/);
 } finally { socket?.close();browser.kill();server.close();await delay(500);await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200}); }

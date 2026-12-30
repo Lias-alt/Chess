@@ -7,7 +7,7 @@ const FILES = "abcdefgh";
 const SVG_NS = "http://www.w3.org/2000/svg";
 let boardFinishId = 0;
 
-/** Give each live board its own SVG paint servers, even with multiple boards on screen. */
+/** Give each board its own SVG paint servers and corner inlays. */
 export function finishKaroBoard(container) {
   const svg = container.querySelector("svg.cm-chessboard");
   if (!svg || svg.classList.contains("karo-jade-board")) return;
@@ -15,8 +15,8 @@ export function finishKaroBoard(container) {
   const create = (tag) => container.ownerDocument.createElementNS(SVG_NS, tag);
   const defs = create("defs");
   for (const [tone, top, bottom] of [
-    ["light", "#dce9d3", "#b8cfb2"],
-    ["dark", "#56896e", "#326451"],
+    ["light", "#e7efd9", "#c5dabe"],
+    ["dark", "#5a916f", "#387159"],
   ]) {
     const gradient = create("linearGradient");
     gradient.id = `${id}-${tone}`;
@@ -34,6 +34,21 @@ export function finishKaroBoard(container) {
   }
   svg.prepend(defs);
   svg.classList.add("karo-jade-board");
+  const inlay = create("g");
+  inlay.setAttribute("class", "karo-corner-inlays");
+  inlay.setAttribute("aria-hidden", "true");
+  for (const [x, y, angle] of [[0, 0, 0], [91, 0, 90], [91, 91, 180], [0, 91, 270]]) {
+    const corner = create("svg");
+    for (const [key, value] of Object.entries({ x: `${x}%`, y: `${y}%`, width: "9%", height: "9%", viewBox: "0 0 48 48" })) {
+      corner.setAttribute(key, value);
+    }
+    const line = create("path");
+    line.setAttribute("d", "M4 35V4h31 M8 22V8h14 M8 15l7-7 M15 15l4-4 4 4-4 4z");
+    line.setAttribute("transform", `rotate(${angle} 24 24)`);
+    corner.append(line);
+    inlay.append(corner);
+  }
+  svg.append(inlay);
 }
 
 /** Format chess clock ms cleanly (e.g. "4:59", or "0:08.4" when under 20 seconds). */

@@ -1,5 +1,6 @@
 import { bindBoardKeyboard } from "./board-keyboard.mjs";
-import { Chessboard, COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Markers.js";
 import { LocalMatchGame } from "./local-matches.mjs";
 import { initLocalMatchControls } from "./local-match-ui.mjs";
@@ -12,7 +13,7 @@ import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { queueAnalysisPgn } from "./profile-history.mjs";
 import { playChessSound, classifyMoveSound, resultSound, bindAudioUnlock } from "./chess-audio.mjs";
-import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, finishKaroBoard } from "./chess-board-fx.mjs";
+import { formatClockMs, materialSummary, computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer } from "./chess-board-fx.mjs";
 
 const pieceNames = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const colorName = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -820,14 +821,12 @@ export function initChessUi(doc = document) {
     try {
       container.hidden = false;
       $("board-load-error").hidden = true;
-      board = new Chessboard(container, {
+      board = new KaroBoard(container, {
         position: game.fen(),
         orientation: flipped ? COLOR.black : COLOR.white,
-        assetsUrl: "/vendor/cm-chessboard/assets/",
-        style: { cssClass: "karo", pieces: { file: "pieces/staunty.svg" }, showCoordinates: preferences.boardCoordinates, animationDuration: preferences.reducedMotion ? 0 : 180 },
+        style: { showCoordinates: preferences.boardCoordinates, animationDuration: preferences.reducedMotion ? 0 : 180 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
-      finishKaroBoard(container);
       board.enableMoveInput((event) => {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
           if (isScrubbing()) {

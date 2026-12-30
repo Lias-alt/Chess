@@ -1,5 +1,6 @@
 import { playChessSound } from "./chess-audio.mjs";
-import { defaults, categories, readSettings, writeSettings, resetSetting, readNotices, writeNotices, relativeTime } from "./preferences.mjs";
+import { defaults, categories, boardThemes, pieceSets, readSettings, writeSettings, resetSetting, readNotices, writeNotices, relativeTime } from "./preferences.mjs";
+import { KaroBoard } from "./karo-board.mjs";
 import { createBackup, parseBackup, restoreBackup } from "./local-backup.mjs";
 
 export function initPreferences(doc, storage) {
@@ -20,7 +21,9 @@ export function initPreferences(doc, storage) {
   }
   const save = () => { if (!writeSettings(storage, settings)) { state.textContent = "Speichern fehlgeschlagen. Browser-Speicher nicht verfügbar."; apply(); sound("error"); } else { state.textContent = "Einstellungen gespeichert."; apply(); } };
   const state = el("p"); state.setAttribute("role", "status"); state.setAttribute("aria-live", "polite");
+  let appearancePreview;
   function renderSettings() {
+    appearancePreview?.destroy();
     root.replaceChildren(el("h2", "Lokale Einstellungen"), el("p", "Diese Einstellungen werden nur in diesem Browser gespeichert. Datenschutzoptionen werden erst mit Kontosynchronisierung wirksam.", "muted"));
     const display = el("section", "", "route-card analysis-panel"); display.append(el("h3", "Darstellung"));
     const scale = select([[100,"100%"],[110,"110%"],[125,"125%"],[150,"150%"],[200,"200%"]].map(([n,s]) => [String(n),s]), String(settings.fontScale));
@@ -28,6 +31,17 @@ export function initPreferences(doc, storage) {
     const contrast = select([["normal","Normal"],["high","Hoch" ]], settings.contrast); contrast.setAttribute("aria-label", "Kontrast"); contrast.onchange = () => { settings.contrast = contrast.value; save(); };
     display.append(field("Schriftgröße", scale), field("Kontrast", contrast)); root.append(display);
     const board = el("section", "", "route-card analysis-panel"); board.append(el("h3", "Brett und Bedienung"));
+    for (const [key, label, options] of [["boardTheme", "Brettdesign", boardThemes], ["pieceSet", "Figurensatz", pieceSets]]) {
+      const control = select(Object.entries(options), settings[key]);
+      control.setAttribute("aria-label", label);
+      control.onchange = () => { settings[key] = control.value; save(); };
+      const row = field(label, control);
+      row.classList.add("board-appearance-field");
+      board.append(row);
+    }
+    const boardPreview = el("div", "", "board-appearance-preview");
+    boardPreview.setAttribute("aria-hidden", "true");
+    board.append(boardPreview);
     for (const [key,label] of [["boardCoordinates","Brettkoordinaten"],["showLegalTargets","Legale Zielfelder anzeigen"],["highlightMoves","Letzten Zug hervorheben"],["autoRotate","Brett nach jedem Zug drehen"]]) {
       const checkbox = doc.createElement("input"); checkbox.type="checkbox"; checkbox.checked=settings[key]; checkbox.onchange=()=>{settings[key]=checkbox.checked;save();};
       board.append(field(label, checkbox));
@@ -55,6 +69,10 @@ export function initPreferences(doc, storage) {
       el("p", "Während einer laufenden Partie bleibt der Coach still. Die Sprachausgabe ist nur in der nachgelagerten Partieanalyse aktiv.", "small muted"),
     );
     root.append(board);
+    appearancePreview = new KaroBoard(boardPreview, {
+      position: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8",
+      style: { showCoordinates: false, animationDuration: 0 },
+    });
     const audio = el("section", "", "route-card analysis-panel");
     const enabled = doc.createElement("input");
     enabled.type = "checkbox"; enabled.checked = settings.sound;
@@ -101,7 +119,7 @@ export function initPreferences(doc, storage) {
     file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;try{const backup=parseBackup(await chosen.text());const keys=Object.keys(backup.data);if(!doc.defaultView.confirm(`Backup vom ${new Date(backup.createdAt).toLocaleString()} mit ${keys.length} Datengruppen wiederherstellen? Vorhandene Datengruppen werden nicht überschrieben.`)){backupStatus.textContent="Wiederherstellung abgebrochen.";return;}const result=restoreBackup(storage,backup);backupStatus.textContent=result.conflicts.length?`Nicht importiert: Bereits vorhandene Daten (${result.conflicts.join(", ")}). Es wurde nichts geändert.`:`${result.restored.length} Datengruppen wiederhergestellt. Bitte die Seite neu laden.`;}catch(error){backupStatus.textContent=`Import fehlgeschlagen: ${error.message}`;}finally{file.value="";}};
     dataPanel.append(field("Backup-Datei wiederherstellen",file),backupStatus);root.append(dataPanel);
     const reset=el("section","","route-card analysis-panel"); reset.append(el("h3","Standardeinstellungen"));
-    const settingLabels = { fontScale: "Schriftgröße", contrast: "Kontrast", reducedMotion: "Bewegung reduzieren", sound: "Alle Töne", gameVolume: "Spiellautstärke", uiVolume: "Oberflächenlautstärke", boardCoordinates: "Brettkoordinaten", showLegalTargets: "Legale Zielfelder", highlightMoves: "Letzten Zug hervorheben", autoRotate: "Brett drehen", liveMoveBadges: "Live-Zugbewertungen", coachVoice: "Karo-Coach-Stimme", coachAutoSpeak: "Coach automatisch vorlesen", visibility: "Sichtbarkeit", presence: "Anwesenheit", notifications: "Benachrichtigungen" };
+    const settingLabels = { fontScale: "Schriftgröße", contrast: "Kontrast", reducedMotion: "Bewegung reduzieren", sound: "Alle Töne", gameVolume: "Spiellautstärke", uiVolume: "Oberflächenlautstärke", boardTheme: "Brettdesign", pieceSet: "Figurensatz", boardCoordinates: "Brettkoordinaten", showLegalTargets: "Legale Zielfelder", highlightMoves: "Letzten Zug hervorheben", autoRotate: "Brett drehen", liveMoveBadges: "Live-Zugbewertungen", coachVoice: "Karo-Coach-Stimme", coachAutoSpeak: "Coach automatisch vorlesen", visibility: "Sichtbarkeit", presence: "Anwesenheit", notifications: "Benachrichtigungen" };
     const key=select(Object.keys(defaults).map((k)=>[k, settingLabels[k] ?? k]),"fontScale");
     reset.append(field("Einstellung auswählen",key),button("Auswahl zurücksetzen",()=>{settings=resetSetting(storage,settings,key.value);save();renderSettings();}),button("Alle lokalen Einstellungen zurücksetzen",()=>{settings=JSON.parse(JSON.stringify(defaults));save();renderSettings();}));root.append(reset);
   }

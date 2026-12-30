@@ -1,5 +1,6 @@
 import { bindBoardKeyboard } from "./board-keyboard.mjs";
-import { Chessboard, COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { Markers, MARKER_TYPE } from "cm-chessboard/src/extensions/markers/Markers.js";
 import { StandardGame, replayToPly } from "./chess-rules.mjs";
 import { timePresets } from "./local-matches.mjs";
@@ -9,7 +10,7 @@ import { AnalysisEngine } from "./analysis-engine.mjs";
 import { classifyMove } from "./move-classification.mjs";
 import { renderBoardBadge, createInlineMoveBadge } from "./board-overlays.mjs";
 import { playChessSound, classifyMoveSound, onlineCue, bindAudioUnlock } from "./chess-audio.mjs";
-import { computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, finishKaroBoard, formatClockMs } from "./chess-board-fx.mjs";
+import { computeSquareFx, computePremoveTargets, projectPremoves, renderBoardFxLayer, formatClockMs } from "./chess-board-fx.mjs";
 
 const PIECE_NAMES = { p: "Bauer", n: "Springer", b: "Läufer", r: "Turm", q: "Dame", k: "König" };
 const COLOR_LABEL = (color) => color === "w" ? "Weiß" : "Schwarz";
@@ -500,15 +501,13 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
     const isLive = !viewSnap || viewSnap.isLive;
     const isMyTurn = isLive && !snapshot.result && snapshot.turn === snapshot.yourColor;
     try {
-      board = new Chessboard(container, {
+      board = new KaroBoard(container, {
         position: isLive && !snapshot.result && pendingMoveSequence === snapshot.sequence
           ? pendingMoveFen : viewSnap?.fen ?? snapshot.fen,
         orientation: snapshot.yourColor === "b" ? COLOR.black : COLOR.white,
-        assetsUrl: "/vendor/cm-chessboard/assets/",
-        style: { cssClass: "karo", pieces: { file: "pieces/staunty.svg" }, showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
+        style: { showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
-      finishKaroBoard(container);
       applyMarkers(rules, viewSnap);
       board.enableMoveInput((event) => {
         if (!isLive || snapshot.result) return false;

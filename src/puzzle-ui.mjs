@@ -1,4 +1,5 @@
-import { Chessboard, COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { COLOR, INPUT_EVENT_TYPE } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { puzzles, themes, trainingPuzzles } from "./puzzle-content.mjs";
 import { playChessSound } from "./chess-audio.mjs";
 import { computeSquareFx, renderBoardFxLayer } from "./chess-board-fx.mjs";
@@ -204,7 +205,7 @@ export function initPuzzles(doc, storage) {
         const finalBoard = node("div", "", "learning-board karo-puzzle-final");
         root.append(finalBoard);
         try {
-          board = new Chessboard(finalBoard, { position: game.fen(), orientation, assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
+          board = new KaroBoard(finalBoard, { position: game.fen(), orientation, style: { animationDuration: 0 } });
           renderBoardFxLayer(finalBoard, computeSquareFx(game, gameStatus), orientation);
           if (gameStatus.reason === "checkmate") {
             finalBoard.classList.add("karo-puzzle-mate");
@@ -246,7 +247,7 @@ export function initPuzzles(doc, storage) {
       button("Lösung anzeigen", () => { sound("hint"); run = revealPuzzle(run); message = ""; record(); exercise(); }),
     );
     try {
-      board = new Chessboard(boardNode, { position: game.fen(), orientation, assetsUrl: "/vendor/cm-chessboard/assets/", style: { cssClass: "karo", animationDuration: 0 } });
+      board = new KaroBoard(boardNode, { position: game.fen(), orientation, style: { animationDuration: 0 } });
       board.enableMoveInput((event) => {
         if (event.type === INPUT_EVENT_TYPE.moveInputStarted) return game.moves(event.squareFrom).length > 0;
         if (event.type === INPUT_EVENT_TYPE.validateMoveInput) {

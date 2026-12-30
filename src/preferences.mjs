@@ -1,7 +1,10 @@
 export const SETTINGS_KEY = "karo.preferences.v1";
 export const NOTICE_KEY = "karo.notices.v1";
 export const categories = ["game", "social", "learning", "system"];
+export const boardThemes = Object.freeze({ jade: "Jade (Standard)", classic: "Turniergrün", slate: "Schiefer" });
+export const pieceSets = Object.freeze({ staunty: "Staunton (Standard)", standard: "Klassisch" });
 export const defaults = Object.freeze({ fontScale: 100, contrast: "normal", reducedMotion: false, sound: true, gameVolume: 65, uiVolume: 35,
+  boardTheme: "jade", pieceSet: "staunty",
   boardCoordinates: true, showLegalTargets: true, highlightMoves: true, autoRotate: false, liveMoveBadges: "bots", coachVoice: "Charon", coachAutoSpeak: true, visibility: "group", presence: false,
   notifications: { game: true, social: true, learning: true, system: true } });
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -11,6 +14,8 @@ export function readSettings(storage) {
     const out = clone(defaults);
     if ([100, 110, 125, 150, 200].includes(raw.fontScale)) out.fontScale = raw.fontScale;
     if (["normal", "high"].includes(raw.contrast)) out.contrast = raw.contrast;
+    if (typeof raw.boardTheme === "string" && Object.hasOwn(boardThemes, raw.boardTheme)) out.boardTheme = raw.boardTheme;
+    if (typeof raw.pieceSet === "string" && Object.hasOwn(pieceSets, raw.pieceSet)) out.pieceSet = raw.pieceSet;
     for (const k of ["reducedMotion", "sound", "boardCoordinates", "showLegalTargets", "highlightMoves", "autoRotate", "coachAutoSpeak", "presence"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
     for (const key of ["gameVolume", "uiVolume"]) {
       if (Number.isInteger(raw[key]) && raw[key] >= 0 && raw[key] <= 100) out[key] = raw[key];

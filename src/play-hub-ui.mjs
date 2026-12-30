@@ -1,4 +1,4 @@
-import { Chessboard } from "cm-chessboard/src/Chessboard.js";
+import { KaroBoard } from "./karo-board.mjs";
 import { AI_BOT_LEVELS } from "./chess-bot.mjs";
 import { STOCKFISH_ELO_TIERS } from "./stockfish-config.mjs";
 import { readSelectedTime, openTimeControlDialog, timeIconGlyph } from "./time-control.mjs";
@@ -507,12 +507,11 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     root.replaceChildren(wrap);
     try {
       const settings = readSettings(storage);
-      coachBoard = new Chessboard(boardHost, {
+      coachBoard = new KaroBoard(boardHost, {
         position: START_FEN,
         orientation: selectedColor === "b" ? "b" : "w",
-        assetsUrl: "/vendor/cm-chessboard/assets/",
         assetsCache: true,
-        style: { cssClass: "karo", animationDuration: 0, showCoordinates: Boolean(settings.boardCoordinates) },
+        style: { animationDuration: 0, showCoordinates: Boolean(settings.boardCoordinates) },
       });
     } catch { /* fallback empty preview */ }
   }

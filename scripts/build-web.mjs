@@ -9,6 +9,7 @@ const copy = async (from, to) => {
 };
 
 await copy("index.html", "index.html");
+await copy("src/karo-board.mjs", "src/karo-board.mjs");
 for (const file of ["style.css", "app.mjs", "dashboard-ui.mjs", "time-control.mjs", "path-visuals.mjs", "play-hub-ui.mjs", "chess-audio.mjs", "chess-board-fx.mjs", "board-keyboard.mjs", "chess-ui.mjs", "chess-rules.mjs", "stockfish-config.mjs", "stockfish-worker-client.mjs", "chess-bot.mjs", "daily-chess.mjs", "learning-content.mjs", "learning-progress.mjs", "learning-ui.mjs", "openings-content.mjs", "openings-data.mjs", "openings-ui.mjs", "puzzle-content.mjs", "puzzle-expansion.mjs", "puzzle-lines.mjs", "puzzle-progress.mjs", "puzzle-ui.mjs", "analysis-tree.mjs", "analysis-pgn.mjs", "analysis-search.mjs", "analysis-engine.mjs", "analysis-worker.mjs", "analysis-ui.mjs", "move-classification.mjs", "board-overlays.mjs", "coach-voice.mjs", "profile-history.mjs", "profile-history-ui.mjs", "local-profiles.mjs", "local-profiles-ui.mjs", "social-ui.mjs", "local-matches.mjs", "local-match-ui.mjs", "online-game-state.mjs", "online-protocol.mjs", "online-ui.mjs", "local-tournaments.mjs", "tournament-ui.mjs", "local-battle.mjs", "local-battle-ui.mjs", "preferences.mjs", "preferences-ui.mjs", "local-backup.mjs"]) {
   await copy(`src/${file}`, `src/${file}`);
 }
