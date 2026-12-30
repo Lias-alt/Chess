@@ -154,9 +154,6 @@ export function initChessUi(doc = document) {
   bottomClock.hidden = true;
   bottomBar.append(bottomInfo, bottomClock);
 
-  const vsBanner = el("div", "", "karo-vs-banner");
-  vsBanner.hidden = true;
-
   const renderSoundBtn = (enabled) => {
     const paths = [
       ["polygon", { points: "11 5 6 9 2 9 2 15 6 15 11 19 11 5", fill: "currentColor" }],
@@ -179,7 +176,22 @@ export function initChessUi(doc = document) {
     if (next.sound) playChessSound("move", { enabled: true, win: doc.defaultView });
   });
 
-  // Compact in-game Options dialog sheet (keeps live viewport locked at 100dvh!)
+  function resignMatch() {
+    const color = game.match.mode === "local" ? game.turn() : playerColorNow();
+    if (!doc.defaultView.confirm(`${colorName(color)} gibt auf. Bestätigen?`)) return;
+    game.action("resign", color);
+    feedback(`${colorName(color)} gibt auf.`);
+    render();
+  }
+
+  const matchActions = el("div", "", "karo-match-actions");
+  const liveDraw = el("button", "Remis", "button button-secondary");
+  const liveResign = el("button", "Aufgeben", "button button-secondary");
+  liveDraw.type = liveResign.type = "button";
+  liveDraw.onclick = () => $("game-agree").click();
+  liveResign.onclick = resignMatch;
+  matchActions.append(liveDraw, liveResign);
+
   function openGameOptionsSheet() {
     let dlg = doc.getElementById("karo-game-options-sheet");
     if (dlg) dlg.remove();
@@ -210,12 +222,7 @@ export function initChessUi(doc = document) {
     if (!status.ended) {
       addOpt("Remis anbieten / vereinbaren", () => { $("game-agree")?.click(); });
       if (status.claimable) addOpt("Remis beanspruchen", () => { $("game-claim")?.click(); });
-      addOpt("Aufgeben", () => {
-        const myColor = game.match.mode === "local" ? game.turn() : playerColorNow();
-        game.action("resign", myColor);
-        feedback(`${colorName(myColor)} gibt auf.`);
-        render();
-      }, "karo-sheet-opt-btn is-danger");
+      addOpt("Aufgeben", resignMatch, "karo-sheet-opt-btn is-danger");
     } else {
       addOpt("Partie analysieren", () => {
         queueAnalysisPgn(game.pgn(), { autoReview: true, playerColor: game.match.orientation || "w", source: game.match.mode });
@@ -226,6 +233,23 @@ export function initChessUi(doc = document) {
     addOpt("Zurück zum Spielen-Hub", () => {
       const EventCtor = doc.defaultView?.CustomEvent ?? globalThis.CustomEvent;
       if (EventCtor) doc.dispatchEvent(new EventCtor("karo-open-play-subview", { detail: { screen: "hub" } }));
+    });
+    addOpt("Notation und Tastaturzüge", () => {
+      const controls = boardWrap.parentElement.querySelector(".chess-controls");
+      if (!controls) return;
+      const panel = el("dialog", "", "karo-sheet karo-local-tools");
+      panel.setAttribute("aria-label", "Notation und Tastaturzüge");
+      const closeTools = el("button", "Schließen", "button button-secondary");
+      closeTools.type = "button";
+      closeTools.onclick = () => panel.close();
+      panel.append(closeTools, controls);
+      panel.addEventListener("close", () => {
+        boardWrap.after(controls);
+        panel.remove();
+        gbOpts.focus();
+      }, { once: true });
+      doc.body.append(panel);
+      panel.showModal();
     });
     addOpt("Einstellungen öffnen", () => { doc.defaultView.location.hash = "#settings"; });
     dlg.append(head, body);
@@ -339,10 +363,11 @@ export function initChessUi(doc = document) {
   if (boardWrap) {
     boardWrap.insertBefore(liveHeader, container);
     boardWrap.insertBefore(scrubBanner, container);
-    boardWrap.insertBefore(moveStrip, container);
     boardWrap.insertBefore(topBar, container);
-    container.append(vsBanner);
-    container.after(bottomBar, gameBar, postGameCard);
+    container.after(bottomBar, moveStrip, gameBar, matchActions, postGameCard);
+    const notice = $("move-feedback");
+    notice.classList.add("karo-board-status");
+    matchActions.after(notice);
   }
 
   const getMatchReviews = () => {
@@ -365,7 +390,7 @@ export function initChessUi(doc = document) {
     }
     const setClock = (node, ms, isTurn) => {
       node.hidden = false;
-      node.textContent = isTurn && !ended ? `⏱ ${formatClockMs(ms)}` : formatClockMs(ms);
+      node.textContent = formatClockMs(ms);
       node.classList.toggle("is-active", isTurn && !ended);
       node.classList.toggle("is-low", ms < 20000 && ms > 0);
       node.classList.toggle("is-zero", ms <= 0);
@@ -483,18 +508,6 @@ export function initChessUi(doc = document) {
     bottomCaptures.textContent = formatMaterialText(history, bottomColor);
     bottomBar.classList.toggle("is-turn", isTurnBottom);
     updateClocksUi();
-  }
-
-  function showVsBanner({ opponent, timeLabel }) {
-    const oppText = opponent === "ai-bot" ? "Karo KI" : opponent === "bot" ? "Bot" : "Beide Seiten";
-    vsBanner.replaceChildren(
-      el("span", "Du", "karo-vs-side"),
-      el("span", "VS", "karo-vs-badge"),
-      el("span", oppText, "karo-vs-side"),
-      el("span", timeLabel || "Ohne Uhr", "karo-vs-time"),
-    );
-    vsBanner.hidden = false;
-    setTimeout(() => { vsBanner.hidden = true; }, 1200);
   }
 
   function markers(snap = null) {
@@ -631,6 +644,7 @@ export function initChessUi(doc = document) {
     $("game-undo").disabled = Boolean(game.match.control) || (!game.history().length && !status.ended);
     $("game-claim").disabled = status.ended;
     $("game-agree").disabled = status.ended;
+    matchActions.hidden = status.ended;
     $("claim-intended").disabled = status.ended;
 
     const history = game.history();
@@ -647,7 +661,7 @@ export function initChessUi(doc = document) {
     postGameCard.hidden = !status.ended;
     if (status.ended) {
       postGameTitle.textContent = messages[status.reason];
-      postGameCopy.textContent = `${history.length} Halbzüge gespielt. Öffne die Partieanalyse für Genauigkeit, Zugbewertungen und den Coach.`;
+      postGameCopy.textContent = `${history.length} Halbzüge`;
       if (lastEndedMatchId !== game.match.id) {
         lastEndedMatchId = game.match.id;
         playChessSound(resultSound(status, isBotModeActive() ? playerColorNow() : null), { enabled: preferences.sound, win: doc.defaultView, piecePlaced: piecePlaced === true });
@@ -779,7 +793,7 @@ export function initChessUi(doc = document) {
         position: game.fen(),
         orientation: flipped ? COLOR.black : COLOR.white,
         assetsUrl: "/vendor/cm-chessboard/assets/",
-        style: { cssClass: "karo", showCoordinates: preferences.boardCoordinates, animationDuration: preferences.reducedMotion ? 0 : 180 },
+        style: { cssClass: "karo", pieces: { file: "pieces/staunty.svg" }, showCoordinates: preferences.boardCoordinates, animationDuration: preferences.reducedMotion ? 0 : 180 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
       board.enableMoveInput((event) => {
@@ -1026,7 +1040,8 @@ export function initChessUi(doc = document) {
     delete container.dataset.keyboardSquare;
     warnedColors.clear();
     playChessSound("gameStart", { enabled: preferences.sound, win: doc.defaultView });
-    showVsBanner(event.detail || {});
+    feedback("");
+    lhBack.focus({ preventScroll: true });
   });
   doc.addEventListener("karo-preferences-changed", (event) => {
     const prevCoords = preferences.boardCoordinates;

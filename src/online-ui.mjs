@@ -258,8 +258,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       warnedGame = snapshot.gameId;
       playChessSound("lowTime", { win });
     }
-    onlineClockEls.w.textContent = `Weiß (${snapshot.white?.label ?? "Weiß"}): ${formatClockMs(clocks.w)}`;
-    onlineClockEls.b.textContent = `Schwarz (${snapshot.black?.label ?? "Schwarz"}): ${formatClockMs(clocks.b)}`;
+    onlineClockEls.w.textContent = formatClockMs(clocks.w);
+    onlineClockEls.b.textContent = formatClockMs(clocks.b);
   }
 
   function sendAction(type, extra = {}) {
@@ -505,7 +505,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
           ? pendingMoveFen : viewSnap?.fen ?? snapshot.fen,
         orientation: snapshot.yourColor === "b" ? COLOR.black : COLOR.white,
         assetsUrl: "/vendor/cm-chessboard/assets/",
-        style: { cssClass: "karo", showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
+        style: { cssClass: "karo", pieces: { file: "pieces/staunty.svg" }, showCoordinates: onlinePrefs.boardCoordinates, animationDuration: 0 },
         extensions: [{ class: Markers, props: { autoMarkers: null } }],
       });
       applyMarkers(rules, viewSnap);
@@ -748,31 +748,41 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         rules = null;
       }
 
-      const gamePanel = el("section", "", "online-game-panel");
-      const opponent = snapshot.yourColor === "w" ? snapshot.black : snapshot.white;
-      const oppConnected = Boolean(snapshot.connected?.[snapshot.yourColor === "w" ? "b" : "w"]);
-      const metaLine = el(
-        "p",
-        `Deine Farbe: ${COLOR_LABEL(snapshot.yourColor)} · Gegner: ${opponent?.label ?? "Spieler"} (${oppConnected ? "verbunden" : "getrennt"}) · Zeitkontrolle: ${formatControl(snapshot.baseMs, snapshot.incrementMs)}`,
-        "small muted",
-      );
-      gamePanel.append(metaLine);
+      const gamePanel = el("section", "", "online-game-panel karo-online-match");
+      gamePanel.setAttribute("aria-label", "Online-Partie");
+      const header = el("div", "", "karo-live-header");
+      const leave = btn("‹ Spielraum", () => {
+        closeGameSocket(true);
+        activeGameId = null;
+        snapshot = null;
+        connectionState = "idle";
+        render();
+        const lobbyTitle = root.querySelector(".panel-heading h2");
+        lobbyTitle.tabIndex = -1;
+        lobbyTitle.focus({ preventScroll: true });
+      });
+      const connection = el("span", statusNotice || statusBadgeText(), "small muted");
+      connection.setAttribute("role", "status");
+      header.append(leave, connection);
+      gamePanel.append(header);
 
-      const clocks = el("div", "", "local-clocks");
-      onlineClockEls.w = el("strong");
-      onlineClockEls.b = el("strong");
-      clocks.append(onlineClockEls.w, onlineClockEls.b);
+      function playerBar(color) {
+        const player = color === "w" ? snapshot.white : snapshot.black;
+        const bar = el("div", "", "karo-player-bar");
+        bar.classList.toggle("is-turn", !snapshot.result && snapshot.turn === color);
+        const info = el("div", "", "karo-player-info");
+        info.append(el("span", player?.label ?? COLOR_LABEL(color), "karo-player-name"),
+          el("span", snapshot.turn === color && !snapshot.result ? "am Zug" : COLOR_LABEL(color), "karo-player-meta"));
+        onlineClockEls[color] = el("span", "", "karo-player-clock");
+        onlineClockEls[color].setAttribute("aria-label", `Restzeit ${COLOR_LABEL(color)}`);
+        bar.append(info, onlineClockEls[color]);
+        return bar;
+      }
+      const topPlayer = playerBar(snapshot.yourColor === "w" ? "b" : "w");
+      const bottomPlayer = playerBar(snapshot.yourColor);
       updateClockDom();
-      for (const [color, clock] of Object.entries(onlineClockEls)) {
-        clock.classList.toggle("is-turn", !snapshot.result && snapshot.turn === color);
-      }
-      gamePanel.append(clocks);
-      if (!snapshot.result) {
-        const turnLabel = snapshot.turn === snapshot.yourColor ? "Du bist am Zug" : "Dein Gegner ist am Zug";
-        const turn = el("p", turnLabel, "karo-online-turn");
-        turn.setAttribute("role", "status");
-        gamePanel.append(turn);
-      }
+      const tools = el("details", "", "karo-match-tools");
+      tools.append(el("summary", "Partieoptionen"));
 
       if (snapshot.result) {
         const reason = REASON_LABELS[snapshot.result.reason] ?? snapshot.result.reason;
@@ -808,7 +818,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       const container = el("div", "", "online-chessboard");
       container.setAttribute("aria-label", "Online-Schachbrett");
       boardWrap.append(container);
-      gamePanel.append(boardWrap);
+      gamePanel.append(topPlayer, boardWrap, bottomPlayer);
       mountOnlineBoard(container, viewRules, viewSnap);
       if (keyboardSquare !== null && container.tabIndex === 0) {
         if (keyboardSquare) container.dataset.keyboardSquare = keyboardSquare;
@@ -816,7 +826,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       }
 
       // Compact read-only move scrub bar for online play
-      if (totalMoves > 0) {
+      {
         const scrubBar = el("div", "", "karo-live-bar");
         const sFirst = el("button", "|<", "karo-live-bar-btn"); sFirst.type = "button"; sFirst.setAttribute("aria-label", "Startstellung (Nur Ansicht)"); sFirst.disabled = viewSnap.ply === 0;
         sFirst.onclick = () => { onlineViewPly = 0; render(); };
@@ -831,7 +841,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       }
 
       // Accessible keyboard move controls
-      if (rules && !snapshot.result && snapshot.turn === snapshot.yourColor) {
+      if (viewSnap.isLive && rules && !snapshot.result && snapshot.turn === snapshot.yourColor) {
         const kbForm = el("form", "", "analysis-controls");
         const sources = [...new Set(rules.moves().map((m) => m.from))].sort();
         const fromSel = el("select");
@@ -873,11 +883,12 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
               : { from: fromSel.value, to: toSel.value },
           });
         });
-        gamePanel.append(kbForm);
+        tools.append(kbForm);
       }
 
       // Action buttons
-      const actions = el("div", "", "chess-actions");
+      const actions = el("div", "", "karo-match-actions");
+      const moreActions = el("div", "", "chess-actions");
       const askConfirm = (title, message, confirmLabel, onConfirm) => {
         const dlg = el("dialog", "", "karo-sheet");
         const head = el("div", "", "karo-sheet-head");
@@ -898,7 +909,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       };
       if (!snapshot.result) {
         if (snapshot.moves.length === 0) {
-          actions.append(btn("Partie abbrechen", () => {
+          moreActions.append(btn("Partie abbrechen", () => {
             askConfirm("Partie abbrechen", "Diese Partie vor dem ersten Zug abbrechen?", "Abbrechen", () => sendAction("abort"));
           }));
         }
@@ -927,14 +938,14 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         }, true));
       }
 
-      actions.append(btn("PGN exportieren", () => {
+      moreActions.append(btn("PGN exportieren", () => {
         if (onlinePgnOutput) onlinePgnOutput.value = snapshot.pgn ?? "";
       }));
-      actions.append(btn("Partie analysieren", () => {
+      moreActions.append(btn("Partie analysieren", () => {
         queueAnalysisPgn(snapshot.pgn ?? "", { autoReview: true, playerColor: snapshot.yourColor || "w", source: "online" });
         win.location.hash = "#analysis";
       }, Boolean(snapshot.result)));
-      actions.append(btn("Neu synchronisieren", () => {
+      moreActions.append(btn("Neu synchronisieren", () => {
         if (socket?.readyState === win.WebSocket.OPEN) {
           socket.send(JSON.stringify({ type: "sync" }));
         } else {
@@ -950,15 +961,9 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
         if (next.sound) playChessSound("move", { enabled: true, win });
       });
       soundToggle.setAttribute("aria-pressed", String(Boolean(onlinePrefs.sound)));
-      actions.append(soundToggle);
-      actions.append(btn("Schließen", () => {
-        closeGameSocket(true);
-        activeGameId = null;
-        snapshot = null;
-        connectionState = "idle";
-        render();
-      }));
-      gamePanel.append(actions);
+      moreActions.append(soundToggle);
+      gamePanel.append(actions, tools);
+      tools.append(moreActions);
 
       // Move history
       const moveEvents = (snapshot.events ?? []).filter((ev) => ev.type === "move");
@@ -982,7 +987,7 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
             list.lastElementChild.append("  ", wrap);
           }
         }
-        gamePanel.append(list);
+        tools.append(list);
       }
 
       onlinePgnOutput = el("textarea", "", "notation-output");
@@ -990,7 +995,8 @@ export function initOnlinePlay(doc = document, fetcher = fetch) {
       onlinePgnOutput.rows = 2;
       onlinePgnOutput.placeholder = "PGN erscheint nach Klick auf ‚PGN exportieren‘.";
       onlinePgnOutput.value = snapshot.pgn ?? "";
-      gamePanel.append(onlinePgnOutput);
+      onlinePgnOutput.setAttribute("aria-label", "Partienotation (PGN)");
+      tools.append(onlinePgnOutput);
 
       root.append(gamePanel);
     }

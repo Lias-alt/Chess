@@ -166,8 +166,8 @@
   #promotion-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 }
 
-.cm-chessboard.karo .board .square.white { fill: #e1c4a0; }
-.cm-chessboard.karo .board .square.black { fill: #6b825c; }
+.cm-chessboard.karo .board .square.white { fill: #dcebd6; }
+.cm-chessboard.karo .board .square.black { fill: #587d65; }
 .cm-chessboard.karo .markers .marker-square { fill: #f6f669; opacity: .55; }
 .cm-chessboard.karo .markers .marker-frame-primary { stroke: #f6f669; opacity: .95; }
 .cm-chessboard.karo .markers .marker-dot { fill: #141a0d; opacity: .28; }
@@ -805,132 +805,6 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 .karo-post-game-card h3 { margin: 0 0 4px; font-size: 16px; }
 .karo-post-game-card p { margin: 0; }
 
-/* Mobile strict viewport lock during live play (0 vertical bounce/scroll!) */
-@media (max-width: 760px) {
-  :root[data-route="play"][data-live-game="true"],
-  :root[data-route="play"][data-live-game="true"] body {
-    overflow: hidden;
-    overscroll-behavior: none;
-    height: 100dvh;
-  }
-  :root[data-route="play"][data-live-game="true"] .topbar,
-  :root[data-route="play"][data-live-game="true"] .mobile-nav,
-  :root[data-route="play"][data-live-game="true"] .footer,
-  :root[data-route="play"][data-live-game="true"] #play-active-backbar,
-  :root[data-route="play"][data-live-game="true"] #local-match-controls,
-  :root[data-route="play"][data-live-game="true"] #view-play .chess-controls,
-  :root[data-route="play"][data-live-game="true"] #view-play > .chess-actions,
-  :root[data-route="play"][data-live-game="true"] #view-play > details.analysis-panel {
-    display: none !important;
-  }
-  :root[data-route="play"][data-live-game="true"] .main-content {
-    width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    margin-left: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-  :root[data-route="play"][data-live-game="true"] #view-play[data-play-screen="play-local"] {
-    height: 100dvh;
-    min-height: 100dvh;
-    padding: 0;
-    gap: 0;
-    overflow: hidden;
-  }
-  :root[data-route="play"][data-live-game="true"] #view-play[data-play-screen="play-local"] > .chess-workspace {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    width: 100%;
-    gap: 0;
-  }
-  :root[data-route="play"][data-live-game="true"] .chess-board-wrap {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    height: 100dvh;
-    width: 100%;
-    padding: calc(4px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom));
-    border: 0;
-    border-radius: 0;
-    background: var(--page);
-    overflow: hidden;
-    gap: 4px;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-live-header {
-    flex: 0 0 auto;
-    min-height: 42px;
-    margin-bottom: 0;
-    padding: 0 2px;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-scrub-banner {
-    flex: 0 0 auto;
-    margin-bottom: 0;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-move-strip {
-    flex: 0 0 auto;
-    min-height: 34px;
-    padding: 3px 8px;
-    margin-bottom: 0;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-player-bar {
-    flex: 0 0 auto;
-    min-height: 42px;
-    padding: 4px 4px;
-    margin: 0;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-player-bar:has(+ #local-board) {
-    margin-top: auto;
-    margin-bottom: 2px;
-  }
-  :root[data-route="play"][data-live-game="true"] #local-board {
-    flex: 0 0 auto;
-    width: min(100%, calc(100dvh - 244px));
-    max-width: 100%;
-    aspect-ratio: 1;
-    margin: 0 auto;
-  }
-  :root[data-route="play"][data-live-game="true"] #local-board + .karo-player-bar {
-    margin-top: 2px;
-    margin-bottom: auto;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-live-bar {
-    flex: 0 0 auto;
-    margin-top: 2px;
-  }
-  :root[data-route="play"][data-live-game="true"] .karo-post-game-card {
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: calc(64px + env(safe-area-inset-bottom));
-    z-index: 12;
-    margin: 0;
-  }
-}
-
-/* Desktop live game keeps board calm, prominent, and fully inside the viewport */
-@media (min-width: 761px) {
-  :root[data-route="play"][data-live-game="true"] #view-play[data-play-screen="play-local"] > .play-desktop-heading {
-    display: none;
-  }
-  :root[data-route="play"][data-live-game="true"] .chess-workspace {
-    grid-template-columns: minmax(420px, min(58vh, 590px)) minmax(290px, 1fr);
-    align-items: start;
-  }
-  :root[data-route="play"][data-live-game="true"] .chess-board-wrap {
-    position: sticky;
-    top: 12px;
-  }
-  :root[data-route="play"][data-live-game="true"] #local-board {
-    width: 100%;
-    max-width: min(100%, calc(100dvh - 300px));
-    margin: 0 auto;
-  }
-  :root[data-route="play"][data-live-game="true"] #play-active-backbar { display: none !important; }
-}
-
 /* ===== PLAYFUL-MODERN APP POLISH & STOCKFISH STRENGTH RAIL ===== */
 .karo-strength-card { display: grid; gap: 8px; padding: 10px 12px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / 20%); }
 .karo-strength-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1060,21 +934,21 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 
 /* Shared surfaces and responsive navigation */
 :root {
-  --page: #211e19;
-  --sidebar: #1b1a15;
-  --surface: #2c2720;
-  --surface-raised: #393127;
-  --surface-soft: #25211b;
-  --line: #4a4034;
-  --line-strong: #746352;
-  --text: #f3eadc;
-  --muted: #cdc0ae;
-  --quiet: #afa08d;
+  --page: #172119;
+  --sidebar: #121b15;
+  --surface: #202e24;
+  --surface-raised: #2a3c30;
+  --surface-soft: #1b2820;
+  --line: #34483a;
+  --line-strong: #55735d;
+  --text: #eef5ee;
+  --muted: #b9cbbd;
+  --quiet: #a5baaa;
   --accent: #a4c380;
   --accent-hover: #b7d398;
   --accent-shadow: #567044;
   --green-wash: #303b29;
-  --wood: #d3af87;
+  --detail: #b3d2bc;
   --radius-card: 10px;
   --radius-control: 7px;
   --shadow-card: 0 8px 24px rgb(0 0 0 / 16%);
@@ -1084,7 +958,7 @@ html, body { background: var(--page); color: var(--text); }
 .button-cta { border-radius: var(--radius-control); }
 .button-cta:active { transform: none; }
 .nav-item[aria-current="page"] { background: var(--green-wash); border-color: var(--accent-shadow); }
-.karo-more-ic, .karo-hub-mode-icon, .karo-bot-card-face, .karo-bot-hero-avatar { color: var(--wood); }
+.karo-more-ic, .karo-hub-mode-icon, .karo-bot-card-face, .karo-bot-hero-avatar { color: var(--detail); }
 .karo-hub-mode-icon, .karo-bot-card-face, .karo-bot-hero-avatar { background: var(--surface-raised); }
 .karo-bot-hero-avatar { box-shadow: none; }
 .karo-bot-hero-caption { margin: 4px 0 0; }
@@ -1105,9 +979,9 @@ html, body { background: var(--page); color: var(--text); }
 .karo-hub-mode-row { box-shadow: none; }
 
 #view-home { max-width: 1220px; padding-block: clamp(12px, 3vw, 34px) 28px; }
-.karo-home-hero { position: relative; display: grid; isolation: isolate; overflow: hidden; min-height: 320px; border-radius: 22px; border: 1px solid var(--line-strong); background: #30271e; }
+.karo-home-hero { position: relative; display: grid; isolation: isolate; overflow: hidden; min-height: 320px; border-radius: 22px; border: 1px solid var(--line-strong); background: #1a2a20; }
 .karo-hero-art { position: absolute; z-index: -2; inset: 0 0 0 36%; background: center 52% / cover no-repeat url("/src/assets/images/karo-home-knight.jpg"); }
-.karo-home-hero::before { content: ""; z-index: -1; position: absolute; inset: 0; background: linear-gradient(90deg, #30271e 36%, rgb(48 39 30 / 62%) 52%, transparent 76%); }
+.karo-home-hero::before { content: ""; z-index: -1; position: absolute; inset: 0; background: linear-gradient(90deg, #1a2a20 36%, rgb(26 42 32 / 62%) 52%, transparent 76%); }
 .karo-hero-copy { align-self: center; padding: clamp(22px, 5vw, 60px); max-width: 565px; }
 .karo-hero-copy h1 { margin: 0; max-width: 12ch; font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: .98; letter-spacing: -.06em; text-wrap: balance; }
 .karo-hero-copy p { margin: 18px 0 25px; max-width: 34ch; color: var(--text); }
@@ -1130,9 +1004,6 @@ html, body { background: var(--page); color: var(--text); }
   #view-play[data-play-screen="hub"] .karo-play-hub-root { max-width: 1040px; }
   .karo-hub { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 18px; }
   .karo-hub > .karo-hub-header { display: none; }
-  :root[data-route="play"][data-live-game="true"] .chess-workspace {
-    grid-template-columns: minmax(0, min(58vh, 590px)) minmax(240px, 1fr);
-  }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   :root { --sidebar-width: 78px; }
@@ -1150,8 +1021,6 @@ html, body { background: var(--page); color: var(--text); }
   .karo-bot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 761px) and (max-width: 900px) {
-  :root[data-route="play"][data-live-game="true"] .chess-workspace { grid-template-columns: 1fr; }
-  :root[data-route="play"][data-live-game="true"] .chess-board-wrap { position: static; max-width: 600px; margin-inline: auto; width: 100%; }
 }
 @media (max-width: 760px) {
   .main-content { padding: 0 14px calc(78px + env(safe-area-inset-bottom)); }
@@ -1159,7 +1028,7 @@ html, body { background: var(--page); color: var(--text); }
   .play-desktop-heading { display: none; }
   .mobile-nav { background: rgb(24 26 22 / 97%); }
   .karo-home-hero { min-height: 278px; border-radius: 17px; }
-  .karo-home-hero::before { background: linear-gradient(90deg, #30271e 26%, rgb(48 39 30 / 74%) 47%, transparent 85%); }
+  .karo-home-hero::before { background: linear-gradient(90deg, #1a2a20 26%, rgb(26 42 32 / 74%) 47%, transparent 85%); }
   .karo-hero-art { inset-inline-start: 26%; }
   .karo-hero-copy { padding: 22px; }
   .karo-hero-copy p { max-width: min(27ch, 82%); margin: 12px 0 18px; }
@@ -1171,4 +1040,95 @@ html, body { background: var(--page); color: var(--text); }
 }
 @media (max-width: 370px) {
   .karo-dashboard-grid { grid-template-columns: 1fr; }
+}
+
+/* Compact training paths with numbered, connected steps. */
+.karo-training-list { padding: 6px clamp(10px, 2.5vw, 22px) 12px; }
+.karo-training-list li { position: relative; }
+.karo-training-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% + 13px) auto calc(-50% + 13px) 22px;
+  width: 1px;
+  background: var(--line-strong);
+  pointer-events: none;
+}
+.karo-training-row { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; padding-inline: 10px; border: 0; border-radius: var(--radius-control); }
+.karo-training-index { display: grid; place-items: center; width: 25px; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--page); }
+.karo-training-row.is-next { box-shadow: none; }
+.karo-training-row.is-next .karo-training-index { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.karo-training-row.is-complete .karo-training-index { color: var(--accent); }
+
+.cm-chessboard.karo .pieces [data-piece] { filter: drop-shadow(0 1px 1px rgb(3 23 14 / 42%)); }
+.cm-chessboard.karo .pieces [data-piece^="b"] { filter: sepia(.35) hue-rotate(88deg) drop-shadow(0 1px 1px rgb(1 11 6 / 55%)); }
+
+/* Match view replaces the lobby and navigation while a game is selected. */
+:root[data-route="play"][data-live-game="true"],
+:root[data-route="play"]:has(#online-play-module:not([hidden]) .karo-online-match) { overflow: hidden; overscroll-behavior: none; }
+:root[data-route="play"][data-live-game="true"] :is(.sidebar, .mobile-nav, .topbar, .footer, #play-active-backbar, #local-match-controls, .play-desktop-heading),
+:root[data-route="play"][data-live-game="true"] .chess-workspace > .chess-controls,
+:root[data-route="play"]:has(#online-play-module:not([hidden]) .karo-online-match) :is(.sidebar, .mobile-nav, .topbar, .footer, .play-desktop-heading, #play-active-backbar),
+:root[data-route="play"] #online-play-module:has(.karo-online-match) > :not(.karo-online-match) { display: none; }
+#view-play[data-play-screen="play-local"] .chess-board-wrap,
+#view-play .karo-online-match {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  --match-width: min(100%, max(155px, calc(100dvh - 305px)), 720px);
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  background: var(--page);
+  overflow: clip;
+  justify-content: center;
+}
+#view-play :is(.chess-board-wrap, .karo-online-match) > * { flex: 0 0 auto; width: var(--match-width); margin: 0 auto; }
+#view-play :is(.chess-board-wrap, .karo-online-match) .karo-player-bar { min-height: 34px; padding: 2px 6px; background: var(--surface); }
+#view-play :is(.chess-board-wrap, .karo-online-match) .karo-player-bar.is-turn { border-color: var(--accent-shadow); background: var(--green-wash); }
+#view-play .karo-player-clock { padding: 3px 7px; min-width: 62px; font-size: .88rem; }
+#view-play .karo-player-info { min-width: 0; }
+#view-play .karo-player-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-play .chess-board-wrap .karo-player-captures { display: none; }
+#view-play .chess-board-wrap .karo-move-strip { min-height: 30px; }
+#view-play .chess-board-wrap .karo-vs-banner { display: none; }
+#view-play .karo-board-status { min-height: 1.2em; color: var(--muted); font-size: .8rem; }
+#view-play .karo-board-status:empty { display: none; }
+#view-play .karo-match-actions { display: flex; justify-content: center; gap: 6px; }
+.karo-local-tools { max-height: 88dvh; overflow: auto; }
+#view-play .karo-online-match .online-chessboard { width: 100%; }
+#view-play .karo-online-match .karo-live-header { min-height: 32px; }
+#view-play .karo-online-match .karo-match-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+#view-play .karo-online-match .karo-match-actions > .button { padding-inline: 7px; font-size: .78rem; }
+#view-play .karo-online-match .karo-match-tools[open] {
+  position: absolute;
+  inset: auto max(8px, calc((100% - 620px) / 2)) 8px;
+  width: auto;
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+@media (max-height: 500px) and (min-width: 550px) {
+  #view-play[data-play-screen="play-local"] .chess-board-wrap,
+  #view-play .karo-online-match {
+    --match-width: min(100%, 300px);
+    display: grid;
+    grid-template-columns: minmax(0, min(48vw, 460px)) minmax(0, 300px);
+    grid-auto-rows: min-content;
+    align-content: center;
+    justify-content: center;
+    column-gap: 12px;
+  }
+  #view-play :is(.chess-board-wrap, .karo-online-match) > :is(#local-board, .online-board-wrap) {
+    grid-area: 1 / 1 / span 10;
+    align-self: center;
+    width: min(100%, calc(100dvh - 20px));
+  }
+  #view-play :is(.chess-board-wrap, .karo-online-match) > :not(#local-board, .online-board-wrap) { grid-column: 2; }
 }

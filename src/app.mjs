@@ -100,7 +100,6 @@ export function renderRoute(route = currentRoute()) {
     if (activeRoute === "openings") { learningRoot.hidden = true; entry.hidden = true; openingRoot.hidden = false; }
     else { learningRoot.hidden = false; entry.hidden = false; openingRoot.hidden = true; }
     document.querySelector("#learn-page-title").textContent = activeRoute === "openings" ? "Eröffnungen" : "Lernen";
-    document.querySelector("#learn-page-title").parentElement.querySelector(".page-lead").textContent = activeRoute === "openings" ? "Entdecke Eröffnungen, baue dein Repertoire auf und übe deine Varianten." : "Übe Schachideen Schritt für Schritt am Brett.";
   }
   if (activeRoute === "puzzles") {
     let storage;

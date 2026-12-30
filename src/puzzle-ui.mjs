@@ -58,7 +58,7 @@ export function initPuzzles(doc, storage) {
     const topBar = node("div", "", "karo-path-topbar");
     const titleWrap = node("div", "", "karo-path-title-wrap");
     titleWrap.append(
-      node("h2", "Taktikaufgaben", "karo-path-title"),
+      node("h2", "Trainingspfad", "karo-path-title"),
       node("span", `Etappe ${stageIndex + 1}/${stages.length} · ${group[0].level}`, "karo-path-sub"),
     );
     const dailyChip = button(dailyDone ? "Tagesrätsel ✓" : "Tagesrätsel", () => open(dailyTask, true, today), "karo-path-daily-btn");
@@ -97,8 +97,10 @@ export function initPuzzles(doc, storage) {
     list.setAttribute("role", "list");
     group.forEach((task, index) => {
       const row = node("li");
-      const state = solved.has(task.id) ? "Gelöst" : task === nextPuzzle ? "Nächste Aufgabe" : "Offen";
+      const complete = solved.has(task.id);
+      const state = complete ? "Gelöst" : task === nextPuzzle ? "Als Nächstes" : "";
       const taskButton = button("", () => open(task, false, today, true), "karo-training-row");
+      if (complete) taskButton.classList.add("is-complete");
       if (task === nextPuzzle) taskButton.classList.add("is-next");
       taskButton.append(
         node("span", String(offset + index + 1), "karo-training-index"),
@@ -118,7 +120,7 @@ export function initPuzzles(doc, storage) {
     puzzle = null;
     const today = utcDay(), stats = puzzleStats(data, today), solved = new Set(data.attempts.filter((a) => a.solved).map((a) => a.id));
     root.append(button("← Zur Trainingsübersicht", renderPath, "button button-secondary"));
-    root.append(node("h2", "Taktiktraining"), node("p", "Fortschritt bleibt in diesem Browser. Das Tagesrätsel wechselt um 00:00 UTC.", "muted"));
+    root.append(node("h2", "Rätselbibliothek"));
     const card = node("article", "", "route-card learning-card");
     const dailyTask = dailyPuzzle(today, data.attempts);
     const dailyButton = button("Tagesrätsel öffnen", () => open(dailyTask, true, today), "button button-primary");

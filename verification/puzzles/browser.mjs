@@ -94,7 +94,13 @@ try {
     await delay(120);
     assert.ok(await evaluate(`(() => {
       const rect = document.querySelector('#local-board').getBoundingClientRect();
-      return rect.width >= 240 && rect.right <= innerWidth + 1;
+      const actions = document.querySelector('.chess-board-wrap .karo-match-actions');
+      const wrap = document.querySelector('.chess-board-wrap');
+      return rect.width >= 240 && rect.right <= innerWidth + 1
+        && getComputedStyle(wrap).position === 'fixed'
+        && getComputedStyle(document.documentElement).overflowY === 'hidden'
+        && actions.getBoundingClientRect().bottom <= innerHeight
+        && [...actions.querySelectorAll('button')].map(button => button.textContent).join('|') === 'Remis|Aufgeben';
     })()`), `local chessboard fits at ${width}px`);
     for (const route of ["play", "puzzles", "learn", "openings", "analysis", "profile", "friends", "settings"]) {
       await evaluate(`location.hash = ${JSON.stringify(route)}`);
@@ -184,6 +190,19 @@ try {
     await evaluate("document.querySelector('#learning-module .karo-ex-nav button').click()");
     console.log("Rätsel, Varianten, Sound, Lernen und Einstellungen geprüft", width, height);
   }
+  await evaluate("location.hash = 'home'; window.confirm = () => true");
+  await delay(100);
+  for (const [action, result] of [["Remis", /Remis/], ["Aufgeben", /Aufgabe/]]) {
+    await evaluate("document.querySelector('.karo-hero-play').click()");
+    await delay(100);
+    await evaluate("document.querySelector('.karo-mode-opt[data-mode=local]').click(); document.querySelector('.karo-hub-start').click()");
+    await evaluate(`Array.from(document.querySelectorAll('.chess-board-wrap .karo-match-actions button')).find(button => button.textContent === ${JSON.stringify(action)}).click()`);
+    if (action === "Remis") await evaluate("document.querySelector('#karo-draw-confirm .button-primary').click()");
+    assert.match(await evaluate("document.querySelector('.karo-post-game-card h3').textContent"), result);
+    await evaluate("location.hash = 'home'");
+    await delay(100);
+  }
+  console.log("Remis und Aufgabe in der Partieansicht geprüft");
   await evaluate(`(async () => {
     const { LocalMatchGame } = await import('/src/local-matches.mjs');
     const game = new LocalMatchGame(localStorage);

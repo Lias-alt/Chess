@@ -41,7 +41,7 @@ export function initLearning(doc = document, storage = window.localStorage) {
     const banner = element("div", "", "karo-path-topbar");
     const title = element("div", "", "karo-path-title-wrap");
     title.append(
-      element("h2", "Kurse und Lektionen", "karo-path-title"),
+      element("h2", "Lernpfad", "karo-path-title"),
       element("span", nextItem ? `Als Nächstes: ${nextItem.lesson.title}` : "Alle Lektionen abgeschlossen", "karo-path-sub"),
     );
     banner.append(title);
@@ -63,11 +63,12 @@ export function initLearning(doc = document, storage = window.localStorage) {
       world.items.forEach((item, index) => {
         const row = element("li");
         const tile = button("", () => openLesson(item.course, item.lesson, item.state === "completed"), "karo-training-row");
+        if (item.state === "completed") tile.classList.add("is-complete");
         if (item.state === "next") tile.classList.add("is-next");
         tile.append(
           element("span", String(index + 1), "karo-training-index"),
           element("strong", item.lesson.title),
-          element("span", item.state === "completed" ? "Abgeschlossen" : `${item.done}/${item.total} Schritte`, "karo-training-status"),
+          element("span", item.state === "completed" ? "Fertig" : `${item.done}/${item.total}`, "karo-training-status"),
         );
         row.append(tile);
         grid.append(row);
