@@ -1,10 +1,31 @@
 export const SETTINGS_KEY = "karo.preferences.v1";
 export const NOTICE_KEY = "karo.notices.v1";
 export const categories = ["game", "social", "learning", "system"];
-export const boardThemes = Object.freeze({ jade: "Jade (Standard)", classic: "Turniergrün", slate: "Schiefer" });
-export const pieceSets = Object.freeze({ staunty: "Staunton (Standard)", standard: "Klassisch" });
+export const boardThemes = Object.freeze({
+  walnut: "Walnuss & Ahorn",
+  slate: "Schiefer & Stein",
+  emerald: "Smaragd-Marmor",
+  classic: "Klassik Standard",
+});
+export const pieceSets = Object.freeze({
+  "staunton-pro": "Staunton Turnier",
+  "wood-sculpt": "Holz Plastisch",
+  "modern-geo": "Modern Geometrisch",
+});
+export const LEGACY_BOARD_THEME_MAP = Object.freeze({ jade: "walnut" });
+export const LEGACY_PIECE_SET_MAP = Object.freeze({ staunty: "staunton-pro", standard: "staunton-pro" });
+export function normalizeBoardTheme(value) {
+  if (typeof value !== "string") return "walnut";
+  if (Object.hasOwn(boardThemes, value)) return value;
+  return LEGACY_BOARD_THEME_MAP[value] ?? null;
+}
+export function normalizePieceSet(value) {
+  if (typeof value !== "string") return "staunton-pro";
+  if (Object.hasOwn(pieceSets, value)) return value;
+  return LEGACY_PIECE_SET_MAP[value] ?? null;
+}
 export const defaults = Object.freeze({ fontScale: 100, contrast: "normal", reducedMotion: false, sound: true, gameVolume: 65, uiVolume: 35,
-  boardTheme: "jade", pieceSet: "staunty",
+  boardTheme: "walnut", pieceSet: "staunton-pro",
   boardCoordinates: true, showLegalTargets: true, highlightMoves: true, autoRotate: false, liveMoveBadges: "bots", coachVoice: "Charon", coachAutoSpeak: true, visibility: "group", presence: false,
   notifications: { game: true, social: true, learning: true, system: true } });
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -14,8 +35,10 @@ export function readSettings(storage) {
     const out = clone(defaults);
     if ([100, 110, 125, 150, 200].includes(raw.fontScale)) out.fontScale = raw.fontScale;
     if (["normal", "high"].includes(raw.contrast)) out.contrast = raw.contrast;
-    if (typeof raw.boardTheme === "string" && Object.hasOwn(boardThemes, raw.boardTheme)) out.boardTheme = raw.boardTheme;
-    if (typeof raw.pieceSet === "string" && Object.hasOwn(pieceSets, raw.pieceSet)) out.pieceSet = raw.pieceSet;
+    const normalizedTheme = normalizeBoardTheme(raw.boardTheme);
+    if (normalizedTheme) out.boardTheme = normalizedTheme;
+    const normalizedPiece = normalizePieceSet(raw.pieceSet);
+    if (normalizedPiece) out.pieceSet = normalizedPiece;
     for (const k of ["reducedMotion", "sound", "boardCoordinates", "showLegalTargets", "highlightMoves", "autoRotate", "coachAutoSpeak", "presence"]) if (typeof raw[k] === "boolean") out[k] = raw[k];
     for (const key of ["gameVolume", "uiVolume"]) {
       if (Number.isInteger(raw[key]) && raw[key] >= 0 && raw[key] <= 100) out[key] = raw[key];

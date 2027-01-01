@@ -5,6 +5,7 @@ import { playChessSound } from "./chess-audio.mjs";
 import { computeSquareFx, renderBoardFxLayer } from "./chess-board-fx.mjs";
 import { solutionLine, puzzleExplanation, utcDay, dailyPuzzle, startPuzzle, puzzleGame, playPuzzle, hintPuzzle, revealPuzzle,
   readPuzzleProgress, savePuzzleProgress, recordAttempt, puzzleStats } from "./puzzle-progress.mjs";
+import { PUZZLE_HERO_IMAGE, computeSerpentineCoords, buildGlowingPathSvg } from "./path-visuals.mjs";
 
 export function initPuzzles(doc, storage) {
   const root = doc.querySelector("#puzzle-module");
@@ -18,6 +19,8 @@ export function initPuzzles(doc, storage) {
   let stage = null;
   let data = readPuzzleProgress(storage), board, puzzle, run, daily, day, filter = "all", message = "";
   let mode = "path"; // path | list | exercise
+  const compactMedia = doc.defaultView?.matchMedia?.("(max-width: 760px)");
+  compactMedia?.addEventListener?.("change", () => { if (mode === "path") renderPath(); });
 
   const node = (tag, text = "", cls = "") => {
     const el = doc.createElement(tag);
@@ -53,68 +56,135 @@ export function initPuzzles(doc, storage) {
     const offset = trainingPuzzles.indexOf(group[0]);
     const dailyTask = dailyPuzzle(today, data.attempts);
     const dailyDone = data.attempts.some((a) => a.daily && a.day === today);
+    const groupThemes = [...new Set(group.map(task => task.theme))];
+    const stageSolved = group.filter(task => solved.has(task.id)).length;
 
-    const shell = node("div", "", "karo-puzzle-path-shell");
+    const shell = node("div", "", "karo-puzzle-path-shell karo-studio-puzzle");
 
-    const topBar = node("div", "", "karo-path-topbar");
-    const titleWrap = node("div", "", "karo-path-title-wrap");
+    // Cinematic Dark Studio Hero Banner
+    const topBar = node("header", "", "karo-studio-hero karo-puzzle-hero");
+    const heroImg = doc.createElement("img");
+    heroImg.src = PUZZLE_HERO_IMAGE;
+    heroImg.alt = "";
+    heroImg.className = "karo-studio-hero-img";
+    heroImg.decoding = "async";
+    heroImg.onerror = () => heroImg.remove();
+    topBar.append(heroImg, node("div", "", "karo-studio-hero-scrim"));
+
+    const heroBody = node("div", "", "karo-studio-hero-body");
+    const titleWrap = node("div", "", "karo-studio-hero-copy");
     titleWrap.append(
-      node("h2", "Trainingspfad", "karo-path-title"),
-      node("span", `Etappe ${stageIndex + 1}/${stages.length} · ${group[0].level}`, "karo-path-sub"),
+      node("p", `Etappe ${stageIndex + 1}/${stages.length} · ${group[0].level} · ${stageSolved}/${group.length} gelöst`, "karo-studio-eyebrow"),
+      node("h2", "Trainingspfad", "karo-studio-hero-title"),
+      node("p", `${stats.solved} von ${puzzles.length} Rätseln gelöst${stats.streak ? ` · ${stats.streak} Tage Serie` : ""}`, "karo-studio-hero-lead"),
     );
-    const dailyChip = button(dailyDone ? "Tagesrätsel ✓" : "Tagesrätsel", () => open(dailyTask, true, today), "karo-path-daily-btn");
+    const progress = node("progress", "", "karo-studio-progress karo-training-progress");
+    progress.max = puzzles.length;
+    progress.value = stats.solved;
+    progress.setAttribute("aria-label", `${stats.solved} von ${puzzles.length} Rätseln gelöst`);
+    titleWrap.append(progress);
+
+    const dock = node("div", "", "karo-path-dock karo-puzzle-dock");
+    const actions = node("div", "", "karo-path-cta-row");
+    const solveBtn = button(nextPuzzle ? "Rätsel lösen" : "Alle Rätsel gelöst", () => open(nextPuzzle, false, today), "button button-cta");
+    solveBtn.disabled = !nextPuzzle;
+    const dailyChip = button(dailyDone ? "Tagesrätsel ✓" : "Tagesrätsel", () => open(dailyTask, true, today), "button button-secondary karo-path-daily-btn");
     dailyChip.disabled = !dailyTask;
-    topBar.append(titleWrap, dailyChip);
+    const libBtn = button("Bibliothek", renderList, "button button-secondary");
+    actions.append(solveBtn, dailyChip, libBtn);
+    dock.append(actions);
+    heroBody.append(titleWrap, dock);
+    topBar.append(heroBody);
     shell.append(topBar);
-    const stagesNav = node("div", "", "chess-actions karo-path-stage-nav");
+
+    // Stage Navigation Bar
+    const stagesNav = node("div", "", "karo-path-stage-nav karo-studio-stage-nav");
     function selectStage(index) {
       stage = index;
       renderPath();
       root.querySelector(".karo-path-stage-label")?.focus();
     }
-    const prev = button("←", () => selectStage(stageIndex - 1));
-    const next = button("→", () => selectStage(stageIndex + 1));
+    const prev = button("←", () => selectStage(stageIndex - 1), "button button-secondary karo-stage-arrow");
+    const next = button("→", () => selectStage(stageIndex + 1), "button button-secondary karo-stage-arrow");
     prev.setAttribute("aria-label", "Vorherige Etappe");
     next.setAttribute("aria-label", "Nächste Etappe");
     prev.disabled = stageIndex === 0;
     next.disabled = stageIndex === stages.length - 1;
-    const groupThemes = [...new Set(group.map(task => task.theme))];
+    const stageCenter = node("div", "", "karo-stage-center");
     const stageLabel = node("span", groupThemes.length === 1 ? groupThemes[0] : "Taktikmix", "karo-path-stage-label");
     stageLabel.tabIndex = -1;
-    stagesNav.append(prev, stageLabel, next);
+    stageCenter.append(
+      stageLabel,
+      node("span", `${group[0].level} · Nr. ${offset + 1}–${offset + group.length}`, "karo-stage-meta"),
+    );
+    const stageDots = node("div", "", "karo-stage-dots");
+    stageDots.setAttribute("aria-hidden", "true");
+    stages.forEach((grp, idx) => {
+      const dot = node("span", "", "karo-stage-dot");
+      if (idx === stageIndex) dot.classList.add("is-current");
+      else if (grp.every(t => solved.has(t.id))) dot.classList.add("is-complete");
+      stageDots.append(dot);
+    });
+    stageCenter.append(stageDots);
+    stagesNav.append(prev, stageCenter, next);
     shell.append(stagesNav);
 
-    const dock = node("div", "", "karo-path-dock");
-    const count = node("label", `${stats.solved} von ${puzzles.length} gelöst`, "karo-path-prog-row");
-    const progress = node("progress", "", "karo-training-progress");
-    progress.max = puzzles.length;
-    progress.value = stats.solved;
-    count.append(progress);
-    const actions = node("div", "", "karo-path-cta-row");
-    const solveBtn = button(nextPuzzle ? "Rätsel lösen" : "Alle Rätsel gelöst", () => open(nextPuzzle, false, today), "button button-primary");
-    solveBtn.disabled = !nextPuzzle;
-    actions.append(solveBtn, button("Bibliothek", renderList));
-    dock.append(count, actions);
-    shell.insertBefore(dock, stagesNav);
+    // Glowing Serpentine Path Canvas
+    const routeCard = node("section", "", "karo-studio-route-card");
+    routeCard.setAttribute("aria-label", `Rätselroute Etappe ${stageIndex + 1}`);
+    const compact = Boolean(doc.defaultView?.matchMedia?.("(max-width: 760px)")?.matches);
+    const cols = compact ? 2 : 4;
+    const layout = computeSerpentineCoords(
+      group.length,
+      cols,
+      compact
+        ? { width: 520, padX: 122, topY: 74, rowGap: 156 }
+        : { width: 1000, padX: 132, topY: 80, rowGap: 136 },
+    );
 
-    const list = node("ol", "", "karo-training-list karo-puzzle-steps");
+    // Determine how far the glowing amber-gold line reaches
+    let litCount = 0;
+    const nextInStage = group.indexOf(nextPuzzle);
+    if (nextInStage >= 0) {
+      litCount = nextInStage + 1;
+    } else if (stageSolved === group.length) {
+      litCount = group.length;
+    } else {
+      for (let i = 0; i < group.length; i++) {
+        if (solved.has(group[i].id)) litCount = i + 1;
+      }
+    }
+
+    const stageWrap = node("div", "", "karo-serpentine-stage");
+    stageWrap.style.aspectRatio = `${layout.width} / ${layout.height}`;
+    stageWrap.append(buildGlowingPathSvg(doc, layout, litCount));
+
+    const list = node("ol", "", "karo-training-list karo-puzzle-steps karo-serpentine-nodes");
     list.setAttribute("role", "list");
     group.forEach((task, index) => {
-      const row = node("li");
+      const pt = layout.coords[index];
+      const row = node("li", "", "karo-serpentine-item");
+      row.style.left = `${(pt.x / layout.width) * 100}%`;
+      row.style.top = `${(pt.y / layout.height) * 100}%`;
       const complete = solved.has(task.id);
-      const state = complete ? "Gelöst" : task === nextPuzzle ? "Als Nächstes" : "";
-      const taskButton = button("", () => open(task, false, today, true), "karo-training-row");
+      const isCurrent = task === nextPuzzle;
+      const state = complete ? "Gelöst" : isCurrent ? "Als Nächstes" : "";
+      const taskButton = button("", () => open(task, false, today, true), "karo-training-row karo-route-node");
       if (complete) taskButton.classList.add("is-complete");
-      if (task === nextPuzzle) taskButton.classList.add("is-next");
+      if (isCurrent) {
+        taskButton.classList.add("is-next");
+        taskButton.setAttribute("aria-current", "step");
+      }
       const number = offset + index + 1;
       taskButton.setAttribute("aria-label", [`Aufgabe ${number}`, task.theme, state].filter(Boolean).join(" · "));
-      taskButton.append(node("span", complete ? "✓" : String(number), "karo-training-index"));
-      if (groupThemes.length > 1) taskButton.append(node("span", task.theme, "karo-step-theme"));
-      if (task === nextPuzzle) taskButton.setAttribute("aria-current", "step");
+      taskButton.append(node("span", complete ? "✓" : String(number), "karo-training-index karo-route-medallion"));
+      taskButton.append(node("span", task.theme, "karo-step-theme karo-route-label"));
       row.append(taskButton);
       list.append(row);
     });
-    shell.append(list);
+    stageWrap.append(list);
+    routeCard.append(stageWrap);
+    shell.append(routeCard);
     root.append(shell);
   }
 

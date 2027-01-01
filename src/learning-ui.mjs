@@ -36,67 +36,131 @@ export function initLearning(doc = document, storage = window.localStorage) {
     const worlds = computeLearningPathWorlds(courses, lessonStepCount, progress);
     const flatItems = worlds.flatMap((w) => w.items);
     const nextItem = flatItems.find((i) => i.state === "next");
-    const completed = flatItems.filter(item => item.state === "completed").length;
+    const completed = flatItems.filter((item) => item.state === "completed").length;
+    const heroWorld = nextItem ? worlds.find((w) => w.course.id === nextItem.course.id) : worlds[0];
 
-    const shell = element("div", "", "karo-learn-path-shell");
+    const shell = element("div", "", "karo-learn-path-shell karo-studio-learn");
 
-    const banner = element("div", "", "karo-path-topbar");
-    const title = element("div", "", "karo-path-title-wrap");
-    title.append(
-      element("span", `${completed} / ${flatItems.length} Lektionen abgeschlossen`, "karo-path-sub"),
-      element("h2", nextItem?.lesson.title ?? "Lernpfad abgeschlossen", "karo-path-title"),
+    // Cinematic dark studio hero banner
+    const banner = element("header", "", "karo-studio-hero karo-learn-hero");
+    if (heroWorld?.theme.image) {
+      const heroImg = doc.createElement("img");
+      heroImg.src = heroWorld.theme.image;
+      heroImg.alt = "";
+      heroImg.className = "karo-studio-hero-img";
+      heroImg.decoding = "async";
+      heroImg.onerror = () => heroImg.remove();
+      banner.append(heroImg);
+    }
+    const heroScrim = element("div", "", "karo-studio-hero-scrim");
+    banner.append(heroScrim);
+
+    const heroBody = element("div", "", "karo-studio-hero-body");
+    const titleWrap = element("div", "", "karo-studio-hero-copy");
+    const eyebrow = element("p", `Studio-Akademie · ${completed} / ${flatItems.length} abgeschlossen`, "karo-studio-eyebrow");
+    const heading = element("h2", nextItem?.lesson.title ?? "Lernpfad abgeschlossen", "karo-studio-hero-title");
+    const lead = element(
+      "p",
+      nextItem
+        ? `${nextItem.course.title} · ${nextItem.lesson.description}`
+        : "Alle Lektionen sind gemeistert. Wiederhole Inhalte jederzeit in der Kursbibliothek.",
+      "karo-studio-hero-lead",
     );
-    banner.append(title);
+    const overallTrack = doc.createElement("progress");
+    overallTrack.className = "karo-studio-progress";
+    overallTrack.max = Math.max(1, flatItems.length);
+    overallTrack.value = completed;
+    overallTrack.setAttribute("aria-label", "Gesamtfortschritt im Lernpfad");
+    titleWrap.append(eyebrow, heading, lead, overallTrack);
+
+    const dock = element("div", "", "karo-path-dock karo-learn-dock");
+    const ctaRow = element("div", "", "karo-path-cta-row");
+    const nextBtn = button(
+      nextItem ? "Weiterlernen" : "Kursbibliothek öffnen",
+      () => { if (nextItem) openLesson(nextItem.course, nextItem.lesson, nextItem.state === "completed"); else overview(); },
+      "button button-cta karo-path-solve-cta",
+    );
+    const listBtn = button("Kursbibliothek", overview, "button button-secondary karo-path-list-btn");
+    listBtn.setAttribute("aria-label", "Kursbibliothek und Filter öffnen");
+    ctaRow.append(nextBtn);
+    if (nextItem) ctaRow.append(listBtn);
+    dock.append(ctaRow);
+    heroBody.append(titleWrap, dock);
+    banner.append(heroBody);
     shell.append(banner);
 
-    const scroller = element("div", "", "karo-learn-scroller");
-    for (const world of worlds) {
-      const sec = element("section", "", "karo-learn-world");
+    // 5 Dark Studio Chapter Cards with glowing vertical lesson paths
+    const scroller = element("div", "", "karo-learn-scroller karo-studio-chapters");
+    worlds.forEach((world, worldIndex) => {
+      const doneCount = world.items.filter((i) => i.state === "completed").length;
+      const hasNext = world.items.some((i) => i.state === "next");
+      const sec = element("section", "", "karo-learn-world karo-studio-chapter");
+      sec.style.setProperty("--chapter-accent", world.theme.accent);
+      sec.style.setProperty("--chapter-glow", world.theme.glow);
+      if (hasNext) sec.classList.add("is-active");
+      if (doneCount === world.items.length && world.items.length > 0) sec.classList.add("is-complete");
 
-      const header = element("div", "", "karo-learn-world-head");
-      header.append(
-        element("h3", world.course.title, "karo-learn-world-title"),
-        element("span", `${world.items.filter((i) => i.state === "completed").length}/${world.items.length}`, "karo-learn-world-count"),
-      );
-      const progressBar = element("progress", "", "karo-training-progress");
-      progressBar.max = world.items.length;
-      progressBar.value = world.items.filter(item => item.state === "completed").length;
+      // Photographic chapter banner
+      const media = element("div", "", "karo-chapter-media");
+      const img = doc.createElement("img");
+      img.src = world.theme.image;
+      img.alt = "";
+      img.loading = "eager";
+      img.decoding = "async";
+      img.className = "karo-chapter-img";
+      img.onerror = () => img.remove();
+      const scrim = element("div", "", "karo-chapter-scrim");
+      const header = element("div", "", "karo-chapter-head");
+      const meta = element("span", `Kapitel ${worldIndex + 1} · ${world.course.level} · ${doneCount}/${world.items.length}`, "karo-chapter-meta");
+      const titleEl = element("h3", world.course.title, "karo-chapter-title");
+      const subEl = element("p", world.theme.subtitle, "karo-chapter-sub");
+      header.append(meta, titleEl, subEl);
+      media.append(img, scrim, header);
+      sec.append(media);
+
+      // Subtle glowing progress hairline
+      const progressBar = element("progress", "", "karo-training-progress karo-chapter-progress");
+      progressBar.max = Math.max(1, world.items.length);
+      progressBar.value = doneCount;
       progressBar.setAttribute("aria-label", `Fortschritt in ${world.course.title}`);
-      sec.append(header, progressBar);
+      sec.append(progressBar);
 
-      const grid = element("ul", "", "karo-training-list");
+      // Glowing vertical lesson progression rail
+      const grid = element("ul", "", "karo-training-list karo-studio-lesson-path");
       grid.setAttribute("role", "list");
       world.items.forEach((item, index) => {
-        const row = element("li");
-        const tile = button("", () => openLesson(item.course, item.lesson, item.state === "completed"), "karo-training-row");
+        const row = element("li", "", "karo-lesson-node-item");
+        if (item.state === "completed") row.classList.add("is-complete");
+        if (item.state === "next") row.classList.add("is-next");
+
+        const tile = button("", () => openLesson(item.course, item.lesson, item.state === "completed"), "karo-training-row karo-studio-lesson-row");
         if (item.state === "completed") tile.classList.add("is-complete");
-        if (item.state === "next") tile.classList.add("is-next");
-        tile.append(
-          element("span", item.state === "completed" ? "✓" : String(index + 1), "karo-training-index"),
+        if (item.state === "next") {
+          tile.classList.add("is-next");
+          tile.setAttribute("aria-current", "step");
+        }
+        const badge = element("span", item.state === "completed" ? "✓" : String(index + 1), "karo-training-index karo-studio-node");
+        const copy = element("span", "", "karo-lesson-copy");
+        copy.append(
           element("strong", item.lesson.title),
-          element("span", item.done && item.state !== "completed" ? `${item.done}/${item.total}` : "›", "karo-training-status"),
+          element("span", item.lesson.topic, "karo-lesson-topic"),
         );
+        const statusText = item.state === "completed"
+          ? "Fertig"
+          : item.done
+            ? `${item.done}/${item.total}`
+            : item.state === "next"
+              ? "Start"
+              : "›";
+        tile.append(badge, copy, element("span", statusText, "karo-training-status"));
         row.append(tile);
         grid.append(row);
       });
       sec.append(grid);
       scroller.append(sec);
-    }
+    });
     shell.append(scroller);
 
-    const dock = element("div", "", "karo-path-dock karo-learn-dock");
-    const ctaRow = element("div", "", "karo-path-cta-row");
-    const listBtn = button("Kursbibliothek", overview, "button button-secondary karo-path-list-btn");
-    listBtn.setAttribute("aria-label", "Kursbibliothek und Filter öffnen");
-    const nextBtn = button(
-      "Weiterlernen",
-      () => { if (nextItem) openLesson(nextItem.course, nextItem.lesson, nextItem.state === "completed"); else overview(); },
-      "button button-cta karo-path-solve-cta",
-    );
-    if (nextItem) ctaRow.append(nextBtn);
-    ctaRow.append(listBtn);
-    dock.append(ctaRow);
-    banner.append(dock);
     root.append(shell);
   }
 

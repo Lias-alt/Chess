@@ -30,18 +30,135 @@ export function initPreferences(doc, storage) {
     scale.setAttribute("aria-label", "Schriftgröße"); scale.onchange = () => { settings.fontScale = Number(scale.value); save(); };
     const contrast = select([["normal","Normal"],["high","Hoch" ]], settings.contrast); contrast.setAttribute("aria-label", "Kontrast"); contrast.onchange = () => { settings.contrast = contrast.value; save(); };
     display.append(field("Schriftgröße", scale), field("Kontrast", contrast)); root.append(display);
-    const board = el("section", "", "route-card analysis-panel"); board.append(el("h3", "Brett und Bedienung"));
-    for (const [key, label, options] of [["boardTheme", "Brettdesign", boardThemes], ["pieceSet", "Figurensatz", pieceSets]]) {
-      const control = select(Object.entries(options), settings[key]);
-      control.setAttribute("aria-label", label);
-      control.onchange = () => { settings[key] = control.value; save(); };
-      const row = field(label, control);
-      row.classList.add("board-appearance-field");
-      board.append(row);
-    }
+    const board = el("section", "", "route-card analysis-panel karo-appearance-panel");
+    board.append(el("h3", "Brett und Figuren"));
+
+    const gallery = el("div", "", "karo-appearance-gallery");
+    const boardPreviewWrap = el("div", "", "karo-appearance-preview-col");
     const boardPreview = el("div", "", "board-appearance-preview");
-    boardPreview.setAttribute("aria-hidden", "true");
-    board.append(boardPreview);
+    boardPreview.setAttribute("aria-label", "Live-Vorschau des Schachbretts");
+    const previewCaption = el("p", `${boardThemes[settings.boardTheme]} · ${pieceSets[settings.pieceSet]}`, "karo-preview-caption");
+    boardPreviewWrap.append(boardPreview, previewCaption);
+
+    const pickers = el("div", "", "karo-appearance-pickers");
+    const boardSelects = {};
+    const syncCaption = () => {
+      previewCaption.textContent = `${boardThemes[settings.boardTheme]} · ${pieceSets[settings.pieceSet]}`;
+    };
+
+    // Board Theme Visual Swatches + synced native select for accessibility
+    const themeGroupWrap = el("div", "", "karo-picker-group");
+    const themeHead = el("div", "", "karo-picker-head");
+    const themeSelect = select(Object.entries(boardThemes), settings.boardTheme);
+    themeSelect.setAttribute("aria-label", "Brettdesign");
+    themeSelect.className = "karo-picker-select";
+    themeHead.append(el("span", "Brettdesign", "karo-picker-label"), themeSelect);
+    const themeGrid = el("div", "", "karo-swatch-grid");
+    themeGrid.setAttribute("role", "radiogroup");
+    themeGrid.setAttribute("aria-label", "Brettdesign wählen");
+    const themeButtons = new Map();
+    const themeDescriptions = {
+      walnut: "Feine Holzmaserung",
+      slate: "Randloser Naturstein",
+      emerald: "Marmor mit Bronzekante",
+      classic: "Turnierbrett schlicht",
+    };
+    const updateThemeSelection = () => {
+      themeSelect.value = settings.boardTheme;
+      for (const [key, btn] of themeButtons) {
+        const active = key === settings.boardTheme;
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", String(active));
+      }
+      syncCaption();
+    };
+    for (const [key, label] of Object.entries(boardThemes)) {
+      const btn = doc.createElement("button");
+      btn.type = "button";
+      btn.className = `karo-swatch-card karo-theme-swatch is-${key}`;
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(settings.boardTheme === key));
+      btn.dataset.theme = key;
+      const mini = el("span", "", `karo-mini-board is-${key}`);
+      mini.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 4; i++) mini.append(el("span", "", (i === 0 || i === 3) ? "is-light" : "is-dark"));
+      const txt = el("span", "", "karo-swatch-copy");
+      txt.append(el("strong", label), el("span", themeDescriptions[key] ?? "", "karo-swatch-sub"));
+      btn.append(mini, txt);
+      btn.onclick = () => { settings.boardTheme = key; save(); updateThemeSelection(); };
+      themeButtons.set(key, btn);
+      themeGrid.append(btn);
+    }
+    themeSelect.onchange = () => { settings.boardTheme = themeSelect.value; save(); updateThemeSelection(); };
+    boardSelects.boardTheme = updateThemeSelection;
+    themeGroupWrap.append(themeHead, themeGrid);
+
+    // Piece Set Visual Cards + synced native select
+    const pieceGroupWrap = el("div", "", "karo-picker-group");
+    const pieceHead = el("div", "", "karo-picker-head");
+    const pieceSelect = select(Object.entries(pieceSets), settings.pieceSet);
+    pieceSelect.setAttribute("aria-label", "Figurensatz");
+    pieceSelect.className = "karo-picker-select";
+    pieceHead.append(el("span", "Figurensatz", "karo-picker-label"), pieceSelect);
+    const pieceGrid = el("div", "", "karo-swatch-grid karo-piece-grid");
+    pieceGrid.setAttribute("role", "radiogroup");
+    pieceGrid.setAttribute("aria-label", "Figurensatz wählen");
+    const pieceButtons = new Map();
+    const pieceDescriptions = {
+      "staunton-pro": "Ausgewogen & klar",
+      "wood-sculpt": "Plastisch gedrechselt",
+      "modern-geo": "Architektonisch modern",
+    };
+    const updatePieceSelection = () => {
+      pieceSelect.value = settings.pieceSet;
+      for (const [key, btn] of pieceButtons) {
+        const active = key === settings.pieceSet;
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", String(active));
+      }
+      syncCaption();
+    };
+    const svgNs = "http://www.w3.org/2000/svg";
+    for (const [key, label] of Object.entries(pieceSets)) {
+      const btn = doc.createElement("button");
+      btn.type = "button";
+      btn.className = "karo-swatch-card karo-piece-swatch";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(settings.pieceSet === key));
+      btn.dataset.pieceSet = key;
+      const previewStrip = el("span", "", "karo-piece-strip");
+      previewStrip.setAttribute("aria-hidden", "true");
+      for (const sym of ["wk", "wq", "bn"]) {
+        const s = doc.createElementNS(svgNs, "svg");
+        s.setAttribute("viewBox", "0 0 40 40");
+        s.setAttribute("width", "34");
+        s.setAttribute("height", "34");
+        const u = doc.createElementNS(svgNs, "use");
+        const href = `/src/assets/pieces/${key}.svg#${sym}`;
+        u.setAttribute("href", href);
+        u.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", href);
+        s.append(u);
+        previewStrip.append(s);
+      }
+      const txt = el("span", "", "karo-swatch-copy");
+      txt.append(el("strong", label), el("span", pieceDescriptions[key] ?? "", "karo-swatch-sub"));
+      btn.append(previewStrip, txt);
+      btn.onclick = () => { settings.pieceSet = key; save(); updatePieceSelection(); };
+      pieceButtons.set(key, btn);
+      pieceGrid.append(btn);
+    }
+    pieceSelect.onchange = () => { settings.pieceSet = pieceSelect.value; save(); updatePieceSelection(); };
+    boardSelects.pieceSet = updatePieceSelection;
+    pieceGroupWrap.append(pieceHead, pieceGrid);
+
+    pickers.append(themeGroupWrap, pieceGroupWrap);
+    gallery.append(boardPreviewWrap, pickers);
+    board.append(gallery);
+    updateThemeSelection();
+    updatePieceSelection();
+
+    const boardOptionsHeading = el("h4", "Spielbedienung", "karo-settings-subhead");
+    board.append(boardOptionsHeading);
     for (const [key,label] of [["boardCoordinates","Brettkoordinaten"],["showLegalTargets","Legale Zielfelder anzeigen"],["highlightMoves","Letzten Zug hervorheben"],["autoRotate","Brett nach jedem Zug drehen"]]) {
       const checkbox = doc.createElement("input"); checkbox.type="checkbox"; checkbox.checked=settings[key]; checkbox.onchange=()=>{settings[key]=checkbox.checked;save();};
       board.append(field(label, checkbox));
@@ -71,7 +188,7 @@ export function initPreferences(doc, storage) {
     root.append(board);
     appearancePreview = new KaroBoard(boardPreview, {
       position: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8",
-      style: { showCoordinates: false, animationDuration: 0 },
+      style: { showCoordinates: settings.boardCoordinates, animationDuration: 0 },
     });
     const audio = el("section", "", "route-card analysis-panel");
     const enabled = doc.createElement("input");

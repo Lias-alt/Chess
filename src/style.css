@@ -166,67 +166,124 @@
   #promotion-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 }
 
-.cm-chessboard.karo .board .square.white { fill: var(--karo-tile-light, #cddfc5); }
-.cm-chessboard.karo .board .square.black { fill: var(--karo-tile-dark, #477761); }
-.cm-chessboard.karo .board .border { fill: #193c30; }
-.cm-chessboard.karo .coordinates .coordinate { font-family: ui-monospace, monospace; font-weight: 700; fill: #d8e9da; }
-.cm-chessboard.karo .coordinates .coordinate.black { fill: #18392e; }
-.cm-chessboard.karo .coordinates .coordinate.white { fill: #eff8e7; }
-.cm-chessboard.karo-jade-board { display: block; border-radius: 4px; }
-.karo-board-shell { position: relative; }
-.karo-board-shell[data-board-theme="jade"] {
+.cm-chessboard.karo .board .square.white { fill: var(--karo-tile-light, #e6d2b0); }
+.cm-chessboard.karo .board .square.black { fill: var(--karo-tile-dark, #8d613c); }
+.cm-chessboard.karo .board .border { fill: transparent; }
+.cm-chessboard.karo .coordinates .coordinate { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 9px; letter-spacing: .01em; }
+.cm-chessboard.karo-styled-board { display: block; border-radius: 2px; overflow: hidden; }
+.karo-board-shell { position: relative; border-radius: 8px; transition: padding .18s ease, background .18s ease, box-shadow .18s ease; }
+
+/* 1. Walnuss & Ahorn (Default — warm inlaid wood veneer + sleek mitered walnut bezel) */
+.karo-board-shell[data-board-theme="walnut"] {
   box-sizing: border-box;
-  padding: 5.2%;
-  border-radius: 2.8%;
+  padding: 3.4%;
+  border-radius: 10px;
   background:
-    radial-gradient(ellipse at 18% 0%, #537153 0%, transparent 42%),
-    linear-gradient(145deg, #193c30, #10271e 50%, #304e38);
-  box-shadow: inset 0 0 0 1px #efcf83, 0 2px 0 #664b27, 0 9px 22px rgb(1 19 13 / 45%);
+    linear-gradient(155deg, #4b311d 0%, #2d1c10 48%, #3c2615 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 232 195 / 18%),
+    inset 0 0 0 1px rgb(214 176 108 / 32%),
+    0 18px 42px rgb(0 0 0 / 50%),
+    0 4px 12px rgb(0 0 0 / 34%);
 }
-.karo-board-shell[data-board-theme="jade"] .cm-chessboard {
-  border-radius: 0;
-  box-shadow: 0 0 0 1px #caa568, 0 0 0 3px #101f18;
+.karo-board-shell[data-board-theme="walnut"] .cm-chessboard {
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgb(216 178 108 / 38%),
+    0 0 0 3px #1c1109;
 }
-.karo-jade-ornaments {
-  display: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  fill: none;
-  stroke: #e8c378;
-  stroke-width: 2.1;
+.cm-chessboard.karo[data-board-theme="walnut"] {
+  --karo-tile-light: var(--karo-walnut-light, #e2cba5);
+  --karo-tile-dark: var(--karo-walnut-dark, #7f5533);
 }
-.karo-board-shell[data-board-theme="jade"] > .karo-jade-ornaments { display: block; }
-.karo-frame-rosette { stroke: #ffda84; stroke-width: 2.8; }
-.karo-frame-gilded { fill: #d3a457; stroke: #ffdf97; }
-.karo-frame-jewel { fill: #a4d6aa; stroke: #214737; }
-:root[data-contrast="high"] .karo-board-shell[data-board-theme="jade"] > .karo-jade-ornaments { display: none; }
-.cm-chessboard.karo[data-board-theme="classic"] {
-  --karo-tile-light: #eeefd7;
-  --karo-tile-dark: #6a8a54;
-  box-shadow: 0 0 0 2px #43583c, 0 6px 16px rgb(1 19 13 / 28%);
+.cm-chessboard.karo[data-board-theme="walnut"] .board .square {
+  stroke: rgb(42 22 8 / 22%);
+  stroke-width: .7;
+  vector-effect: non-scaling-stroke;
+}
+.cm-chessboard.karo[data-board-theme="walnut"] .coordinates .coordinate.black { fill: #5e3b1f; }
+.cm-chessboard.karo[data-board-theme="walnut"] .coordinates .coordinate.white { fill: #f1e0c4; }
+
+/* 2. Schiefer & Stein (Frameless modern honed stone) */
+.karo-board-shell[data-board-theme="slate"] {
+  padding: 0;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgb(214 226 236 / 16%),
+    0 18px 40px rgb(0 0 0 / 48%);
+}
+.karo-board-shell[data-board-theme="slate"] .cm-chessboard {
+  border-radius: 8px;
 }
 .cm-chessboard.karo[data-board-theme="slate"] {
-  --karo-tile-light: #dce5eb;
-  --karo-tile-dark: #586d80;
-  box-shadow: 0 0 0 2px #3d5365, 0 6px 16px rgb(1 19 13 / 28%);
+  --karo-tile-light: var(--karo-slate-light, #c8d0d6);
+  --karo-tile-dark: var(--karo-slate-dark, #475562);
 }
+.cm-chessboard.karo[data-board-theme="slate"] .board .square {
+  stroke: rgb(26 35 44 / 18%);
+  stroke-width: .65;
+  vector-effect: non-scaling-stroke;
+}
+.cm-chessboard.karo[data-board-theme="slate"] .coordinates .coordinate.black { fill: #32404c; }
+.cm-chessboard.karo[data-board-theme="slate"] .coordinates .coordinate.white { fill: #e3eaf0; }
+
+/* 3. Smaragd-Marmor (Royal veined marble + ultra-slim dark bronze edge) */
+.karo-board-shell[data-board-theme="emerald"] {
+  box-sizing: border-box;
+  padding: 2.2%;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #1a2d26 0%, #0f1c17 55%, #1d3129 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(210 179 114 / 42%),
+    0 18px 42px rgb(0 0 0 / 52%);
+}
+.karo-board-shell[data-board-theme="emerald"] .cm-chessboard {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(196 168 106 / 34%);
+}
+.cm-chessboard.karo[data-board-theme="emerald"] {
+  --karo-tile-light: var(--karo-emerald-light, #e2ddd0);
+  --karo-tile-dark: var(--karo-emerald-dark, #265646);
+}
+.cm-chessboard.karo[data-board-theme="emerald"] .board .square {
+  stroke: rgb(16 40 32 / 24%);
+  stroke-width: .65;
+  vector-effect: non-scaling-stroke;
+}
+.cm-chessboard.karo[data-board-theme="emerald"] .coordinates .coordinate.black { fill: #1d4638; }
+.cm-chessboard.karo[data-board-theme="emerald"] .coordinates .coordinate.white { fill: #e9e4d5; }
+
+/* 4. Klassik Standard (Pure tournament green & cream, zero frame) */
+.karo-board-shell[data-board-theme="classic"] {
+  padding: 0;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 12%),
+    0 14px 32px rgb(0 0 0 / 40%);
+}
+.karo-board-shell[data-board-theme="classic"] .cm-chessboard {
+  border-radius: 6px;
+}
+.cm-chessboard.karo[data-board-theme="classic"] {
+  --karo-tile-light: var(--karo-classic-light, #eeeed2);
+  --karo-tile-dark: var(--karo-classic-dark, #769656);
+}
+.cm-chessboard.karo[data-board-theme="classic"] .board .square { stroke: none; }
+.cm-chessboard.karo[data-board-theme="classic"] .coordinates .coordinate.black { fill: #556e3b; }
+.cm-chessboard.karo[data-board-theme="classic"] .coordinates .coordinate.white { fill: #f4f4df; }
+
+.karo-jade-ornaments { display: none !important; }
+
 .board-appearance-preview {
-  width: min(100%, 12rem);
+  width: min(100%, 20rem);
   aspect-ratio: 1;
-  margin: 14px auto 20px;
+  margin: 0 auto;
 }
 #settings-module .board-appearance-field { flex-wrap: wrap; }
 #settings-module .board-appearance-field select { max-width: 100%; }
-.cm-chessboard.karo-jade-board .board .square {
-  stroke: rgb(18 50 38 / 26%);
-  stroke-width: .8;
-  vector-effect: non-scaling-stroke;
-}
-:root[data-contrast="high"] .cm-chessboard.karo .board .square.white { fill: #edf5df; }
-:root[data-contrast="high"] .cm-chessboard.karo .board .square.black { fill: #35654f; }
+:root[data-contrast="high"] .karo-board-shell { padding: 0; box-shadow: 0 0 0 2px #d8e5d8; }
+:root[data-contrast="high"] .cm-chessboard.karo .board .square.white { fill: #f4f7ec; }
+:root[data-contrast="high"] .cm-chessboard.karo .board .square.black { fill: #2f5c47; }
 .cm-chessboard.karo .markers .marker-square { fill: #f6f669; opacity: .55; }
 .cm-chessboard.karo .markers .marker-frame-primary { stroke: #f6f669; opacity: .95; }
 .cm-chessboard.karo .markers .marker-dot { fill: #141a0d; opacity: .28; }
@@ -1118,8 +1175,8 @@ html, body { background: var(--page); color: var(--text); }
 .karo-training-row.is-next .karo-training-index { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .karo-training-row.is-complete .karo-training-index { color: var(--accent); }
 
-.cm-chessboard.karo .pieces [data-piece] { filter: drop-shadow(0 1px 1px rgb(3 23 14 / 42%)); }
-.cm-chessboard.karo .pieces [data-piece^="b"] { filter: sepia(.35) hue-rotate(88deg) drop-shadow(0 1px 1px rgb(1 11 6 / 55%)); }
+.cm-chessboard.karo .pieces [data-piece] { filter: drop-shadow(0 1.5px 1.8px rgb(0 0 0 / 34%)); }
+.cm-chessboard.karo .pieces [data-piece^="b"] { filter: drop-shadow(0 1.5px 2px rgb(0 0 0 / 44%)); }
 
 /* Match view replaces the lobby and navigation while a game is selected. */
 :root[data-route="play"][data-live-game="true"],
@@ -1352,4 +1409,709 @@ html, body { background: var(--page); color: var(--text); }
   .karo-puzzle-path-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "progress" "stage" "steps"; }
   .opening-board-panel { grid-template-columns: minmax(0, 1fr); }
   .opening-tabs .button { font-size: .78rem; }
+}
+
+/* ===== STUDIO ACADEMY (LERNEN), SERPENTINE ROUTE (RÄTSEL) & APPEARANCE GALLERY ===== */
+.karo-studio-learn,
+.karo-studio-puzzle {
+  display: grid !important;
+  gap: 20px;
+  max-width: 1120px;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  grid-template-areas: none !important;
+}
+.karo-studio-puzzle > *,
+.karo-studio-learn > *,
+.karo-studio-puzzle .karo-path-stage-nav,
+.karo-studio-puzzle .karo-path-dock,
+.karo-studio-puzzle .karo-serpentine-nodes {
+  grid-area: auto !important;
+}
+
+.karo-studio-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgb(224 232 216 / 12%);
+  background: linear-gradient(125deg, #101613 0%, #17201b 55%, #121715 100%);
+  min-height: 210px;
+  display: flex;
+  align-items: flex-end;
+  box-shadow: 0 18px 42px rgb(0 0 0 / 34%);
+}
+.karo-studio-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 46%;
+  opacity: .88;
+  pointer-events: none;
+}
+.karo-studio-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 15 12 / 96%) 0%, rgb(10 15 12 / 86%) 46%, rgb(10 15 12 / 26%) 82%, rgb(10 15 12 / 14%) 100%),
+    linear-gradient(0deg, rgb(10 15 12 / 84%) 0%, rgb(10 15 12 / 0%) 56%);
+  pointer-events: none;
+}
+.karo-studio-hero-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+  padding: clamp(22px, 3.4vw, 34px);
+}
+.karo-studio-hero-copy {
+  max-width: 540px;
+  display: grid;
+  gap: 8px;
+}
+.karo-studio-eyebrow {
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #dfc07b;
+  font-variant-numeric: tabular-nums;
+}
+.karo-studio-hero-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  color: #f4f7f1;
+  text-wrap: balance;
+}
+.karo-studio-hero-lead {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.5;
+  color: #c8d4c9;
+  font-variant-numeric: tabular-nums;
+}
+.karo-studio-progress {
+  flex: 0 0 6px !important;
+  width: min(100%, 340px) !important;
+  height: 6px !important;
+  min-height: 6px !important;
+  max-height: 6px !important;
+  margin-top: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 0;
+  background: rgb(255 255 255 / 14%);
+  accent-color: #d8b46c;
+}
+.karo-studio-progress::-webkit-progress-bar { background: rgb(255 255 255 / 14%); border-radius: 999px; }
+.karo-studio-progress::-webkit-progress-value { background: linear-gradient(90deg, #9ec47c, #e2c174); border-radius: 999px; }
+.karo-studio-progress::-moz-progress-bar { background: linear-gradient(90deg, #9ec47c, #e2c174); border-radius: 999px; }
+
+.karo-studio-learn .karo-learn-dock,
+.karo-studio-puzzle .karo-puzzle-dock {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.karo-studio-learn .karo-path-cta-row,
+.karo-studio-puzzle .karo-path-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.karo-studio-learn .button-cta,
+.karo-studio-puzzle .button-cta {
+  background: linear-gradient(180deg, #e0c37f 0%, #c8a252 100%);
+  color: #191307;
+  border: 1px solid rgb(255 232 178 / 38%);
+  box-shadow: 0 8px 22px rgb(200 162 82 / 24%);
+}
+.karo-studio-learn .button-cta:hover,
+.karo-studio-puzzle .button-cta:hover {
+  filter: brightness(1.06);
+}
+.karo-studio-learn .button-secondary,
+.karo-studio-puzzle .button-secondary {
+  background: rgb(16 24 19 / 76%);
+  border-color: rgb(224 232 216 / 20%);
+  backdrop-filter: blur(8px);
+}
+
+/* Studio Learning Chapters */
+.karo-studio-chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 318px), 1fr));
+  gap: 18px;
+  margin-top: 0;
+  border: 0;
+  align-items: stretch;
+}
+.karo-studio-chapters > .karo-studio-chapter {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid rgb(224 232 216 / 10%);
+  background: linear-gradient(180deg, #151e19 0%, #111814 100%);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 26%);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.karo-studio-chapters > .karo-studio-chapter:hover {
+  border-color: color-mix(in srgb, var(--chapter-accent, #d8b46c) 42%, transparent);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 34%);
+}
+.karo-studio-chapter.is-active {
+  border-color: color-mix(in srgb, var(--chapter-accent, #d8b46c) 48%, transparent);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 34%), 0 0 0 1px color-mix(in srgb, var(--chapter-accent, #d8b46c) 18%, transparent);
+}
+@media (min-width: 760px) {
+  .karo-studio-chapters > .karo-studio-chapter:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .karo-studio-chapters > .karo-studio-chapter:last-child:nth-child(odd) .karo-chapter-media {
+    aspect-ratio: 16 / 4.8;
+  }
+  .karo-studio-chapters > .karo-studio-chapter:last-child:nth-child(odd) .karo-chapter-img {
+    object-position: 62% 66%;
+  }
+}
+.karo-chapter-media {
+  position: relative;
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d1410;
+  display: flex;
+  align-items: flex-end;
+}
+.karo-chapter-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 45%;
+  transition: transform .45s ease;
+}
+.karo-studio-chapter:hover .karo-chapter-img { transform: scale(1.04); }
+.karo-chapter-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(9 14 11 / 92%) 0%, rgb(9 14 11 / 72%) 48%, rgb(9 14 11 / 12%) 100%),
+    linear-gradient(0deg, rgb(17 24 20 / 98%) 0%, rgb(17 24 20 / 32%) 52%, rgb(17 24 20 / 0%) 100%);
+}
+.karo-chapter-head {
+  position: relative;
+  z-index: 2;
+  padding: 16px 18px 14px;
+  display: grid;
+  gap: 3px;
+  max-width: 78%;
+}
+.karo-chapter-meta {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--chapter-accent, #d8b46c);
+  font-variant-numeric: tabular-nums;
+}
+.karo-chapter-title {
+  margin: 0;
+  font-size: 1.18rem;
+  line-height: 1.18;
+  color: #f4f7f1;
+  letter-spacing: -.02em;
+}
+.karo-chapter-sub {
+  margin: 0;
+  font-size: .82rem;
+  color: #bcc8be;
+}
+.karo-chapter-progress {
+  flex: 0 0 3px !important;
+  width: 100% !important;
+  height: 3px !important;
+  min-height: 3px !important;
+  max-height: 3px !important;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: rgb(255 255 255 / 8%);
+  accent-color: var(--chapter-accent, #d8b46c);
+}
+.karo-chapter-progress::-webkit-progress-bar { background: rgb(255 255 255 / 8%); }
+.karo-chapter-progress::-webkit-progress-value { background: var(--chapter-accent, #d8b46c); }
+.karo-chapter-progress::-moz-progress-bar { background: var(--chapter-accent, #d8b46c); }
+
+/* Glowing vertical lesson rail inside each chapter */
+.karo-studio-lesson-path {
+  padding: 14px 14px 16px;
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.karo-lesson-node-item {
+  position: relative;
+}
+.karo-lesson-node-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 40px;
+  bottom: -10px;
+  width: 2px;
+  background: rgb(224 232 216 / 14%);
+  pointer-events: none;
+}
+.karo-lesson-node-item.is-complete:not(:last-child)::after {
+  background: linear-gradient(180deg, var(--chapter-accent, #d8b46c), rgb(164 195 128 / 72%));
+  box-shadow: 0 0 8px var(--chapter-glow, rgb(216 180 108 / 32%));
+}
+.karo-studio-lesson-row {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  min-height: 54px;
+  transition: background .16s ease, border-color .16s ease;
+}
+.karo-studio-lesson-row:hover {
+  background: rgb(255 255 255 / 5%);
+  border-color: rgb(255 255 255 / 8%);
+}
+.karo-studio-lesson-row.is-next {
+  background: color-mix(in srgb, var(--chapter-accent, #d8b46c) 11%, transparent);
+  border-color: color-mix(in srgb, var(--chapter-accent, #d8b46c) 38%, transparent);
+  box-shadow: none;
+}
+.karo-studio-node {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: .8rem;
+  font-weight: 750;
+  background: #0f1612;
+  border: 1.5px solid rgb(224 232 216 / 24%);
+  color: #cad5cb;
+  position: relative;
+  z-index: 1;
+}
+.karo-studio-lesson-row.is-complete .karo-studio-node {
+  background: color-mix(in srgb, var(--chapter-accent, #d8b46c) 22%, #132018);
+  border-color: var(--chapter-accent, #d8b46c);
+  color: var(--chapter-accent, #d8b46c);
+}
+.karo-studio-lesson-row.is-next .karo-studio-node {
+  background: var(--chapter-accent, #d8b46c);
+  border-color: #f6e3b3;
+  color: #161107;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--chapter-accent, #d8b46c) 22%, transparent), 0 0 18px var(--chapter-glow, rgb(216 180 108 / 45%));
+}
+.karo-lesson-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.karo-lesson-copy strong {
+  font-size: .92rem;
+  font-weight: 640;
+  color: #edf3ec;
+  line-height: 1.28;
+}
+.karo-lesson-topic {
+  font-size: .76rem;
+  color: #9bb0a0;
+}
+.karo-studio-lesson-row.is-next .karo-training-status {
+  color: var(--chapter-accent, #d8b46c);
+  font-weight: 700;
+}
+
+/* Studio Puzzle Serpentine Path */
+.karo-studio-stage-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgb(224 232 216 / 10%);
+  background: linear-gradient(180deg, #161f1a 0%, #121a16 100%);
+  margin: 0;
+}
+.karo-stage-arrow {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.karo-stage-center {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.karo-stage-meta {
+  font-size: .78rem;
+  color: #9fb2a3;
+  font-variant-numeric: tabular-nums;
+}
+.karo-stage-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+}
+.karo-stage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(224 232 216 / 18%);
+  transition: width .2s ease, background .2s ease;
+}
+.karo-stage-dot.is-complete { background: #a4c380; }
+.karo-stage-dot.is-current { width: 18px; background: #dfc07b; box-shadow: 0 0 8px rgb(223 192 123 / 45%); }
+
+.karo-studio-route-card {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgb(224 232 216 / 10%);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(216 180 108 / 7%) 0%, transparent 58%),
+    radial-gradient(ellipse at 85% 80%, rgb(90 142 108 / 8%) 0%, transparent 52%),
+    linear-gradient(180deg, #121a15 0%, #0e1411 100%);
+  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 32px) clamp(40px, 4.5vw, 56px);
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgb(0 0 0 / 32%);
+}
+.karo-serpentine-stage {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.karo-glow-route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.karo-glow-route-base {
+  fill: none;
+  stroke: rgb(224 232 216 / 8%);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.karo-glow-route-dash {
+  fill: none;
+  stroke: rgb(224 232 216 / 20%);
+  stroke-width: 2;
+  stroke-dasharray: 4 9;
+  stroke-linecap: round;
+}
+.karo-glow-route-halo {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-opacity: .22;
+}
+.karo-glow-route-lit {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.karo-studio-puzzle .karo-serpentine-nodes {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+}
+.karo-studio-puzzle .karo-serpentine-nodes > li.karo-serpentine-item {
+  position: absolute !important;
+  width: auto !important;
+  height: auto !important;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.karo-studio-puzzle .karo-serpentine-nodes > li.karo-serpentine-item::before,
+.karo-studio-puzzle .karo-serpentine-nodes > li.karo-serpentine-item::after {
+  content: none !important;
+  display: none !important;
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0 !important;
+  padding: 0 !important;
+  width: 56px;
+  height: 56px;
+  min-width: 0;
+  min-height: 0;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  cursor: pointer;
+  transition: transform .18s ease;
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node:hover {
+  transform: translateY(-3px);
+  background: transparent !important;
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-medallion {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(circle at 32% 28%, #26332b 0%, #141c17 100%);
+  border: 2px solid rgb(224 232 216 / 26%);
+  color: #dce6dd;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 12%);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node:hover .karo-route-medallion {
+  border-color: rgb(224 192 123 / 68%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 46%), 0 0 16px rgb(216 180 108 / 28%);
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-complete .karo-route-medallion {
+  background: radial-gradient(circle at 32% 28%, #314933 0%, #192b1d 100%);
+  border-color: #a4c380;
+  color: #d4ecaf;
+  box-shadow: 0 0 16px rgb(164 195 128 / 28%), 0 8px 18px rgb(0 0 0 / 38%);
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-next .karo-route-medallion {
+  background: radial-gradient(circle at 32% 28%, #f1d48e 0%, #c69a45 100%);
+  border-color: #fff2cc;
+  color: #1c1306;
+  box-shadow:
+    0 0 0 6px rgb(223 192 123 / 22%),
+    0 0 28px rgb(223 192 123 / 48%),
+    0 10px 22px rgb(0 0 0 / 42%);
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-label {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: .78rem !important;
+  font-weight: 600;
+  color: #b7c5b9 !important;
+  text-align: center;
+  line-height: 1.2;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(14 20 17 / 88%);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 32%);
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-next .karo-route-label {
+  color: #f3dc9e !important;
+  font-weight: 700;
+}
+.karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-complete .karo-route-label {
+  color: #cce1b0 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .karo-route-node.is-next .karo-route-medallion {
+    animation: karo-amber-pulse 2.6s ease-in-out infinite;
+  }
+}
+@keyframes karo-amber-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgb(223 192 123 / 20%), 0 0 24px rgb(223 192 123 / 42%), 0 10px 22px rgb(0 0 0 / 42%); }
+  50% { box-shadow: 0 0 0 10px rgb(223 192 123 / 10%), 0 0 34px rgb(223 192 123 / 62%), 0 10px 22px rgb(0 0 0 / 42%); }
+}
+
+/* Settings Live Appearance Gallery */
+.karo-appearance-panel {
+  display: grid;
+  gap: 16px;
+}
+.karo-appearance-gallery {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgb(224 232 216 / 9%);
+  background: #131b16;
+}
+.karo-appearance-preview-col {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.karo-preview-caption {
+  margin: 0;
+  font-size: .82rem;
+  color: #b9cbbd;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.karo-appearance-pickers {
+  display: grid;
+  gap: 20px;
+}
+.karo-picker-group {
+  display: grid;
+  gap: 10px;
+}
+.karo-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.karo-picker-label {
+  font-size: .92rem;
+  font-weight: 700;
+  color: #eef5ee;
+}
+.karo-picker-select {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #1a241e;
+  color: var(--text);
+  font-size: .82rem;
+}
+.karo-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.karo-piece-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.karo-swatch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 12px;
+  border: 1.5px solid rgb(224 232 216 / 12%);
+  background: #19231d;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .14s ease;
+}
+.karo-swatch-card:hover {
+  border-color: rgb(223 192 123 / 45%);
+  background: #202d25;
+}
+.karo-swatch-card.is-selected {
+  border-color: #d8b46c;
+  background: rgb(216 180 108 / 12%);
+  box-shadow: 0 0 0 1px rgb(216 180 108 / 28%);
+}
+.karo-swatch-copy {
+  display: grid;
+  gap: 2px;
+}
+.karo-swatch-copy strong {
+  font-size: .86rem;
+  font-weight: 680;
+  color: #f3f7f2;
+}
+.karo-swatch-sub {
+  font-size: .74rem;
+  color: #9fb2a3;
+}
+.karo-mini-board {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 34%);
+}
+.karo-mini-board.is-walnut { border: 3px solid #3c2615; box-shadow: 0 0 0 1px rgb(214 176 108 / 38%); }
+.karo-mini-board.is-walnut .is-light { background: linear-gradient(135deg, #e6d2b0, #cfa976); }
+.karo-mini-board.is-walnut .is-dark { background: linear-gradient(135deg, #8e613b, #674122); }
+.karo-mini-board.is-slate { border: 1px solid rgb(214 226 236 / 24%); }
+.karo-mini-board.is-slate .is-light { background: linear-gradient(135deg, #cfd6db, #b3bdc6); }
+.karo-mini-board.is-slate .is-dark { background: linear-gradient(135deg, #526270, #384450); }
+.karo-mini-board.is-emerald { border: 2px solid #162922; box-shadow: 0 0 0 1px rgb(210 179 114 / 45%); }
+.karo-mini-board.is-emerald .is-light { background: linear-gradient(135deg, #eae6da, #cfc8b5); }
+.karo-mini-board.is-emerald .is-dark { background: linear-gradient(135deg, #316755, #1b4336); }
+.karo-mini-board.is-classic { border: 1px solid rgb(255 255 255 / 16%); }
+.karo-mini-board.is-classic .is-light { background: #eeeed2; }
+.karo-mini-board.is-classic .is-dark { background: #769656; }
+
+.karo-piece-strip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #d7c39d 0%, #9b7752 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.karo-piece-strip svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.karo-settings-subhead {
+  margin: 6px 0 0;
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .karo-appearance-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .karo-studio-hero { min-height: 230px; }
+  .karo-studio-hero-img { object-position: 65% 28%; }
+  .karo-studio-hero-scrim {
+    background: linear-gradient(0deg, rgb(10 15 12 / 96%) 0%, rgb(10 15 12 / 80%) 56%, rgb(10 15 12 / 34%) 100%);
+  }
+  .karo-route-node { min-width: 82px; min-height: 70px; }
+  .karo-route-medallion { width: 46px !important; height: 46px !important; }
+  .karo-route-label { font-size: .74rem !important; white-space: normal; max-width: 112px; }
+  .karo-studio-route-card { padding: 14px 10px; }
+  .karo-swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .karo-piece-grid { grid-template-columns: minmax(0, 1fr); }
 }

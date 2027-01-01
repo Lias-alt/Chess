@@ -7,64 +7,120 @@ const FILES = "abcdefgh";
 const SVG_NS = "http://www.w3.org/2000/svg";
 let boardFinishId = 0;
 
-/** Give each board its own SVG paint servers. */
+/** Inject crisp procedural SVG surface patterns for all 4 Karo board themes. */
 export function finishKaroBoard(container) {
   const svg = container.querySelector("svg.cm-chessboard");
   if (!svg || svg.classList.contains("karo-jade-board")) return;
-  const id = `karo-jade-${++boardFinishId}`;
-  const create = (tag) => container.ownerDocument.createElementNS(SVG_NS, tag);
-  const defs = create("defs");
-  for (const [tone, top, bottom] of [
-    ["light", "#e7efd9", "#c5dabe"],
-    ["dark", "#5a916f", "#387159"],
-  ]) {
-    const gradient = create("linearGradient");
-    gradient.id = `${id}-${tone}`;
-    gradient.setAttribute("gradientUnits", "userSpaceOnUse");
-    gradient.setAttribute("x2", "100%");
-    gradient.setAttribute("y2", "100%");
-    for (const [offset, color] of [["0%", top], ["100%", bottom]]) {
-      const stop = create("stop");
-      stop.setAttribute("offset", offset);
-      stop.setAttribute("stop-color", color);
-      gradient.append(stop);
-    }
-    defs.append(gradient);
-    svg.style.setProperty(`--karo-tile-${tone}`, `url(#${gradient.id})`);
-  }
-  svg.prepend(defs);
-  svg.classList.add("karo-jade-board");
-}
-
-/** Repeated gold vine, centered leaf and corner rosettes sit outside the grid. */
-export function createJadeFrame(doc) {
-  const add = (parent, tag, attributes) => {
+  const id = `karo-tex-${++boardFinishId}`;
+  const doc = container.ownerDocument;
+  const add = (parent, tag, attrs = {}) => {
     const node = doc.createElementNS(SVG_NS, tag);
-    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
     if (parent) parent.append(node);
     return node;
   };
-  const frame = add(null, "svg", {
-    class: "karo-jade-ornaments", viewBox: "0 0 1000 1000", "aria-hidden": "true", focusable: "false",
-  });
-  for (const [inset, radius, width] of [[5, 23, 6], [14, 17, 1.8], [46, 7, 2.4]]) {
-    add(frame, "rect", { x: inset, y: inset, width: 1000 - 2 * inset, height: 1000 - 2 * inset, rx: radius, "stroke-width": width });
-  }
-  for (const angle of [0, 90, 180, 270]) {
-    const edge = add(frame, "g", { transform: `rotate(${angle} 500 500)` });
-    const rosette = add(edge, "g", { class: "karo-frame-rosette", transform: "translate(30 30)" });
-    add(rosette, "circle", { r: 17 });
-    add(rosette, "path", { d: "M0-15Q3-4 14-9Q6-2 14 9Q3 4 0 15Q-3 4-14 9Q-6 2-14-9Q-3-4 0-15Z", class: "karo-frame-gilded" });
-    add(rosette, "circle", { r: 3.5, class: "karo-frame-jewel" });
-    for (const x of [70, 180, 290, 400, 510, 620, 730, 840]) {
-      add(edge, "path", {
-        transform: `translate(${x} 30)`,
-        d: "M0 0C18-20 37-18 55 0S92 20 110 0M0 0C18 20 37 18 55 0S92-20 110 0M23 0Q35-14 47 0Q35 14 23 0ZM63 0Q75-14 87 0Q75 14 63 0Z",
+  const defs = add(null, "defs");
+
+  const addWoodPattern = (name, c1, c2, grainDark, grainLight) => {
+    const pat = add(defs, "pattern", {
+      id: `${id}-${name}`, width: 120, height: 120, patternUnits: "userSpaceOnUse",
+    });
+    const grad = add(defs, "linearGradient", { id: `${id}-${name}-g`, x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    add(grad, "stop", { offset: "0%", "stop-color": c1 });
+    add(grad, "stop", { offset: "100%", "stop-color": c2 });
+    add(pat, "rect", { width: 120, height: 120, fill: `url(#${id}-${name}-g)` });
+    // Subtle organic wood fibers running horizontally
+    const strokes = [
+      "M0 8 C34 4 68 12 120 7",
+      "M0 19 C28 24 72 14 120 20",
+      "M0 31 C40 27 84 36 120 30",
+      "M0 44 C26 49 78 39 120 45",
+      "M0 57 C42 52 80 61 120 56",
+      "M0 70 C30 75 76 64 120 71",
+      "M0 83 C44 79 86 88 120 82",
+      "M0 97 C32 102 72 91 120 98",
+      "M0 111 C38 107 82 115 120 110",
+    ];
+    strokes.forEach((d, i) => {
+      add(pat, "path", {
+        d, fill: "none",
+        stroke: i % 2 === 0 ? grainDark : grainLight,
+        "stroke-width": i % 3 === 0 ? "1.6" : "0.95",
+        "stroke-opacity": i % 2 === 0 ? "0.26" : "0.18",
       });
+    });
+    // Soft broad plank tone bands
+    add(pat, "rect", { x: 0, y: 12, width: 120, height: 18, fill: grainDark, opacity: "0.06" });
+    add(pat, "rect", { x: 0, y: 60, width: 120, height: 22, fill: grainDark, opacity: "0.05" });
+    add(pat, "rect", { x: 0, y: 92, width: 120, height: 14, fill: grainLight, opacity: "0.07" });
+  };
+
+  const addSlatePattern = (name, c1, c2, speckA, speckB) => {
+    const pat = add(defs, "pattern", {
+      id: `${id}-${name}`, width: 96, height: 96, patternUnits: "userSpaceOnUse",
+    });
+    const grad = add(defs, "linearGradient", { id: `${id}-${name}-g`, x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    add(grad, "stop", { offset: "0%", "stop-color": c1 });
+    add(grad, "stop", { offset: "100%", "stop-color": c2 });
+    add(pat, "rect", { width: 96, height: 96, fill: `url(#${id}-${name}-g)` });
+    // Honed mineral cleavage lines
+    add(pat, "path", { d: "M-8 28 L54 8 L104 22", fill: "none", stroke: speckA, "stroke-width": "1.1", "stroke-opacity": "0.14" });
+    add(pat, "path", { d: "M-6 66 L42 54 L106 72", fill: "none", stroke: speckB, "stroke-width": "0.9", "stroke-opacity": "0.16" });
+    add(pat, "path", { d: "M10 92 L62 78 L98 86", fill: "none", stroke: speckA, "stroke-width": "0.8", "stroke-opacity": "0.12" });
+    // Fine micro-mineral flecks
+    const pts = [[14, 18, 1.2], [38, 12, 0.8], [72, 26, 1.3], [24, 44, 0.9], [60, 40, 1.1], [86, 52, 0.8], [18, 76, 1.2], [50, 82, 0.9], [78, 70, 1.0]];
+    for (const [cx, cy, r] of pts) {
+      add(pat, "circle", { cx, cy, r, fill: speckA, opacity: "0.09" });
+      add(pat, "circle", { cx: cx + 7, cy: (cy + 11) % 96, r: r * 0.8, fill: speckB, opacity: "0.08" });
     }
-    add(edge, "path", { d: "M500 18L516 30L500 42L484 30Z", class: "karo-frame-gilded" });
-    add(edge, "path", { d: "M500 24L508 30L500 36L492 30Z", class: "karo-frame-jewel" });
+  };
+
+  const addMarblePattern = (name, c1, c2, veinMain, veinAccent) => {
+    const pat = add(defs, "pattern", {
+      id: `${id}-${name}`, width: 140, height: 140, patternUnits: "userSpaceOnUse",
+    });
+    const grad = add(defs, "linearGradient", { id: `${id}-${name}-g`, x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+    add(grad, "stop", { offset: "0%", "stop-color": c1 });
+    add(grad, "stop", { offset: "100%", "stop-color": c2 });
+    add(pat, "rect", { width: 140, height: 140, fill: `url(#${id}-${name}-g)` });
+    // Flowing diagonal marble veins
+    add(pat, "path", { d: "M-8 124 C28 96 58 102 88 64 C108 38 126 24 148 8", fill: "none", stroke: veinMain, "stroke-width": "2.4", "stroke-opacity": "0.14" });
+    add(pat, "path", { d: "M-6 128 C28 98 60 106 90 66 C112 38 128 28 148 12", fill: "none", stroke: veinAccent, "stroke-width": "0.9", "stroke-opacity": "0.24" });
+    add(pat, "path", { d: "M-12 52 C20 36 46 44 74 14 C88 2 98 -4 114 -8", fill: "none", stroke: veinMain, "stroke-width": "1.6", "stroke-opacity": "0.12" });
+    add(pat, "path", { d: "M34 148 C56 124 88 126 116 96 C128 84 136 74 148 64", fill: "none", stroke: veinAccent, "stroke-width": "0.85", "stroke-opacity": "0.2" });
+    // Soft cloudy mineral depth
+    add(pat, "ellipse", { cx: 36, cy: 48, rx: 32, ry: 18, fill: veinMain, opacity: "0.05", transform: "rotate(-22 36 48)" });
+    add(pat, "ellipse", { cx: 102, cy: 96, rx: 34, ry: 20, fill: veinMain, opacity: "0.045", transform: "rotate(-18 102 96)" });
+  };
+
+  addWoodPattern("walnut-light", "#e6d2b0", "#d4b789", "#9d794c", "#fff5e2");
+  addWoodPattern("walnut-dark", "#8d613c", "#6c4627", "#3d2310", "#ba8d61");
+
+  addSlatePattern("slate-light", "#cfd6db", "#b8c2ca", "#7b8a97", "#f4f7f9");
+  addSlatePattern("slate-dark", "#526270", "#3d4a56", "#232c34", "#98a8b7");
+
+  addMarblePattern("emerald-light", "#eae6da", "#d4cfc0", "#959d93", "#c8b382");
+  addMarblePattern("emerald-dark", "#316755", "#1e473a", "#dce9e2", "#d8be82");
+
+  svg.prepend(defs);
+  for (const [theme, lFill, dFill] of [
+    ["walnut", `url(#${id}-walnut-light)`, `url(#${id}-walnut-dark)`],
+    ["slate", `url(#${id}-slate-light)`, `url(#${id}-slate-dark)`],
+    ["emerald", `url(#${id}-emerald-light)`, `url(#${id}-emerald-dark)`],
+    ["classic", "#eeeed2", "#769656"],
+  ]) {
+    svg.style.setProperty(`--karo-${theme}-light`, lFill);
+    svg.style.setProperty(`--karo-${theme}-dark`, dFill);
   }
+  svg.classList.add("karo-jade-board", "karo-styled-board");
+}
+
+/** Legacy export kept for backwards compatibility; boards now use clean refined frames per theme. */
+export function createJadeFrame(doc) {
+  const frame = doc.createElementNS(SVG_NS, "svg");
+  frame.setAttribute("class", "karo-jade-ornaments");
+  frame.setAttribute("aria-hidden", "true");
+  frame.setAttribute("hidden", "");
   return frame;
 }
 

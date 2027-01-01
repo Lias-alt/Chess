@@ -1,6 +1,6 @@
 import { Chessboard } from "cm-chessboard/src/Chessboard.js";
-import { createJadeFrame, finishKaroBoard } from "./chess-board-fx.mjs";
-import { defaults, readSettings, boardThemes, pieceSets } from "./preferences.mjs";
+import { finishKaroBoard } from "./chess-board-fx.mjs";
+import { defaults, readSettings, normalizeBoardTheme, normalizePieceSet } from "./preferences.mjs";
 
 const assetsUrl = "/vendor/cm-chessboard/assets/";
 const pieceFile = (name) => `pieces/${name}.svg`;
@@ -14,13 +14,13 @@ export class KaroBoard extends Chessboard {
     shell.className = "karo-board-shell";
     shell.dataset.boardTheme = settings.boardTheme;
     const mount = doc.createElement("div");
-    shell.append(mount, createJadeFrame(doc));
+    shell.append(mount);
     container.append(shell);
     super(mount, {
       ...options,
       assetsUrl,
       // Each board references its own sprite. The library's shared cache uses
-      // identical symbol IDs for both sets.
+      // identical symbol IDs across sets.
       assetsCache: false,
       style: { ...options.style, cssClass: "karo", pieces: { file: pieceFile(settings.pieceSet) } },
     });
@@ -28,12 +28,13 @@ export class KaroBoard extends Chessboard {
     finishKaroBoard(mount);
     this.view.svg.dataset.boardTheme = settings.boardTheme;
     this.onAppearanceChange = ({ detail }) => {
-      const { boardTheme, pieceSet } = detail;
-      if (Object.hasOwn(boardThemes, boardTheme)) {
+      const boardTheme = normalizeBoardTheme(detail.boardTheme);
+      const pieceSet = normalizePieceSet(detail.pieceSet);
+      if (boardTheme) {
         this.shell.dataset.boardTheme = boardTheme;
         this.view.svg.dataset.boardTheme = boardTheme;
       }
-      if (!Object.hasOwn(pieceSets, pieceSet)) return;
+      if (!pieceSet) return;
       const file = pieceFile(pieceSet);
       if (this.props.style.pieces.file === file) return;
       this.props.style.pieces.file = file;
