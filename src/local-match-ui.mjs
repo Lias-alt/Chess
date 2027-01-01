@@ -18,7 +18,7 @@ export function initLocalMatchControls(doc, game, refreshBoard) {
   const newDaily = button("Neue Daily-Partie", () => { const item = daily.create({ color: color.value === "random" ? (Math.random() < .5 ? "w" : "b") : color.value }); game.start({ control: null, orientation: item.color, mode: "daily", dailyId: item.id }); status.textContent = "Lokale Daily-Partie gestartet."; refreshBoard(true); refresh(); });
   dailyPanel.append(dailyHeading, dailyNote, newDaily, dailyList);
   const form = el("form", "", "analysis-controls"), mode = select([["free", "Ohne Uhr"], ...Object.keys(timePresets).map((k) => [k, k]), ["custom", "Eigene Zeitkontrolle"]]);
-  const opponent = select([["ai-bot", "Gegen KI-Bot (mit Coach)"], ["bot", "Gegen Bot · lokal"], ["local", "Zwei Personen · lokal"]]);
+  const opponent = select([["ai-bot", "Gegen KI-Bot (Stockfish)"], ["bot", "Gegen Bot · lokal"], ["local", "Zwei Personen · lokal"]]);
   const aiLevel = select(AI_BOT_LEVELS.map((l) => [l.id, l.label]));
   aiLevel.value = "1200";
   const level = select([["easy", "Einfach"], ["medium", "Mittel"], ["hard", "Anspruchsvoll"]]);
@@ -68,10 +68,13 @@ export function initLocalMatchControls(doc, game, refreshBoard) {
     status.textContent = game.action(type, color) ? "Aktion ausgeführt." : "Diese Aktion ist in der aktuellen Partie nicht möglich.";
     refreshBoard(); refresh();
   };
-  actions.append(button("Weiß gibt auf", () => act("resign", "w")), button("Schwarz gibt auf", () => act("resign", "b")),
-    button("Remis anbieten", () => act("offer_draw", game.turn())), button("Remis annehmen", () => act("accept_draw", game.match.game.drawOffer === "w" ? "b" : "w")),
-    button("Remis ablehnen", () => act("decline_draw", game.match.game.drawOffer === "w" ? "b" : "w")),
-    button("Partie abbrechen", () => act("abort", game.turn())));
+  const resignWhiteBtn = button("Weiß gibt auf", () => act("resign", "w"));
+  const resignBlackBtn = button("Schwarz gibt auf", () => act("resign", "b"));
+  const offerDrawBtn = button("Remis anbieten", () => act("offer_draw", game.turn()));
+  const acceptDrawBtn = button("Remis annehmen", () => act("accept_draw", game.match.game.drawOffer === "w" ? "b" : "w"));
+  const declineDrawBtn = button("Remis ablehnen", () => act("decline_draw", game.match.game.drawOffer === "w" ? "b" : "w"));
+  const abortBtn = button("Partie abbrechen", () => act("abort", game.turn()));
+  actions.append(resignWhiteBtn, resignBlackBtn, offerDrawBtn, acceptDrawBtn, declineDrawBtn, abortBtn);
   const setup = el("details", "", "local-match-setup");
   setup.append(el("summary", "Neue Partie einrichten (KI-Bot, Bot oder lokal)"), form);
   root.append(setup, status, clocks);
@@ -91,6 +94,18 @@ export function initLocalMatchControls(doc, game, refreshBoard) {
   }
   function refresh() {
     const expanded = history.open;
+    const ended = Boolean(game.match.game.result);
+    const hasOffer = Boolean(game.match.game.drawOffer);
+    const hasMoves = game.match.game.moves.length > 0;
+    resignWhiteBtn.disabled = ended;
+    resignBlackBtn.disabled = ended;
+    offerDrawBtn.disabled = ended || hasOffer;
+    acceptDrawBtn.disabled = ended || !hasOffer;
+    declineDrawBtn.disabled = ended || !hasOffer;
+    acceptDrawBtn.hidden = !hasOffer;
+    declineDrawBtn.hidden = !hasOffer;
+    abortBtn.disabled = ended || hasMoves;
+    abortBtn.hidden = hasMoves && !ended;
     showClocks(); history.replaceChildren(el("summary", "Gespeicherte Partien")); history.open = expanded;
     for (const match of [...game.data.matches].reverse()) {
       const row = el("div", "", "analysis-node");

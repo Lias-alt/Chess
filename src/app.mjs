@@ -17,7 +17,7 @@ const routeIds = new Set(["home", "play", "puzzles", "learn", "openings", "analy
 const routeViews = { openings: "learn", friends: "profile" };
 
 export function currentRoute(hash = window.location.hash) {
-  const candidate = hash.replace(/^#/, "");
+  const candidate = hash.replace(/^#/, "").split("?")[0];
   return routeIds.has(candidate) ? candidate : "home";
 }
 

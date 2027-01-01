@@ -88,7 +88,15 @@ export class LocalMatchGame {
     if (m.control || !m.undo.length) return false;
     m.game = m.undo.pop(); delete m.endedAt; this.persist(); return true;
   }
-  newGame() { return this.start({ control: this.match.control, orientation: this.match.orientation }); }
+  newGame() {
+    const m = this.match;
+    return this.start({
+      control: m.control,
+      orientation: m.orientation,
+      mode: m.mode === "daily" ? "local" : m.mode,
+      bot: m.mode === "daily" ? null : (m.bot ? { ...m.bot } : null),
+    });
+  }
   reset() { return this.start({ control: this.match.control, orientation: this.match.orientation, fen: this.match.game.initialFen }); }
   load(fen) { new StandardGame(fen); return this.start({ control: this.match.control, orientation: this.match.orientation, fen }); }
   claimDraw(move) { return this.action("claim_draw", this.turn(), move); }

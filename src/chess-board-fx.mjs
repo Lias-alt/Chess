@@ -220,6 +220,7 @@ export function computeSquareFx(rules, status, selectedSquare = null, premove = 
     kingCheckSq: null,
     mateLoserSq: null,
     mateWinnerSq: null,
+    drawKingSqs: [],
   };
   if (!rules) return fx;
 
@@ -239,13 +240,18 @@ export function computeSquareFx(rules, status, selectedSquare = null, premove = 
 
   if (status?.reason === "check" && status.turn) {
     fx.kingCheckSq = findKingSquare(rules, status.turn);
-  } else if (status?.ended) {
+  } else if (status?.ended && status.reason !== "aborted") {
     const winner = status.winner || (status.reason === "checkmate" ? (status.turn === "w" ? "b" : "w") : null);
     if (winner) {
       const loser = winner === "w" ? "b" : "w";
       fx.mateWinnerSq = findKingSquare(rules, winner);
       fx.mateLoserSq = findKingSquare(rules, loser);
       if (status.reason === "checkmate") fx.kingCheckSq = fx.mateLoserSq;
+    } else {
+      const wk = findKingSquare(rules, "w");
+      const bk = findKingSquare(rules, "b");
+      if (wk) fx.drawKingSqs.push(wk);
+      if (bk) fx.drawKingSqs.push(bk);
     }
   }
   return fx;
@@ -314,8 +320,8 @@ export function renderBoardFxLayer(hostEl, fx, orientation = "w") {
   if (!fx) return;
   const box = getBoardBox(hostEl);
 
-  // Under-piece SVG highlights (premove coral squares, yellow selected square, red check/mate radial glow)
-  if (boardSvg && (fx.kingCheckSq || fx.selectedSquare || fx.premoveFrom || fx.premoveTo)) {
+  // Under-piece SVG highlights (premove coral squares, yellow selected square, red check/mate glow, draw gold tint)
+  if (boardSvg && (fx.kingCheckSq || fx.selectedSquare || fx.premoveFrom || fx.premoveTo || fx.drawKingSqs?.length)) {
     const piecesGroup = boardSvg.querySelector("g.pieces");
     const boardGroup = boardSvg.querySelector("g.board");
     if (piecesGroup && boardGroup) {
@@ -392,6 +398,12 @@ export function renderBoardFxLayer(hostEl, fx, orientation = "w") {
         );
       }
 
+      if (fx.drawKingSqs?.length) {
+        for (const sq of fx.drawKingSqs) {
+          addSqFill(sq, "#e6a64c", 0.34, "karo-svg-draw");
+        }
+      }
+
       piecesGroup.before(under);
     }
   }
@@ -445,6 +457,17 @@ export function renderBoardFxLayer(hostEl, fx, orientation = "w") {
         const rot = `rotate(-90 ${halfW} ${halfH})`;
         kingEl.setAttribute("transform", base ? `${base} ${rot}` : rot);
         kingEl.classList.add("karo-king-tilted");
+      }
+    }
+  }
+  if (fx.drawKingSqs?.length) {
+    for (const sq of fx.drawKingSqs) {
+      const drawNode = addBox(sq, "karo-fx-king-badge is-draw");
+      if (drawNode) {
+        const chip = doc.createElement("span");
+        chip.className = "karo-king-chip is-draw";
+        chip.textContent = "½";
+        drawNode.append(chip);
       }
     }
   }
