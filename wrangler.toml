@@ -1,7 +1,7 @@
 # This Wrangler config is still named for local development. DB points to the owner-created
 # `karo-local-test` D1 database. Run `npm run check:d1-deploy` before any remote operation;
 # it validates the UUID shape, not database access or migration state.
-name = "karo-private-chess-local"
+name = "karo-private-chess-test"
 main = "src/worker.mjs"
 compatibility_date = "2026-12-28"
 compatibility_flags = ["nodejs_compat"]
