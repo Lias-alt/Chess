@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#172119" />
+    <meta name="theme-color" content="#0d1011" />
     <meta name="description" content="Karo — Schach, Analyse und Lernen im privaten Kreis." />
     <title>Karo — Schach im eigenen Kreis</title>
     <link rel="stylesheet" href="/src/style.css" />
@@ -45,19 +45,31 @@
         </header>
 
         <div class="app-view" id="view-home" data-view="home">
-          <header class="karo-home-hero">
-            <div class="karo-hero-art" aria-hidden="true"></div>
+          <header class="karo-home-hero karo-studio-hero">
+            <img class="karo-studio-hero-img karo-home-hero-img" src="/src/assets/images/studio_home_hero_1798893592372.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
+            <div class="karo-studio-hero-scrim" aria-hidden="true"></div>
             <div class="karo-hero-copy">
+              <p class="karo-studio-eyebrow">Privater Spielkreis</p>
               <h1 tabindex="-1">Bereit für eine Partie?</h1>
-              <p>Spiele gegen Freunde, einen Bot oder zu zweit am selben Gerät.</p>
-              <a class="button button-cta karo-hero-play" href="#play">Spielen <span aria-hidden="true">→</span></a>
+              <p>Spiele gegen Freunde, Stockfish-Bots oder zu zweit am selben Gerät — ruhig und ohne Ablenkung.</p>
+              <a class="button button-cta karo-hero-play" href="#play">Partie starten <span aria-hidden="true">→</span></a>
             </div>
           </header>
           <div id="dashboard-data"></div>
         </div>
 
         <section class="app-view route-view route-view-wide" id="view-play" data-view="play" hidden aria-labelledby="play-page-title">
-          <header class="view-heading play-desktop-heading"><div><p class="eyebrow">SPIELRAUM</p><h1 id="play-page-title" tabindex="-1">Spielen</h1><p class="page-lead">Online gegen Freunde, lokal zu zweit, gegen einen Bot oder im Daily-Modus.</p></div><span class="status-pill">Lokal &amp; Online</span></header>
+          <header class="view-heading play-desktop-heading karo-studio-hero karo-page-hero">
+            <img class="karo-studio-hero-img" src="/src/assets/images/studio_play_hero_1798893593716.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
+            <div class="karo-studio-hero-scrim" aria-hidden="true"></div>
+            <div class="karo-studio-hero-body">
+              <div class="karo-studio-hero-copy">
+                <p class="karo-studio-eyebrow">Spielraum · Lokal &amp; Online</p>
+                <h1 id="play-page-title" class="karo-studio-hero-title" tabindex="-1">Spielen</h1>
+                <p class="karo-studio-hero-lead">Gegen Freunde, lokal zu zweit, gegen Stockfish-Bots oder im Daily-Modus.</p>
+              </div>
+            </div>
+          </header>
           <div id="play-hub-root" class="karo-play-hub-root"></div>
           <section id="online-play-module" class="panel online-play-module" aria-label="Online-Schach"></section>
           <section id="local-match-controls" class="panel" aria-label="Lokale Spielverwaltung"></section>
@@ -74,12 +86,12 @@
           </div>
           <dialog id="promotion-dialog" aria-labelledby="promotion-title"><form method="dialog"><h2 id="promotion-title">Bauernumwandlung</h2><p>Wähle die neue Figur.</p><div class="chess-actions"><button value="q">Dame</button><button value="r">Turm</button><button value="b">Läufer</button><button value="n">Springer</button><button value="cancel">Abbrechen</button></div></form></dialog>
         </section>
-        <section class="app-view route-view" id="view-puzzles" data-view="puzzles" hidden aria-labelledby="puzzles-page-title">
+        <section class="app-view route-view route-view-wide" id="view-puzzles" data-view="puzzles" hidden aria-labelledby="puzzles-page-title">
           <header class="view-heading"><div><h1 id="puzzles-page-title" tabindex="-1">Rätsel</h1></div></header>
           <div id="puzzle-module" class="learning-module"></div>
           <noscript>Für die interaktiven Rätsel ist JavaScript erforderlich.</noscript>
         </section>
-        <section class="app-view route-view" id="view-learn" data-view="learn" hidden aria-labelledby="learn-page-title">
+        <section class="app-view route-view route-view-wide" id="view-learn" data-view="learn" hidden aria-labelledby="learn-page-title">
           <header class="view-heading"><div><h1 id="learn-page-title" tabindex="-1">Lernen</h1></div></header>
           <div id="learning-module" class="learning-module"></div>
           <div class="opening-entry"><button class="button button-secondary" type="button" id="opening-entry-button">Eröffnungsbereich öffnen</button></div>
@@ -87,12 +99,33 @@
           <noscript>Für die interaktiven Lektionen ist JavaScript erforderlich.</noscript>
         </section>
         <section class="app-view route-view route-view-wide" id="view-analysis" data-view="analysis" hidden aria-labelledby="analysis-page-title">
-          <header class="view-heading"><div><p class="eyebrow">PARTIEN VERSTEHEN</p><h1 id="analysis-page-title" tabindex="-1">Analyse</h1><p class="page-lead">Untersuche Stellungen, Varianten und Partien.</p></div></header>
+          <header class="view-heading karo-studio-hero karo-page-hero">
+            <img class="karo-studio-hero-img" src="/src/assets/images/studio_analysis_hero_1798893594626.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
+            <div class="karo-studio-hero-scrim" aria-hidden="true"></div>
+            <div class="karo-studio-hero-body">
+              <div class="karo-studio-hero-copy">
+                <p class="karo-studio-eyebrow">Partien verstehen</p>
+                <h1 id="analysis-page-title" class="karo-studio-hero-title" tabindex="-1">Analyse</h1>
+                <p class="karo-studio-hero-lead">Untersuche Stellungen, Varianten und gespielte Partien Zug für Zug.</p>
+              </div>
+            </div>
+          </header>
           <div id="analysis-module" class="learning-module"></div>
           <noscript>Für die Analyse ist JavaScript erforderlich.</noscript>
         </section>
         <section class="app-view route-view" id="view-profile" data-view="profile" hidden aria-labelledby="profile-page-title">
-          <header class="view-heading"><div><p class="eyebrow">DEIN PRIVATER BEREICH</p><h1 id="profile-page-title" tabindex="-1">Profil</h1><p class="page-lead">Anmeldung und persönliche Kontoeinstellungen für deinen privaten Spielkreis.</p></div><span class="status-pill" id="auth-status">Status wird geladen</span></header>
+          <header class="view-heading karo-studio-hero karo-page-hero">
+            <img class="karo-studio-hero-img" src="/src/assets/images/studio_profile_hero_1798893595137.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
+            <div class="karo-studio-hero-scrim" aria-hidden="true"></div>
+            <div class="karo-studio-hero-body">
+              <div class="karo-studio-hero-copy">
+                <p class="karo-studio-eyebrow">Dein privater Bereich</p>
+                <h1 id="profile-page-title" class="karo-studio-hero-title" tabindex="-1">Profil</h1>
+                <p class="page-lead karo-studio-hero-lead">Anmeldung und persönliche Kontoeinstellungen für deinen privaten Spielkreis.</p>
+              </div>
+              <span class="status-pill" id="auth-status">Status wird geladen</span>
+            </div>
+          </header>
           <section id="local-profiles" class="learning-module" aria-label="Lokale Spielerprofile"></section>
           <section id="server-social" class="learning-module" aria-label="Serverprofile und Freundschaften"></section>
           <section id="local-history" class="learning-module" aria-label="Lokaler PGN-Verlauf"></section>
@@ -137,7 +170,17 @@
           <div class="route-grid" id="profile-placeholder"><article class="route-card"><h2>Bewertungen</h2><p>Es gibt noch keine Partien oder privaten Gruppenbewertungen.</p></article><article class="route-card"><h2>Spielhistorie</h2><p>Abgeschlossene Partien erscheinen hier erst, wenn Onlinepartien und Archivierung verfügbar sind.</p></article></div>
         </section>
         <section class="app-view route-view" id="view-settings" data-view="settings" hidden aria-labelledby="settings-page-title">
-          <header class="view-heading"><div><p class="eyebrow">PERSÖNLICHE EINSTELLUNGEN</p><h1 id="settings-page-title" tabindex="-1">Einstellungen</h1><p class="page-lead">Darstellung, Bedienung und lokale Benachrichtigungen verwalten.</p></div><span class="status-pill">Lokal auf diesem Gerät</span></header>
+          <header class="view-heading karo-studio-hero karo-page-hero">
+            <img class="karo-studio-hero-img" src="/src/assets/images/studio_settings_hero_1798893594938.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
+            <div class="karo-studio-hero-scrim" aria-hidden="true"></div>
+            <div class="karo-studio-hero-body">
+              <div class="karo-studio-hero-copy">
+                <p class="karo-studio-eyebrow">Werkstatt · Lokal auf diesem Gerät</p>
+                <h1 id="settings-page-title" class="karo-studio-hero-title" tabindex="-1">Einstellungen</h1>
+                <p class="karo-studio-hero-lead">Brettdesign, Figurensatz, Klang und persönliche Darstellung verwalten.</p>
+              </div>
+            </div>
+          </header>
           <div id="settings-module" class="learning-module"></div>
           <section id="notifications-module" class="learning-module" aria-label="Benachrichtigungen"></section>
         </section>
@@ -174,11 +217,10 @@
         <a class="karo-more-row" href="#play" data-more-link data-open-play="coach"><span class="karo-more-ic" aria-hidden="true">♝</span><span>Mit Karo-Coach spielen</span></a>
       </div>
     </dialog>
-    <dialog id="welcome-sign-in" class="karo-welcome" aria-labelledby="welcome-title">
+    <dialog id="welcome-sign-in" class="karo-welcome karo-welcome-studio" aria-labelledby="welcome-title">
       <div class="karo-welcome-art" aria-hidden="true">
-        <svg viewBox="0 0 40 40"><use href="/src/assets/pieces/staunton-pro.svg#wn"/></svg>
-        <svg viewBox="0 0 40 40"><use href="/src/assets/pieces/staunton-pro.svg#wk"/></svg>
-        <svg viewBox="0 0 40 40"><use href="/src/assets/pieces/staunton-pro.svg#br"/></svg>
+        <img class="karo-welcome-bg" src="/src/assets/images/studio_home_hero_1798893592372.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" />
+        <div class="karo-welcome-scrim"></div>
       </div>
       <div class="karo-welcome-content">
         <h1 id="welcome-title">Willkommen bei Karo</h1>

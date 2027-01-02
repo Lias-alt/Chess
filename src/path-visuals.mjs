@@ -5,17 +5,59 @@
 
 export const PUZZLE_HERO_IMAGE = "/src/assets/images/puzzle_path_hero_1798844640010.jpg";
 
+export const STUDIO_MEDIA = Object.freeze({
+  homeHero: "/src/assets/images/studio_home_hero_1798893592372.jpg",
+  playHero: "/src/assets/images/studio_play_hero_1798893593716.jpg",
+  analysisHero: "/src/assets/images/studio_analysis_hero_1798893594626.jpg",
+  profileHero: "/src/assets/images/studio_profile_hero_1798893595137.jpg",
+  settingsHero: "/src/assets/images/studio_settings_hero_1798893594938.jpg",
+  tournamentsCard: "/src/assets/images/studio_tournaments_card_1798893594686.jpg",
+  puzzleHero: "/src/assets/images/puzzle_path_hero_1798844640010.jpg",
+  openingsHero: "/src/assets/images/learn_openings_pieces_1798844639645.jpg",
+  foundationsCard: "/src/assets/images/learn_foundations_knight_1798844637381.jpg",
+  botsCard: "/src/assets/images/learn_tactics_rook_1798844638050.jpg",
+  strategyCard: "/src/assets/images/learn_strategy_queen_1798844638837.jpg",
+  endgamesCard: "/src/assets/images/learn_endgames_king_1798844639393.jpg",
+  coachAvatar: "/src/assets/images/karo_coach_avatar_1798491945103.jpg",
+  puzzleFork: "/src/assets/images/puzzle_stage_fork_1798894868986.jpg",
+  puzzlePin: "/src/assets/images/puzzle_stage_pin_1798894870212.jpg",
+  puzzleEndgameRook: "/src/assets/images/puzzle_stage_endgame_rook_1798894868946.jpg",
+  puzzleSacrifice: "/src/assets/images/puzzle_stage_sacrifice_1798894869110.jpg",
+  puzzleAttack: "/src/assets/images/puzzle_stage_attack_1798894870168.jpg",
+  puzzleFinale: "/src/assets/images/puzzle_stage_finale_1798894871057.jpg",
+  puzzleBookCover: "/src/assets/images/book_cover_puzzles_1798905353999.jpg",
+  learnBookCover: "/src/assets/images/book_cover_learn_1798905353173.jpg",
+});
+
+export const PUZZLE_STAGE_THEMES = Object.freeze([
+  { title: "Taktikmix zum Einstieg", subtitle: "Erste Schachmatts, Gabeln, Fesselungen und Verteidigung", image: STUDIO_MEDIA.foundationsCard, pos: "76% 42%" },
+  { title: "Präzise Mattbilder", subtitle: "Entscheidende einzügige Mattmotive sicher erkennen", image: STUDIO_MEDIA.botsCard, pos: "76% 36%" },
+  { title: "Gabeln & Doppelangriffe", subtitle: "Mit einem einzigen Zug zwei Ziele gleichzeitig bedrohen", image: STUDIO_MEDIA.puzzleFork, pos: "76% 42%" },
+  { title: "Abschluss · Einfach", subtitle: "Zwei letzte Springergabeln vor dem nächsten Schwierigkeitsgrad", image: STUDIO_MEDIA.playHero, pos: "78% 48%", compact: true },
+  { title: "Spieße & Abzugsschach", subtitle: "Verborgene Linien öffnen und wertvolle Figuren gewinnen", image: STUDIO_MEDIA.puzzlePin, pos: "76% 38%" },
+  { title: "Matt in zwei Zügen", subtitle: "Die erste Antwort erzwingen und ruhig zum Matt schließen", image: STUDIO_MEDIA.puzzleEndgameRook, pos: "76% 44%" },
+  { title: "Taktische Muster", subtitle: "Mattdrohungen und Gabeln flüssig miteinander verbinden", image: STUDIO_MEDIA.strategyCard, pos: "76% 38%" },
+  { title: "Abschluss · Mittel", subtitle: "Zwei präzise Gabeln als Brücke in die Meisteretappen", image: STUDIO_MEDIA.analysisHero, pos: "78% 48%", compact: true },
+  { title: "Kombinationen & Opfer", subtitle: "Überraschende Wendungen mit dreizügiger Konsequenz", image: STUDIO_MEDIA.puzzleSacrifice, pos: "74% 46%" },
+  { title: "Königsangriff im Detail", subtitle: "Exakte Berechnung bis zum erzwungenen Matt in drei Zügen", image: STUDIO_MEDIA.puzzleAttack, pos: "76% 42%" },
+  { title: "Großmeister-Finale", subtitle: "Die letzte Prüfung des gesamten Taktikpfads", image: STUDIO_MEDIA.puzzleFinale, pos: "76% 38%", finale: true },
+]);
+
+export function puzzleStageThemeFor(stageIndex) {
+  return PUZZLE_STAGE_THEMES[stageIndex % PUZZLE_STAGE_THEMES.length];
+}
+
 export const STUDIO_WORLD_THEMES = Object.freeze({
   foundations: {
     id: "foundations",
     title: "Schach sicher spielen",
     subtitle: "Brett, Regeln & Sonderzüge",
     image: "/src/assets/images/learn_foundations_knight_1798844637381.jpg",
-    accent: "#d8b46c",
-    glow: "rgba(216, 180, 108, 0.36)",
-    bg: "#121814",
-    tile: "#d8b46c",
-    tileDark: "#8f6f33",
+    accent: "#7e9e59",
+    glow: "rgba(104, 138, 72, 0.34)",
+    bg: "#101410",
+    tile: "#7e9e59",
+    tileDark: "#455e2e",
     icon: "♞",
   },
   tactics: {
@@ -23,11 +65,11 @@ export const STUDIO_WORLD_THEMES = Object.freeze({
     title: "Taktik: Züge mit Wirkung",
     subtitle: "Gabel, Fesselung & Gegenangriff",
     image: "/src/assets/images/learn_tactics_rook_1798844638050.jpg",
-    accent: "#e2a367",
-    glow: "rgba(226, 163, 103, 0.36)",
-    bg: "#181411",
-    tile: "#e2a367",
-    tileDark: "#965e2d",
+    accent: "#658f54",
+    glow: "rgba(86, 126, 68, 0.34)",
+    bg: "#0f1410",
+    tile: "#658f54",
+    tileDark: "#37572c",
     icon: "♜",
   },
   strategy: {
@@ -35,11 +77,11 @@ export const STUDIO_WORLD_THEMES = Object.freeze({
     title: "Strategie und gute Pläne",
     subtitle: "Zentrum, Linien & Struktur",
     image: "/src/assets/images/learn_strategy_queen_1798844638837.jpg",
-    accent: "#c4d69c",
-    glow: "rgba(196, 214, 156, 0.34)",
-    bg: "#121916",
-    tile: "#c4d69c",
-    tileDark: "#6e834d",
+    accent: "#90a85b",
+    glow: "rgba(126, 152, 74, 0.32)",
+    bg: "#121410",
+    tile: "#90a85b",
+    tileDark: "#536630",
     icon: "♛",
   },
   endgames: {
@@ -47,11 +89,11 @@ export const STUDIO_WORLD_THEMES = Object.freeze({
     title: "Endspiele verstehen",
     subtitle: "Opposition, Türme & Mattführung",
     image: "/src/assets/images/learn_endgames_king_1798844639393.jpg",
-    accent: "#9ec4c7",
-    glow: "rgba(158, 196, 199, 0.34)",
-    bg: "#11171a",
-    tile: "#9ec4c7",
-    tileDark: "#4e787c",
+    accent: "#648a72",
+    glow: "rgba(88, 124, 100, 0.32)",
+    bg: "#0f1412",
+    tile: "#648a72",
+    tileDark: "#365442",
     icon: "♚",
   },
   openings: {
@@ -59,11 +101,11 @@ export const STUDIO_WORLD_THEMES = Object.freeze({
     title: "Eröffnungen mit Ideen",
     subtitle: "Italienisch, Sizilianisch & Pläne",
     image: "/src/assets/images/learn_openings_pieces_1798844639645.jpg",
-    accent: "#d5bc89",
-    glow: "rgba(213, 188, 137, 0.34)",
-    bg: "#161813",
-    tile: "#d5bc89",
-    tileDark: "#8a7343",
+    accent: "#7c9455",
+    glow: "rgba(110, 134, 70, 0.32)",
+    bg: "#111410",
+    tile: "#7c9455",
+    tileDark: "#46592c",
     icon: "♝",
   },
 });
@@ -184,9 +226,9 @@ export function buildGlowingPathSvg(doc, layout, activeCount = 0) {
   const defs = svgEl(doc, "defs");
   const grad = svgEl(doc, "linearGradient", { id: `${uid}-grad`, x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
   grad.append(
-    svgEl(doc, "stop", { offset: "0%", "stop-color": "#a8c682" }),
-    svgEl(doc, "stop", { offset: "55%", "stop-color": "#dfb86d" }),
-    svgEl(doc, "stop", { offset: "100%", "stop-color": "#f3d58d" }),
+    svgEl(doc, "stop", { offset: "0%", "stop-color": "#3c5929" }),
+    svgEl(doc, "stop", { offset: "55%", "stop-color": "#658a48" }),
+    svgEl(doc, "stop", { offset: "100%", "stop-color": "#9bb874" }),
   );
   const filter = svgEl(doc, "filter", { id: `${uid}-bloom`, x: "-20%", y: "-20%", width: "140%", height: "140%" });
   filter.append(

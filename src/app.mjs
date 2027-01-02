@@ -82,8 +82,11 @@ export function renderRoute(route = currentRoute()) {
     document.querySelector("#server-social").hidden = false;
   }
   if (["profile", "friends"].includes(activeRoute)) {
-    document.querySelector("#profile-page-title").textContent = activeRoute === "friends" ? "Freunde" : "Profil";
-    document.querySelector("#profile-page-title").parentElement.querySelector(".page-lead").textContent = activeRoute === "friends" ? "Freundschaften innerhalb deines eingeladenen Spielkreises." : "Dein privates Konto und deine lokalen Profile.";
+    const titleEl = document.querySelector("#profile-page-title");
+    titleEl.textContent = activeRoute === "friends" ? "Freunde" : "Profil";
+    const eyebrow = titleEl.parentElement.querySelector(".karo-studio-eyebrow");
+    if (eyebrow) eyebrow.textContent = activeRoute === "friends" ? "Spielkreis · Kontakte & Einladungen" : "Dein privater Bereich";
+    titleEl.parentElement.querySelector(".page-lead").textContent = activeRoute === "friends" ? "Freundschaften innerhalb deines eingeladenen Spielkreises." : "Dein privates Konto und deine lokalen Profile.";
   }
   if (["learn", "openings"].includes(activeRoute)) {
     let storage;

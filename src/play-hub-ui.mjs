@@ -3,8 +3,9 @@ import { AI_BOT_LEVELS } from "./chess-bot.mjs";
 import { STOCKFISH_ELO_TIERS } from "./stockfish-config.mjs";
 import { readSelectedTime, openTimeControlDialog, timeIconGlyph } from "./time-control.mjs";
 import { readSettings } from "./preferences.mjs";
+import { STUDIO_MEDIA } from "./path-visuals.mjs";
 
-const COACH_AVATAR = "/src/assets/images/karo_coach_avatar_1798491945103.jpg";
+const COACH_AVATAR = STUDIO_MEDIA.coachAvatar;
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 const PLAY_MODE_KEY = "karo.play-mode.v1";
@@ -329,15 +330,30 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
 
     const modes = el("section", "", "karo-hub-modes");
     modes.append(el("h3", "Weitere Spielmodi", "karo-hub-section-title"));
-    const modeRow = (iconPaths, title, fn, sub = "") => {
-      const r = btn("", fn, "karo-hub-mode-row");
+    const modeRow = (iconPaths, title, fn, sub = "", imageUrl = null, imgPos = "74% 48%") => {
+      const hasPhoto = Boolean(imageUrl);
+      const r = btn("", fn, hasPhoto ? "karo-hub-mode-row karo-mode-photo-card" : "karo-hub-mode-row");
+      if (hasPhoto) {
+        const img = doc.createElement("img");
+        img.src = imageUrl;
+        img.alt = "";
+        img.loading = "eager";
+        img.decoding = "async";
+        img.className = "karo-photo-card-img";
+        img.style.objectPosition = imgPos;
+        img.setAttribute("referrerpolicy", "no-referrer");
+        img.onerror = () => img.remove();
+        const scrim = el("span", "", "karo-photo-card-scrim");
+        scrim.setAttribute("aria-hidden", "true");
+        r.append(img, scrim);
+      }
       const ic = el("span", "", "karo-hub-mode-icon");
       ic.setAttribute("aria-hidden", "true");
       ic.append(makeIconSvg(iconPaths));
-      const copy = el("span", "", "karo-hub-mode-copy");
+      const copy = el("span", "", "karo-hub-mode-copy karo-photo-card-copy");
       copy.append(el("span", title, "karo-hub-mode-title"));
       if (sub) copy.append(el("span", sub, "karo-hub-mode-sub"));
-      const chev = el("span", "›", "karo-hub-mode-chev");
+      const chev = el("span", "›", "karo-hub-mode-chev karo-photo-card-arrow");
       chev.setAttribute("aria-hidden", "true");
       r.append(ic, copy, chev);
       return r;
@@ -350,6 +366,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
           screen = "tournaments";
           syncLegacyVisibility();
         }, "Lokale K.-o.- und Runden-Turniere",
+        STUDIO_MEDIA.tournamentsCard, "76% 42%",
       ),
       modeRow(
         [["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }], ["circle", { cx: 9, cy: 7, r: 4 }], ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }], ["path", { d: "M16 3.13a4 4 0 0 1 0 7.75" }]],
@@ -358,6 +375,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
           render();
           loadFriends().then(() => { if (screen === "friends") render(); });
         }, "Einladungslink erstellen oder fordern",
+        STUDIO_MEDIA.profileHero, "74% 52%",
       ),
       modeRow(
         [["rect", { x: 3, y: 11, width: 18, height: 10, rx: 2 }], ["circle", { cx: 12, cy: 5, r: 2 }], ["path", { d: "M12 7v4" }], ["line", { x1: 8, y1: 16, x2: 8, y2: 16.01 }], ["line", { x1: 16, y1: 16, x2: 16, y2: 16.01 }]],
@@ -365,6 +383,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
           screen = "bots";
           render();
         }, "11 Stufen von 400 bis 2400 Elo",
+        STUDIO_MEDIA.botsCard, "76% 40%",
       ),
       modeRow(
         [["path", { d: "M22 10v6M2 10l10-5 10 5-10 5z" }], ["path", { d: "M6 12v5c3 3 9 3 12 0v-5" }]],
@@ -372,6 +391,7 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
           screen = "coach";
           render();
         }, "Ruhig spielen, später analysieren",
+        STUDIO_MEDIA.strategyCard, "76% 36%",
       ),
     );
 
@@ -411,13 +431,24 @@ export function initPlayHub(doc = document, storage = window.localStorage) {
     const wrap = el("div", "", "karo-bots-view");
     wrap.append(buildHubHeader("Spiel gegen Bots", () => { screen = "hub"; render(); }));
 
-    const hero = el("div", "", "karo-bot-hero");
+    const hero = el("div", "", "karo-bot-hero karo-bot-studio-hero");
+    const heroImg = doc.createElement("img");
+    heroImg.src = STUDIO_MEDIA.botsCard;
+    heroImg.alt = "";
+    heroImg.loading = "eager";
+    heroImg.decoding = "async";
+    heroImg.className = "karo-studio-hero-img";
+    heroImg.style.objectPosition = "78% 40%";
+    heroImg.setAttribute("referrerpolicy", "no-referrer");
+    heroImg.onerror = () => heroImg.remove();
+    const heroScrim = el("div", "", "karo-studio-hero-scrim");
+    heroScrim.setAttribute("aria-hidden", "true");
     const av = el("div", `${selected.emoji}\uFE0E`, "karo-bot-hero-avatar");
     av.setAttribute("aria-hidden", "true");
     const meta = el("div", "", "karo-bot-hero-meta");
     meta.append(el("strong", `${selected.name} · ${selected.rating}`, "karo-bot-hero-name"));
     meta.append(el("p", "Stockfish · Spielstärke auswählen", "muted karo-bot-hero-caption"));
-    hero.append(av, meta);
+    hero.append(heroImg, heroScrim, av, meta);
     wrap.append(hero);
 
     const groups = new Map();

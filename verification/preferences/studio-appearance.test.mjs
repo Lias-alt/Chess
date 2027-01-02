@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defaults, boardThemes, pieceSets, readSettings, SETTINGS_KEY } from "../../src/preferences.mjs";
 import { parseBackup, BACKUP_FORMAT, BACKUP_VERSION } from "../../src/local-backup.mjs";
 import { courses } from "../../src/learning-content.mjs";
-import { STUDIO_WORLD_THEMES, PUZZLE_HERO_IMAGE, computeSerpentineCoords, buildSerpentinePathD } from "../../src/path-visuals.mjs";
+import { STUDIO_MEDIA, PUZZLE_STAGE_THEMES, STUDIO_WORLD_THEMES, PUZZLE_HERO_IMAGE, computeSerpentineCoords, buildSerpentinePathD } from "../../src/path-visuals.mjs";
 
 const memStorage = (init = {}) => {
   const map = new Map(Object.entries(init));
@@ -64,6 +64,12 @@ test("all studio chapter images and custom piece SVG sprites exist on disk", () 
     assert.ok(existsSync(resolve(root, `.${theme.image}`)), `Image file missing: ${theme.image}`);
   }
   assert.ok(existsSync(resolve(root, `.${PUZZLE_HERO_IMAGE}`)), `Puzzle hero missing: ${PUZZLE_HERO_IMAGE}`);
+  const buildScript = readFileSync(resolve(root, "scripts/build-web.mjs"), "utf8");
+  for (const [key, mediaPath] of Object.entries(STUDIO_MEDIA)) {
+    assert.ok(existsSync(resolve(root, `.${mediaPath}`)), `STUDIO_MEDIA.${key} missing on disk: ${mediaPath}`);
+    const fileName = mediaPath.split("/").pop();
+    assert.ok(buildScript.includes(fileName), `STUDIO_MEDIA.${key} (${fileName}) missing from scripts/build-web.mjs`);
+  }
   for (const key of Object.keys(pieceSets)) {
     const spritePath = resolve(root, `src/assets/pieces/${key}.svg`);
     assert.ok(existsSync(spritePath), `Piece sprite missing: ${spritePath}`);
@@ -82,4 +88,15 @@ test("serpentine puzzle path reverses row direction and produces smooth SVG curv
   const d = buildSerpentinePathD(layout.coords);
   assert.ok(d.startsWith("M "));
   assert.equal((d.match(/C /g) ?? []).length, 15);
+});
+
+test("all 11 puzzle stage themes have unique studio images on disk", () => {
+  const root = resolve(import.meta.dirname, "../..");
+  assert.equal(PUZZLE_STAGE_THEMES.length, 11);
+  const uniqueImages = new Set(PUZZLE_STAGE_THEMES.map((t) => t.image));
+  assert.equal(uniqueImages.size, 11, "Each puzzle stage should use a distinct Studio image");
+  for (const stage of PUZZLE_STAGE_THEMES) {
+    assert.ok(stage.title && stage.subtitle);
+    assert.ok(existsSync(resolve(root, `.${stage.image}`)), `Puzzle stage image missing: ${stage.image}`);
+  }
 });

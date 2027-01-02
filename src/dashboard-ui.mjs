@@ -3,6 +3,7 @@ import { allLessons } from "./learning-content.mjs";
 import { utcDay, puzzleStats, readPuzzleProgress } from "./puzzle-progress.mjs";
 import { readProgress, lessonStepCount } from "./learning-progress.mjs";
 import { readMatches } from "./local-matches.mjs";
+import { STUDIO_MEDIA } from "./path-visuals.mjs";
 
 export function initDashboard(doc = document, storage = window.localStorage, fetcher = fetch) {
   const root = doc.querySelector("#dashboard-data");
@@ -34,23 +35,32 @@ export function initDashboard(doc = document, storage = window.localStorage, fet
 
   const training = el("section", "", "karo-dashboard-training");
   training.append(el("h2", "Trainieren"));
-  const grid = el("div", "", "karo-dashboard-grid");
-  function addTraining(title, description, glyph, href, meta) {
-    const card = link("", href, "karo-dashboard-card");
-    const icon = el("span", glyph, "karo-dashboard-icon");
-    icon.setAttribute("aria-hidden", "true");
-    const copy = el("div", "", "karo-dashboard-copy");
+  const grid = el("div", "", "karo-dashboard-grid karo-studio-card-grid");
+  function addTraining(title, description, href, meta, imageUrl, imgPos = "72% 50%") {
+    const card = link("", href, "karo-dashboard-card karo-studio-photo-card");
+    const img = doc.createElement("img");
+    img.src = imageUrl;
+    img.alt = "";
+    img.loading = "eager";
+    img.decoding = "async";
+    img.className = "karo-photo-card-img";
+    img.style.objectPosition = imgPos;
+    img.setAttribute("referrerpolicy", "no-referrer");
+    img.onerror = () => img.remove();
+    const scrim = el("span", "", "karo-photo-card-scrim");
+    scrim.setAttribute("aria-hidden", "true");
+    const copy = el("div", "", "karo-dashboard-copy karo-photo-card-copy");
     copy.append(el("h3", title), el("p", description));
     if (meta) copy.append(el("small", meta));
-    const arrow = el("span", "›", "karo-dashboard-arrow");
+    const arrow = el("span", "›", "karo-dashboard-arrow karo-photo-card-arrow");
     arrow.setAttribute("aria-hidden", "true");
-    card.append(icon, copy, arrow);
+    card.append(img, scrim, copy, arrow);
     grid.append(card);
   }
-  addTraining("Rätsel", "Taktik trainieren", "◇", "#puzzles", `${stats.solved} von ${puzzles.length} gelöst`);
-  addTraining("Lernen", "Schachideen am Brett üben", "▤", "#learn", `${lessonsDone} von ${lessons.length} Lektionen`);
-  addTraining("Analyse", "Partien und Stellungen untersuchen", "⌕", "#analysis");
-  addTraining("Eröffnungen", "Varianten und Repertoire", "♙", "#openings");
+  addTraining("Rätsel", "Taktik auf leuchtender Route", "#puzzles", `${stats.solved} von ${puzzles.length} gelöst`, STUDIO_MEDIA.puzzleHero, "76% 42%");
+  addTraining("Lernen", "Schachideen in fünf Kapiteln", "#learn", `${lessonsDone} von ${lessons.length} Lektionen`, STUDIO_MEDIA.foundationsCard, "76% 40%");
+  addTraining("Analyse", "Partien Zug für Zug verstehen", "#analysis", "Mit Stockfish-Bewertung", STUDIO_MEDIA.analysisHero, "76% 52%");
+  addTraining("Eröffnungen", "Varianten und eigenes Repertoire", "#openings", "Bibliothek & Training", STUDIO_MEDIA.openingsHero, "74% 62%");
   training.append(grid);
 
   const activity = el("section", "", "karo-dashboard-activity");

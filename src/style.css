@@ -7,34 +7,34 @@
   button, a { font: inherit; -webkit-tap-highlight-color: transparent; }
   a { color: inherit; text-decoration: none; }
   button { color: inherit; }
-  :focus-visible { outline: 3px solid #81b64c; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid #789956; outline-offset: 2px; }
   h1[tabindex="-1"]:focus, h1[tabindex="-1"]:focus-visible { outline: none; }
   [hidden] { display: none !important; }
-  .skip-link { position: fixed; z-index: 1000; inset: 8px auto auto 8px; padding: 10px 14px; border-radius: 8px; background: #81b64c; color: #111c08; font-weight: 700; transform: translateY(-160%); }
+  .skip-link { position: fixed; z-index: 1000; inset: 8px auto auto 8px; padding: 10px 14px; border-radius: 8px; background: #789956; color: #f4f1e6; font-weight: 700; transform: translateY(-160%); }
   .skip-link:focus { transform: translateY(0); }
 }
 
 @layer tokens {
   :root {
     color-scheme: dark;
-    --page: #262421;
-    --sidebar: #21201d;
-    --surface: #302e2b;
-    --surface-raised: #3c3934;
-    --surface-soft: #2a2825;
-    --line: #45423d;
-    --line-strong: #5c5851;
-    --text: #f0efec;
-    --muted: #bdb8b0;
-    --quiet: #9c968d;
-    --accent: #81b64c;
-    --accent-hover: #96c860;
-    --accent-shadow: #4f7827;
-    --accent-ink: #111c08;
-    --warm: #e6a64c;
-    --danger: #ca3431;
-    --win: #81b64c;
-    --draw: #7d7973;
+    --page: #0d1011;
+    --sidebar: #101415;
+    --surface: #14191b;
+    --surface-raised: #1c2225;
+    --surface-soft: #111618;
+    --line: rgb(240 234 220 / 10%);
+    --line-strong: rgb(124 158 88 / 36%);
+    --text: #f3efe6;
+    --muted: #a6aba8;
+    --quiet: #808684;
+    --accent: #4c6d35;
+    --accent-hover: #5c8241;
+    --accent-shadow: #26391a;
+    --accent-ink: #f4f1e6;
+    --warm: #e6b85c;
+    --danger: #d45b52;
+    --win: #9ec07c;
+    --draw: #8b8f8c;
     --radius-card: 14px;
     --radius-control: 10px;
     --shadow-card: 0 10px 28px rgb(0 0 0 / 26%);
@@ -51,7 +51,7 @@
   .nav-list { display: grid; gap: 5px; }
   .nav-item { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--muted); font-size: 13px; transition: background .16s ease, color .16s ease, border-color .16s ease; }
   .nav-item:hover { border-color: var(--line); background: var(--surface); color: var(--text); }
-  .nav-item[aria-current="page"] { border-color: #3a493d; background: #253128; color: var(--text); }
+  .nav-item[aria-current="page"] { border-color: rgb(104 138 72 / 32%); background: rgb(104 138 72 / 12%); color: var(--text); }
   .nav-item[aria-current="page"] .nav-icon { color: var(--accent); }
   .nav-icon { width: 19px; color: var(--quiet); font-size: 17px; text-align: center; }
   .sidebar-bottom { display: grid; gap: 14px; margin-top: auto; }
@@ -84,7 +84,7 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
   .button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 9px; padding: 0 15px; border: 1px solid transparent; border-radius: var(--radius-control); font-size: 12px; font-weight: 720; }
   .button-primary { background: var(--accent); color: var(--accent-ink); }
-  .button-secondary { border-color: #526154; background: #202c25; color: var(--text); }
+  .button-secondary { border-color: rgb(240 234 220 / 16%); background: #191f22; color: var(--text); }
   .button:disabled { opacity: .65; cursor: not-allowed; }
   .phase-hint { margin-top: 12px !important; color: #c5d3c4 !important; font-size: 11px !important; }
   .board-art { position: absolute; top: 50%; right: 3%; display: grid; width: 212px; height: 212px; place-items: center; opacity: .3; transform: translateY(-50%) rotate(5deg); pointer-events: none; }
@@ -105,8 +105,8 @@
   .quick-card .feature-icon { margin-bottom: 16px; }
   .quick-card p, .route-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
   .quick-card .text-link { margin-top: auto; padding-top: 14px; color: var(--accent); font-size: 11px; font-weight: 700; }
-  .feature-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: #29382c; color: var(--accent); font-size: 16px; }
-  .status-pill { display: inline-flex; min-height: 27px; align-items: center; padding: 0 10px; border: 1px solid #46533b; border-radius: 999px; background: #273326; color: #d4e9a7; font-size: 10px; font-weight: 700; }
+  .feature-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: rgb(104 138 72 / 12%); color: var(--accent); font-size: 16px; }
+  .status-pill { display: inline-flex; min-height: 27px; align-items: center; padding: 0 10px; border: 1px solid rgb(104 138 72 / 28%); border-radius: 999px; background: rgb(104 138 72 / 10%); color: #d6e4c1; font-size: 10px; font-weight: 700; }
   .route-view { max-width: 960px; min-height: calc(100vh - 124px); padding: 40px 0 30px; }
   .route-view .view-heading { margin-top: 0; }
   .route-view .page-lead { margin-top: 10px; }
@@ -131,7 +131,7 @@
   .auth-card h2, .profile-form h2, .admin-panel h2 { font-size: 19px; }
   .auth-form, .profile-form, .inline-form { display: grid; gap: 14px; }
   .auth-form label, .profile-form label, .inline-form label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
-  .auth-form input, .profile-form input:not([type="checkbox"]), .profile-form textarea, .profile-form select, .inline-form input, .inline-form select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #3a493f; border-radius: 10px; background: #121b16; color: var(--text); font: inherit; font-size: 14px; }
+  .auth-form input, .profile-form input:not([type="checkbox"]), .profile-form textarea, .profile-form select, .inline-form input, .inline-form select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid rgb(240 234 220 / 16%); border-radius: 10px; background: #0f1315; color: var(--text); font: inherit; font-size: 14px; }
   .profile-form textarea { min-height: 88px; resize: vertical; }
   .auth-form .button, .profile-form .button, .inline-form .button { justify-self: start; }
   .auth-message { max-width: 720px; margin-top: 14px; padding: 12px 14px; border: 1px solid #755441; border-radius: 11px; background: #30251f; color: #f0c2a5; font-size: 13px; line-height: 1.5; }
@@ -158,7 +158,7 @@
   .chess-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chess-form { display: grid; gap: 9px; margin-top: 12px; }
   .chess-form label, .notation-label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
-  .chess-form input, .chess-form select, .notation-label textarea { width: 100%; min-height: 42px; padding: 8px; border: 1px solid #3a493f; border-radius: 9px; background: #121b16; color: var(--text); font: inherit; }
+  .chess-form input, .chess-form select, .notation-label textarea { width: 100%; min-height: 42px; padding: 8px; border: 1px solid rgb(240 234 220 / 16%); border-radius: 9px; background: #0f1315; color: var(--text); font: inherit; }
   .notation-label { margin-top: 12px; }
   .move-history { max-height: 190px; overflow-y: auto; padding-left: 24px; color: var(--text); font-variant-numeric: tabular-nums; }
   .move-history li { padding: 3px; white-space: pre-wrap; }
@@ -436,8 +436,8 @@
 @media (max-width:600px) { .social-row > button, .social-result > button { flex:1 1 8rem; } .online-chessboard { width:100%; } }
 
 /* Karo Pfeile (cm-chessboard Arrows Extension) */
-.cm-chessboard.karo .arrow-success .arrow-head { fill: #c8ed83; fill-rule: nonzero; }
-.cm-chessboard.karo .arrow-success .arrow-line { stroke: #c8ed83; stroke-linecap: round; opacity: 0.88; }
+.cm-chessboard.karo .arrow-success .arrow-head { fill: #e3c072; fill-rule: nonzero; }
+.cm-chessboard.karo .arrow-success .arrow-line { stroke: #e3c072; stroke-linecap: round; opacity: 0.9; }
 .cm-chessboard.karo .arrow-danger .arrow-head { fill: #e26d5c; fill-rule: nonzero; }
 .cm-chessboard.karo .arrow-danger .arrow-line { stroke: #e26d5c; stroke-linecap: round; opacity: 0.78; }
 .cm-chessboard.karo .arrow-warning .arrow-head { fill: #e6b85c; fill-rule: nonzero; }
@@ -540,7 +540,7 @@
 .karo-eval-graph { width: 100% !important; max-width: 100% !important; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #141e18; cursor: pointer; }
 .karo-eval-midline { stroke: #3b4b41; stroke-width: 1; stroke-dasharray: 4 3; }
 .karo-eval-area { fill: rgb(200 237 131 / 14%); }
-.karo-eval-line { fill: none; stroke: #c8ed83; stroke-width: 2; }
+.karo-eval-line { fill: none; stroke: #789956; stroke-width: 2; }
 .karo-eval-dot { stroke: #101714; stroke-width: 1.5; cursor: pointer; }
 .karo-eval-dot.is-blunder, .karo-eval-dot.is-miss { fill: #dc524d; }
 .karo-eval-dot.is-mistake { fill: #e8944f; }
@@ -898,7 +898,7 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 .karo-live-icon-btn:active { transform: scale(0.94); }
 .karo-live-icon-btn[aria-pressed="false"] { color: var(--muted); opacity: 0.72; }
 
-.karo-scrub-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 4px 10px; margin-bottom: 6px; border-radius: 10px; background: rgb(230 166 76 / 16%); border: 1px solid rgb(230 166 76 / 45%); }
+.karo-scrub-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 4px 10px; margin-bottom: 6px; border-radius: 10px; background: rgb(104 138 72 / 16%); border: 1px solid rgb(104 138 72 / 45%); }
 .karo-scrub-text { font-size: 12px; font-weight: 750; color: #f6cf7f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .karo-scrub-live-btn { flex: 0 0 auto; min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; cursor: pointer; }
 .karo-scrub-live-btn:hover { background: var(--accent-hover); }
@@ -954,7 +954,7 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 .karo-bot-card:hover { transform: translateY(-2px); background: var(--surface-raised); }
 .karo-bot-card:active { transform: scale(0.97); }
 .karo-bot-meter { width: 100%; height: 5px; border-radius: 999px; background: rgb(0 0 0 / 35%); overflow: hidden; margin-top: 2px; }
-.karo-bot-meter-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #81b64c, #f0c419); }
+.karo-bot-meter-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #385226, #7d9e58); }
 
 .karo-hub-mode-row { box-shadow: 0 4px 14px rgb(0 0 0 / 18%); transition: transform .12s ease, background .14s ease, border-color .14s ease; }
 .karo-hub-mode-row:hover { border-color: var(--line-strong); transform: translateY(-1px); }
@@ -1050,24 +1050,25 @@ svg.cm-chessboard .karo-svg-check:not(.is-mate) { animation: karo-check-pulse 1.
 
 /* Shared surfaces and responsive navigation */
 :root {
-  --page: #172119;
-  --sidebar: #121b15;
-  --surface: #202e24;
-  --surface-raised: #2a3c30;
-  --surface-soft: #1b2820;
-  --line: #34483a;
-  --line-strong: #55735d;
-  --text: #eef5ee;
-  --muted: #b9cbbd;
-  --quiet: #a5baaa;
-  --accent: #a4c380;
-  --accent-hover: #b7d398;
-  --accent-shadow: #567044;
-  --green-wash: #303b29;
-  --detail: #b3d2bc;
-  --radius-card: 10px;
-  --radius-control: 7px;
-  --shadow-card: 0 8px 24px rgb(0 0 0 / 16%);
+  --page: #0d1011;
+  --sidebar: #101415;
+  --surface: #14191b;
+  --surface-raised: #1c2225;
+  --surface-soft: #111618;
+  --line: rgb(240 234 220 / 10%);
+  --line-strong: rgb(124 158 88 / 36%);
+  --text: #f3efe6;
+  --muted: #a6aba8;
+  --quiet: #808684;
+  --accent: #4c6d35;
+  --accent-hover: #5c8241;
+  --accent-shadow: #26391a;
+  --accent-ink: #f4f1e6;
+  --green-wash: rgb(104 138 72 / 13%);
+  --detail: #e5cb8f;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-card: 0 12px 32px rgb(0 0 0 / 34%);
 }
 html, body { background: var(--page); color: var(--text); }
 .button-primary, .button-cta { border-bottom: 0; font-weight: 700; }
@@ -1095,26 +1096,27 @@ html, body { background: var(--page); color: var(--text); }
 .karo-hub-mode-row { box-shadow: none; }
 
 #view-home { max-width: 1220px; padding-block: clamp(12px, 3vw, 34px) 28px; }
-.karo-home-hero { position: relative; display: grid; isolation: isolate; overflow: hidden; min-height: 320px; border-radius: 22px; border: 1px solid var(--line-strong); background: #1a2a20; }
-.karo-hero-art { position: absolute; z-index: -2; inset: 0 0 0 36%; background: center 52% / cover no-repeat url("/src/assets/images/karo-home-knight.jpg"); }
-.karo-home-hero::before { content: ""; z-index: -1; position: absolute; inset: 0; background: linear-gradient(90deg, #1a2a20 36%, rgb(26 42 32 / 62%) 52%, transparent 76%); }
-.karo-hero-copy { align-self: center; padding: clamp(22px, 5vw, 60px); max-width: 565px; }
-.karo-hero-copy h1 { margin: 0; max-width: 12ch; font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: .98; letter-spacing: -.06em; text-wrap: balance; }
-.karo-hero-copy p { margin: 18px 0 25px; max-width: 34ch; color: var(--text); }
-.karo-hero-play { display: inline-flex; gap: 24px; align-items: center; min-height: 52px; padding-inline: 25px; }
+.karo-home-hero { position: relative; display: grid; isolation: isolate; overflow: hidden; min-height: 332px; border-radius: 18px; border: 1px solid rgb(240 234 220 / 12%); background: #0e1113; box-shadow: 0 22px 48px rgb(0 0 0 / 40%); }
+.karo-home-hero-img { object-position: 76% 48%; }
+.karo-hero-copy { position: relative; z-index: 2; align-self: center; padding: clamp(26px, 5vw, 56px); max-width: 580px; display: grid; gap: 10px; }
+.karo-hero-copy h1 { margin: 0; max-width: 12ch; font-size: clamp(2.15rem, 4.8vw, 4.05rem); line-height: 1.01; letter-spacing: -.045em; text-wrap: balance; color: #f6f2e8; }
+.karo-hero-copy p { margin: 4px 0 12px; max-width: 38ch; color: #c7c9c6; line-height: 1.5; }
+.karo-hero-copy .karo-studio-eyebrow { margin: 0; }
+.karo-hero-play { display: inline-flex; justify-self: start; gap: 18px; align-items: center; min-height: 50px; padding-inline: 24px; background: linear-gradient(180deg, #507039 0%, #385126 100%); color: #f4f1e6; border: 1px solid rgb(220 232 198 / 38%); box-shadow: 0 10px 26px rgb(56 81 38 / 24%); }
+.karo-hero-play:hover { filter: brightness(1.06); }
 .karo-hero-play span { font-size: 1.2em; }
-#dashboard-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .39fr); gap: clamp(16px, 3vw, 32px); margin-block-start: 28px; }
-#dashboard-data h2 { margin: 0 0 12px; font-size: 1.22rem; letter-spacing: -.025em; }
-.karo-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.karo-dashboard-card, .karo-dashboard-side-link { display: flex; align-items: center; gap: 12px; padding: 14px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+#dashboard-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .38fr); gap: clamp(18px, 3vw, 32px); margin-block-start: 28px; }
+#dashboard-data h2 { margin: 0 0 14px; font-size: 1.18rem; letter-spacing: -.02em; color: #f3efe6; }
+.karo-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.karo-dashboard-card, .karo-dashboard-side-link { display: flex; align-items: center; gap: 12px; padding: 14px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
 .karo-dashboard-card:hover, .karo-dashboard-side-link:hover { border-color: var(--line-strong); background: var(--surface-raised); }
-.karo-dashboard-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 10px; background: #35452d; color: var(--accent); font-size: 22px; }
+.karo-dashboard-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 10px; background: rgb(104 138 72 / 16%); color: #96b870; font-size: 22px; }
 .karo-dashboard-copy { min-width: 0; flex: 1; }
-.karo-dashboard-copy h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
-.karo-dashboard-copy p, .karo-dashboard-copy small, .karo-dashboard-side-link span { display: block; margin: 4px 0 0; color: var(--muted); font-size: .79rem; }
-.karo-dashboard-copy small { color: var(--accent); }
+.karo-dashboard-copy h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; color: #f5f1e8; }
+.karo-dashboard-copy p, .karo-dashboard-copy small, .karo-dashboard-side-link span { display: block; margin: 4px 0 0; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.karo-dashboard-copy small { color: #96b870; }
 .karo-dashboard-arrow { color: var(--muted); font-size: 1.25rem; }
-.karo-dashboard-side-link { align-items: start; flex-direction: column; gap: 0; margin-bottom: 8px; }
+.karo-dashboard-side-link { align-items: start; flex-direction: column; gap: 2px; margin-bottom: 10px; }
 
 @media (min-width: 761px) {
   #view-play[data-play-screen="hub"] .karo-play-hub-root { max-width: 1040px; }
@@ -1142,11 +1144,10 @@ html, body { background: var(--page); color: var(--text); }
   .main-content { padding: 0 14px calc(78px + env(safe-area-inset-bottom)); }
   .topbar { height: 54px; }
   .play-desktop-heading { display: none; }
-  .mobile-nav { background: rgb(24 26 22 / 97%); }
-  .karo-home-hero { min-height: 278px; border-radius: 17px; }
-  .karo-home-hero::before { background: linear-gradient(90deg, #1a2a20 26%, rgb(26 42 32 / 74%) 47%, transparent 85%); }
-  .karo-hero-art { inset-inline-start: 26%; }
-  .karo-hero-copy { padding: 22px; }
+  .mobile-nav { background: rgb(13 16 17 / 96%); border-top-color: rgb(240 234 220 / 10%); }
+  .karo-home-hero { min-height: 280px; border-radius: 16px; }
+  .karo-home-hero-img { object-position: 64% 44%; }
+  .karo-hero-copy { padding: 24px 22px; }
   .karo-hero-copy p { max-width: min(27ch, 82%); margin: 12px 0 18px; }
   #dashboard-data { grid-template-columns: 1fr; margin-top: 20px; }
   .karo-dashboard-card { padding: 12px; gap: 8px; }
@@ -1388,12 +1389,12 @@ html, body { background: var(--page); color: var(--text); }
 .opening-eco { padding: 2px 6px; border-radius: 4px; background: var(--green-wash); color: var(--accent); font-family: ui-monospace, monospace; }
 .opening-card-copy h2 { margin: 7px 0 4px; font-size: 1.14rem; line-height: 1.2; overflow-wrap: anywhere; }
 .opening-card-copy p { font-size: .86rem; }
-.opening-mini-board { display: grid; align-self: start; aspect-ratio: 1; grid-template: repeat(8, 1fr) / repeat(8, 1fr); overflow: hidden; border-radius: 5px; container-type: inline-size; }
+.opening-mini-board { display: grid; align-self: start; aspect-ratio: 1; grid-template: repeat(8, 1fr) / repeat(8, 1fr); overflow: hidden; border-radius: 6px; border: 1px solid rgb(104 138 72 / 28%); box-shadow: 0 4px 12px rgb(0 0 0 / 35%); container-type: inline-size; }
 .opening-mini-board span { display: grid; place-items: center; font: 10cqw/1 "Segoe UI Symbol", serif; }
-.opening-mini-board .square-light { background: #b6d0b1; }
-.opening-mini-board .square-dark { background: #587d65; }
-.opening-mini-board .piece-b { color: #122319; }
-.opening-mini-board .piece-w { color: #f7fff0; text-shadow: 0 0 1px #182b1e, 0 1px 1px #182b1e; }
+.opening-mini-board .square-light { background: #e3cfa9; }
+.opening-mini-board .square-dark { background: #7f5634; }
+.opening-mini-board .piece-b { color: #191008; }
+.opening-mini-board .piece-w { color: #fff8eb; text-shadow: 0 0 1px #1d1208, 0 1px 1px #1d1208; }
 .opening-card-lines { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
 .opening-card-lines .button { font-size: .85rem; }
 .opening-explorer-header { justify-content: space-between; }
@@ -1434,12 +1435,12 @@ html, body { background: var(--page); color: var(--text); }
   position: relative;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid rgb(224 232 216 / 12%);
-  background: linear-gradient(125deg, #101613 0%, #17201b 55%, #121715 100%);
+  border: 1px solid rgb(240 234 220 / 12%);
+  background: linear-gradient(125deg, #0e1113 0%, #15191c 55%, #0f1214 100%);
   min-height: 210px;
   display: flex;
   align-items: flex-end;
-  box-shadow: 0 18px 42px rgb(0 0 0 / 34%);
+  box-shadow: 0 18px 42px rgb(0 0 0 / 38%);
 }
 .karo-studio-hero-img {
   position: absolute;
@@ -1448,15 +1449,15 @@ html, body { background: var(--page); color: var(--text); }
   height: 100%;
   object-fit: cover;
   object-position: 78% 46%;
-  opacity: .88;
+  opacity: .9;
   pointer-events: none;
 }
 .karo-studio-hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(10 15 12 / 96%) 0%, rgb(10 15 12 / 86%) 46%, rgb(10 15 12 / 26%) 82%, rgb(10 15 12 / 14%) 100%),
-    linear-gradient(0deg, rgb(10 15 12 / 84%) 0%, rgb(10 15 12 / 0%) 56%);
+    linear-gradient(90deg, rgb(10 12 13 / 96%) 0%, rgb(10 12 13 / 86%) 46%, rgb(10 12 13 / 24%) 82%, rgb(10 12 13 / 10%) 100%),
+    linear-gradient(0deg, rgb(10 12 13 / 84%) 0%, rgb(10 12 13 / 0%) 56%);
   pointer-events: none;
 }
 .karo-studio-hero-body {
@@ -1481,7 +1482,7 @@ html, body { background: var(--page); color: var(--text); }
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #dfc07b;
+  color: #8ead69;
   font-variant-numeric: tabular-nums;
 }
 .karo-studio-hero-title {
@@ -1510,11 +1511,11 @@ html, body { background: var(--page); color: var(--text); }
   overflow: hidden;
   border: 0;
   background: rgb(255 255 255 / 14%);
-  accent-color: #d8b46c;
+  accent-color: #749652;
 }
 .karo-studio-progress::-webkit-progress-bar { background: rgb(255 255 255 / 14%); border-radius: 999px; }
-.karo-studio-progress::-webkit-progress-value { background: linear-gradient(90deg, #9ec47c, #e2c174); border-radius: 999px; }
-.karo-studio-progress::-moz-progress-bar { background: linear-gradient(90deg, #9ec47c, #e2c174); border-radius: 999px; }
+.karo-studio-progress::-webkit-progress-value { background: linear-gradient(90deg, #425e2e, #93b36d); border-radius: 999px; }
+.karo-studio-progress::-moz-progress-bar { background: linear-gradient(90deg, #425e2e, #93b36d); border-radius: 999px; }
 
 .karo-studio-learn .karo-learn-dock,
 .karo-studio-puzzle .karo-puzzle-dock {
@@ -1530,10 +1531,10 @@ html, body { background: var(--page); color: var(--text); }
 }
 .karo-studio-learn .button-cta,
 .karo-studio-puzzle .button-cta {
-  background: linear-gradient(180deg, #e0c37f 0%, #c8a252 100%);
-  color: #191307;
-  border: 1px solid rgb(255 232 178 / 38%);
-  box-shadow: 0 8px 22px rgb(200 162 82 / 24%);
+  background: linear-gradient(180deg, #507039 0%, #385126 100%);
+  color: #f4f1e6;
+  border: 1px solid rgb(220 232 198 / 38%);
+  box-shadow: 0 8px 22px rgb(56 81 38 / 24%);
 }
 .karo-studio-learn .button-cta:hover,
 .karo-studio-puzzle .button-cta:hover {
@@ -1541,8 +1542,8 @@ html, body { background: var(--page); color: var(--text); }
 }
 .karo-studio-learn .button-secondary,
 .karo-studio-puzzle .button-secondary {
-  background: rgb(16 24 19 / 76%);
-  border-color: rgb(224 232 216 / 20%);
+  background: rgb(16 20 22 / 80%);
+  border-color: rgb(240 234 220 / 20%);
   backdrop-filter: blur(8px);
 }
 
@@ -1559,20 +1560,20 @@ html, body { background: var(--page); color: var(--text); }
   padding: 0;
   overflow: hidden;
   border-radius: 15px;
-  border: 1px solid rgb(224 232 216 / 10%);
-  background: linear-gradient(180deg, #151e19 0%, #111814 100%);
+  border: 1px solid rgb(240 234 220 / 10%);
+  background: linear-gradient(180deg, #151a1d 0%, #101416 100%);
   display: flex;
   flex-direction: column;
   box-shadow: 0 12px 30px rgb(0 0 0 / 26%);
   transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 .karo-studio-chapters > .karo-studio-chapter:hover {
-  border-color: color-mix(in srgb, var(--chapter-accent, #d8b46c) 42%, transparent);
+  border-color: color-mix(in srgb, var(--chapter-accent, #749652) 42%, transparent);
   box-shadow: 0 16px 36px rgb(0 0 0 / 34%);
 }
 .karo-studio-chapter.is-active {
-  border-color: color-mix(in srgb, var(--chapter-accent, #d8b46c) 48%, transparent);
-  box-shadow: 0 16px 36px rgb(0 0 0 / 34%), 0 0 0 1px color-mix(in srgb, var(--chapter-accent, #d8b46c) 18%, transparent);
+  border-color: color-mix(in srgb, var(--chapter-accent, #749652) 48%, transparent);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 34%), 0 0 0 1px color-mix(in srgb, var(--chapter-accent, #749652) 18%, transparent);
 }
 @media (min-width: 760px) {
   .karo-studio-chapters > .karo-studio-chapter:last-child:nth-child(odd) {
@@ -1590,7 +1591,7 @@ html, body { background: var(--page); color: var(--text); }
   flex: 0 0 auto;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #0d1410;
+  background: #0c0f11;
   display: flex;
   align-items: flex-end;
 }
@@ -1624,7 +1625,7 @@ html, body { background: var(--page); color: var(--text); }
   font-weight: 700;
   letter-spacing: .09em;
   text-transform: uppercase;
-  color: var(--chapter-accent, #d8b46c);
+  color: var(--chapter-accent, #749652);
   font-variant-numeric: tabular-nums;
 }
 .karo-chapter-title {
@@ -1649,11 +1650,11 @@ html, body { background: var(--page); color: var(--text); }
   border: 0;
   border-radius: 0;
   background: rgb(255 255 255 / 8%);
-  accent-color: var(--chapter-accent, #d8b46c);
+  accent-color: var(--chapter-accent, #749652);
 }
 .karo-chapter-progress::-webkit-progress-bar { background: rgb(255 255 255 / 8%); }
-.karo-chapter-progress::-webkit-progress-value { background: var(--chapter-accent, #d8b46c); }
-.karo-chapter-progress::-moz-progress-bar { background: var(--chapter-accent, #d8b46c); }
+.karo-chapter-progress::-webkit-progress-value { background: var(--chapter-accent, #749652); }
+.karo-chapter-progress::-moz-progress-bar { background: var(--chapter-accent, #749652); }
 
 /* Glowing vertical lesson rail inside each chapter */
 .karo-studio-lesson-path {
@@ -1676,8 +1677,8 @@ html, body { background: var(--page); color: var(--text); }
   pointer-events: none;
 }
 .karo-lesson-node-item.is-complete:not(:last-child)::after {
-  background: linear-gradient(180deg, var(--chapter-accent, #d8b46c), rgb(164 195 128 / 72%));
-  box-shadow: 0 0 8px var(--chapter-glow, rgb(216 180 108 / 32%));
+  background: linear-gradient(180deg, var(--chapter-accent, #749652), rgb(104 138 72 / 72%));
+  box-shadow: 0 0 8px var(--chapter-glow, rgb(104 138 72 / 32%));
 }
 .karo-studio-lesson-row {
   grid-template-columns: 30px minmax(0, 1fr) auto;
@@ -1694,8 +1695,8 @@ html, body { background: var(--page); color: var(--text); }
   border-color: rgb(255 255 255 / 8%);
 }
 .karo-studio-lesson-row.is-next {
-  background: color-mix(in srgb, var(--chapter-accent, #d8b46c) 11%, transparent);
-  border-color: color-mix(in srgb, var(--chapter-accent, #d8b46c) 38%, transparent);
+  background: color-mix(in srgb, var(--chapter-accent, #749652) 11%, transparent);
+  border-color: color-mix(in srgb, var(--chapter-accent, #749652) 38%, transparent);
   box-shadow: none;
 }
 .karo-studio-node {
@@ -1711,15 +1712,15 @@ html, body { background: var(--page); color: var(--text); }
   z-index: 1;
 }
 .karo-studio-lesson-row.is-complete .karo-studio-node {
-  background: color-mix(in srgb, var(--chapter-accent, #d8b46c) 22%, #132018);
-  border-color: var(--chapter-accent, #d8b46c);
-  color: var(--chapter-accent, #d8b46c);
+  background: color-mix(in srgb, var(--chapter-accent, #749652) 22%, #132018);
+  border-color: var(--chapter-accent, #749652);
+  color: var(--chapter-accent, #749652);
 }
 .karo-studio-lesson-row.is-next .karo-studio-node {
-  background: var(--chapter-accent, #d8b46c);
-  border-color: #f6e3b3;
+  background: var(--chapter-accent, #749652);
+  border-color: #e6ecd9;
   color: #161107;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--chapter-accent, #d8b46c) 22%, transparent), 0 0 18px var(--chapter-glow, rgb(216 180 108 / 45%));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--chapter-accent, #749652) 22%, transparent), 0 0 18px var(--chapter-glow, rgb(104 138 72 / 45%));
 }
 .karo-lesson-copy {
   display: grid;
@@ -1737,7 +1738,7 @@ html, body { background: var(--page); color: var(--text); }
   color: #9bb0a0;
 }
 .karo-studio-lesson-row.is-next .karo-training-status {
-  color: var(--chapter-accent, #d8b46c);
+  color: var(--chapter-accent, #749652);
   font-weight: 700;
 }
 
@@ -1784,17 +1785,17 @@ html, body { background: var(--page); color: var(--text); }
   background: rgb(224 232 216 / 18%);
   transition: width .2s ease, background .2s ease;
 }
-.karo-stage-dot.is-complete { background: #a4c380; }
-.karo-stage-dot.is-current { width: 18px; background: #dfc07b; box-shadow: 0 0 8px rgb(223 192 123 / 45%); }
+.karo-stage-dot.is-complete { background: #789956; }
+.karo-stage-dot.is-current { width: 18px; background: #8ead69; box-shadow: 0 0 8px rgb(118 152 84 / 45%); }
 
 .karo-studio-route-card {
   position: relative;
   border-radius: 18px;
   border: 1px solid rgb(224 232 216 / 10%);
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(216 180 108 / 7%) 0%, transparent 58%),
-    radial-gradient(ellipse at 85% 80%, rgb(90 142 108 / 8%) 0%, transparent 52%),
-    linear-gradient(180deg, #121a15 0%, #0e1411 100%);
+    radial-gradient(ellipse at 50% 0%, rgb(104 138 72 / 8%) 0%, transparent 58%),
+    radial-gradient(ellipse at 85% 80%, rgb(104 138 72 / 4%) 0%, transparent 52%),
+    linear-gradient(180deg, #121619 0%, #0d1012 100%);
   padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 32px) clamp(40px, 4.5vw, 56px);
   overflow: hidden;
   box-shadow: 0 18px 42px rgb(0 0 0 / 32%);
@@ -1895,29 +1896,29 @@ html, body { background: var(--page); color: var(--text); }
   font-size: 1rem;
   font-weight: 760;
   font-variant-numeric: tabular-nums;
-  background: radial-gradient(circle at 32% 28%, #26332b 0%, #141c17 100%);
+  background: radial-gradient(circle at 32% 28%, #252c30 0%, #131719 100%);
   border: 2px solid rgb(224 232 216 / 26%);
   color: #dce6dd;
   box-shadow: 0 8px 18px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 12%);
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 .karo-studio-puzzle .karo-serpentine-nodes .karo-route-node:hover .karo-route-medallion {
-  border-color: rgb(224 192 123 / 68%);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 46%), 0 0 16px rgb(216 180 108 / 28%);
+  border-color: rgb(124 158 88 / 68%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 46%), 0 0 16px rgb(104 138 72 / 28%);
 }
 .karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-complete .karo-route-medallion {
   background: radial-gradient(circle at 32% 28%, #314933 0%, #192b1d 100%);
-  border-color: #a4c380;
-  color: #d4ecaf;
-  box-shadow: 0 0 16px rgb(164 195 128 / 28%), 0 8px 18px rgb(0 0 0 / 38%);
+  border-color: #789956;
+  color: #dce6c8;
+  box-shadow: 0 0 16px rgb(104 138 72 / 28%), 0 8px 18px rgb(0 0 0 / 38%);
 }
 .karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-next .karo-route-medallion {
-  background: radial-gradient(circle at 32% 28%, #f1d48e 0%, #c69a45 100%);
-  border-color: #fff2cc;
-  color: #1c1306;
+  background: radial-gradient(circle at 32% 28%, #6c914c 0%, #354e23 100%);
+  border-color: #e4ebd6;
+  color: #f4f1e6;
   box-shadow:
-    0 0 0 6px rgb(223 192 123 / 22%),
-    0 0 28px rgb(223 192 123 / 48%),
+    0 0 0 6px rgb(118 152 84 / 22%),
+    0 0 28px rgb(118 152 84 / 48%),
     0 10px 22px rgb(0 0 0 / 42%);
 }
 .karo-studio-puzzle .karo-serpentine-nodes .karo-route-label {
@@ -1938,11 +1939,11 @@ html, body { background: var(--page); color: var(--text); }
   box-shadow: 0 4px 12px rgb(0 0 0 / 32%);
 }
 .karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-next .karo-route-label {
-  color: #f3dc9e !important;
+  color: #dde7c9 !important;
   font-weight: 700;
 }
 .karo-studio-puzzle .karo-serpentine-nodes .karo-route-node.is-complete .karo-route-label {
-  color: #cce1b0 !important;
+  color: #cbdab5 !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1951,8 +1952,8 @@ html, body { background: var(--page); color: var(--text); }
   }
 }
 @keyframes karo-amber-pulse {
-  0%, 100% { box-shadow: 0 0 0 6px rgb(223 192 123 / 20%), 0 0 24px rgb(223 192 123 / 42%), 0 10px 22px rgb(0 0 0 / 42%); }
-  50% { box-shadow: 0 0 0 10px rgb(223 192 123 / 10%), 0 0 34px rgb(223 192 123 / 62%), 0 10px 22px rgb(0 0 0 / 42%); }
+  0%, 100% { box-shadow: 0 0 0 6px rgb(118 152 84 / 20%), 0 0 24px rgb(118 152 84 / 42%), 0 10px 22px rgb(0 0 0 / 42%); }
+  50% { box-shadow: 0 0 0 10px rgb(118 152 84 / 10%), 0 0 34px rgb(118 152 84 / 62%), 0 10px 22px rgb(0 0 0 / 42%); }
 }
 
 /* Settings Live Appearance Gallery */
@@ -1967,8 +1968,8 @@ html, body { background: var(--page); color: var(--text); }
   align-items: start;
   padding: 16px;
   border-radius: 14px;
-  border: 1px solid rgb(224 232 216 / 9%);
-  background: #131b16;
+  border: 1px solid rgb(240 234 220 / 9%);
+  background: #101416;
 }
 .karo-appearance-preview-col {
   display: grid;
@@ -2007,7 +2008,7 @@ html, body { background: var(--page); color: var(--text); }
   padding: 4px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #1a241e;
+  background: #171c1f;
   color: var(--text);
   font-size: .82rem;
 }
@@ -2026,21 +2027,21 @@ html, body { background: var(--page); color: var(--text); }
   gap: 10px;
   padding: 11px;
   border-radius: 12px;
-  border: 1.5px solid rgb(224 232 216 / 12%);
-  background: #19231d;
+  border: 1.5px solid rgb(240 234 220 / 11%);
+  background: #161b1e;
   color: var(--text);
   text-align: left;
   cursor: pointer;
   transition: border-color .16s ease, background .16s ease, transform .14s ease;
 }
 .karo-swatch-card:hover {
-  border-color: rgb(223 192 123 / 45%);
-  background: #202d25;
+  border-color: rgb(118 152 84 / 45%);
+  background: #1e2428;
 }
 .karo-swatch-card.is-selected {
-  border-color: #d8b46c;
-  background: rgb(216 180 108 / 12%);
-  box-shadow: 0 0 0 1px rgb(216 180 108 / 28%);
+  border-color: #749652;
+  background: rgb(104 138 72 / 12%);
+  box-shadow: 0 0 0 1px rgb(104 138 72 / 28%);
 }
 .karo-swatch-copy {
   display: grid;
@@ -2103,10 +2104,10 @@ html, body { background: var(--page); color: var(--text); }
   }
 }
 @media (max-width: 760px) {
-  .karo-studio-hero { min-height: 230px; }
-  .karo-studio-hero-img { object-position: 65% 28%; }
+  .karo-studio-hero { min-height: 220px; }
+  .karo-studio-hero-img { object-position: 65% 32%; }
   .karo-studio-hero-scrim {
-    background: linear-gradient(0deg, rgb(10 15 12 / 96%) 0%, rgb(10 15 12 / 80%) 56%, rgb(10 15 12 / 34%) 100%);
+    background: linear-gradient(0deg, rgb(10 12 13 / 96%) 0%, rgb(10 12 13 / 82%) 56%, rgb(10 12 13 / 32%) 100%);
   }
   .karo-route-node { min-width: 82px; min-height: 70px; }
   .karo-route-medallion { width: 46px !important; height: 46px !important; }
@@ -2115,3 +2116,1970 @@ html, body { background: var(--page); color: var(--text); }
   .karo-swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .karo-piece-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== SITE-WIDE STUDIO BANNERS, PHOTO CARDS, WELCOME & CALM LIVE MATCH ===== */
+.karo-page-hero {
+  margin: 0 0 24px !important;
+  min-height: 176px;
+  align-items: flex-end;
+  display: flex !important;
+}
+.karo-openings-hero {
+  margin-top: 8px !important;
+  margin-bottom: 18px !important;
+  min-height: 170px;
+}
+.karo-page-hero .karo-studio-hero-title,
+.karo-page-hero h1,
+.karo-page-hero h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  letter-spacing: -.03em;
+  color: #f6f2e8;
+}
+.karo-page-hero .karo-studio-hero-body {
+  align-items: flex-end;
+}
+
+/* Universal amber-gold primary CTA button feel */
+.button-cta,
+.button-primary {
+  background: linear-gradient(180deg, #507039 0%, #385126 100%);
+  color: #f4f1e6;
+  border: 1px solid rgb(220 232 198 / 36%);
+}
+.button-cta:hover,
+.button-primary:hover {
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, #5d8242 0%, #425f2e 100%);
+}
+.button-secondary {
+  border-color: rgb(240 234 220 / 15%);
+  background: #171c1f;
+  color: var(--text);
+}
+.button-secondary:hover {
+  border-color: rgb(104 138 72 / 42%);
+  background: #1f262a;
+}
+
+/* Studio Photo Cards — Startseite Trainieren Grid */
+.karo-studio-photo-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 122px;
+  padding: 18px 18px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 12px;
+  border: 1px solid rgb(240 234 220 / 11%) !important;
+  background: linear-gradient(135deg, #13171a 0%, #0e1113 100%) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 32%);
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.karo-studio-photo-card:hover {
+  border-color: rgb(104 138 72 / 52%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgb(0 0 0 / 42%);
+}
+.karo-photo-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .86;
+  pointer-events: none;
+  transition: transform .4s ease, opacity .2s ease;
+}
+.karo-studio-photo-card:hover .karo-photo-card-img,
+.karo-mode-photo-card:hover .karo-photo-card-img {
+  transform: scale(1.045);
+  opacity: .96;
+}
+.karo-photo-card-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(10 12 14 / 95%) 0%, rgb(10 12 14 / 82%) 52%, rgb(10 12 14 / 18%) 100%),
+    linear-gradient(0deg, rgb(10 12 14 / 72%) 0%, rgb(10 12 14 / 0%) 62%);
+  pointer-events: none;
+}
+.karo-photo-card-copy {
+  position: relative;
+  z-index: 2;
+}
+.karo-photo-card-arrow {
+  position: relative;
+  z-index: 2;
+  color: #93b36d !important;
+  font-size: 1.35rem;
+}
+
+/* Studio Photo Cards — Spielen-Hub Weitere Spielmodi */
+.karo-mode-photo-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 76px !important;
+  padding: 12px 16px !important;
+  border: 1px solid rgb(240 234 220 / 11%) !important;
+  background: linear-gradient(135deg, #13171a 0%, #0e1113 100%) !important;
+}
+.karo-mode-photo-card:hover {
+  border-color: rgb(104 138 72 / 52%) !important;
+}
+.karo-mode-photo-card .karo-hub-mode-icon {
+  position: relative;
+  z-index: 2;
+  background: rgb(16 20 22 / 78%);
+  border: 1px solid rgb(104 138 72 / 28%);
+  color: #92b26c;
+  backdrop-filter: blur(6px);
+}
+.karo-mode-photo-card .karo-hub-mode-title {
+  color: #f6f2e8;
+  font-weight: 700;
+}
+.karo-mode-photo-card .karo-hub-mode-sub {
+  color: #c2c5c2;
+}
+
+/* Bots Studio Hero Backdrop */
+.karo-bot-studio-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px !important;
+  border-radius: 14px;
+  border: 1px solid rgb(240 234 220 / 12%);
+  background: #101416;
+  min-height: 108px;
+}
+.karo-bot-studio-hero .karo-bot-hero-avatar,
+.karo-bot-studio-hero .karo-bot-hero-meta {
+  position: relative;
+  z-index: 2;
+}
+.karo-bot-studio-hero .karo-bot-hero-avatar {
+  background: rgb(16 20 22 / 80%);
+  border: 1px solid rgb(104 138 72 / 36%);
+  color: #96b870;
+}
+
+/* Welcome Dialog Studio Makeover */
+.karo-welcome-studio {
+  border: 1px solid rgb(104 138 72 / 24%) !important;
+  background: #101416 !important;
+  box-shadow: 0 28px 72px rgb(0 0 0 / 66%) !important;
+}
+.karo-welcome-studio::backdrop {
+  background: rgb(5 7 8 / 84%) !important;
+  backdrop-filter: blur(4px);
+}
+.karo-welcome-studio .karo-welcome-art {
+  position: relative;
+  overflow: hidden;
+  min-height: 205px;
+  display: grid;
+  place-items: center;
+  background: #0c0f11;
+}
+.karo-welcome-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 36%;
+  opacity: .9;
+}
+.karo-welcome-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #101416 0%, rgb(16 20 22 / 46%) 55%, rgb(16 20 22 / 24%) 100%);
+}
+.karo-welcome-pieces {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+.karo-welcome-pieces svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 65%));
+}
+.karo-welcome-pieces svg:nth-child(2) {
+  width: 90px;
+  height: 90px;
+}
+
+/* Spielen-Hub Setup Card & Active Bot Chip — Amber Gold */
+.karo-mode-opt.is-active,
+.karo-strength-chip.is-active,
+.karo-color-opt.is-active,
+.karo-bot-card.is-active {
+  border-color: rgb(104 138 72 / 68%) !important;
+  background: rgb(104 138 72 / 14%) !important;
+  color: #e6ecd9 !important;
+}
+.karo-strength-value {
+  color: #96b870 !important;
+}
+
+/* Calm Deep Graphite Live Match (Zero Background Photos) */
+:root[data-live-game="true"],
+:root[data-live-game="true"] body,
+:root[data-live-game="true"] .main-content {
+  background: #0c0e10 !important;
+}
+:root[data-live-game="true"] .karo-live-topbar {
+  background: #0f1214;
+  border-color: rgb(240 234 220 / 8%);
+}
+:root[data-live-game="true"] .karo-player-clock.is-active {
+  background: #eceee3 !important;
+  color: #181d13 !important;
+  box-shadow: 0 0 0 1px rgb(104 138 72 / 55%);
+}
+:root[data-live-game="true"] .karo-live-icon-btn:hover {
+  border-color: rgb(104 138 72 / 42%);
+}
+/* Clean Sidebar & Mobile Active Indicator */
+.brand-mark {
+  background: linear-gradient(180deg, #507039 0%, #385126 100%) !important;
+  color: #f4f1e6 !important;
+}
+.mobile-nav-item.active {
+  color: #96b870 !important;
+  background: rgb(104 138 72 / 16%) !important;
+}
+.opening-tabs [aria-current="page"] {
+  border-color: rgb(104 138 72 / 58%);
+  background: rgb(104 138 72 / 14%);
+  color: #e6ecd9;
+}
+.karo-eval-graph {
+  background: #101416 !important;
+  border-color: rgb(240 234 220 / 12%) !important;
+}
+.karo-eval-midline { stroke: rgb(240 234 220 / 18%) !important; }
+.karo-eval-area { fill: rgb(104 138 72 / 16%) !important; }
+.karo-eval-dot.is-best,
+.karo-eval-dot.is-excellent,
+.karo-eval-dot.is-good,
+.karo-eval-dot.is-book,
+.karo-eval-dot.is-inaccuracy { fill: #789956 !important; }
+@media (max-width: 760px) {
+  .karo-hub > .karo-hub-header { display: none; }
+  .karo-bot-strength-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .karo-bot-strength-rail .karo-strength-chip {
+    min-width: 0;
+    width: 100%;
+    padding: 0 4px;
+  }
+  .karo-studio-photo-card .karo-photo-card-scrim {
+    background:
+      linear-gradient(90deg, rgb(9 11 13 / 96%) 0%, rgb(9 11 13 / 88%) 62%, rgb(9 11 13 / 36%) 100%),
+      linear-gradient(0deg, rgb(9 11 13 / 82%) 0%, rgb(9 11 13 / 18%) 70%);
+  }
+  .karo-page-hero { min-height: 152px; margin-bottom: 18px !important; }
+  .karo-studio-photo-card { min-height: 108px; padding: 14px !important; }
+  .karo-mode-photo-card { min-height: 70px !important; }
+}
+
+/* Continuous 11-Stage Scrollable Studio Puzzle Journey */
+.karo-puzzle-journey {
+  display: grid;
+  gap: 0;
+}
+
+.karo-stage-jump-bar {
+  position: sticky;
+  top: 0;
+  z-index: 18;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(240 234 220 / 11%);
+  background: rgb(14 18 19 / 92%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 34%);
+}
+.karo-stage-jump-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+}
+.karo-stage-jump-track::-webkit-scrollbar { display: none; }
+.karo-stage-jump-sep {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 18px;
+  margin-inline: 4px;
+  background: rgb(240 234 220 / 16%);
+}
+.karo-stage-jump-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgb(240 234 220 / 12%);
+  background: #14191b;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+.karo-stage-jump-btn:hover {
+  border-color: rgb(118 152 84 / 52%);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.karo-stage-jump-btn.is-complete {
+  border-color: rgb(104 138 72 / 48%);
+  background: rgb(104 138 72 / 18%);
+  color: #cbe0b1;
+}
+.karo-stage-jump-btn.is-current {
+  border-color: rgb(148 184 108 / 72%);
+  color: #f4f1e6;
+}
+.karo-stage-jump-btn.is-viewing {
+  background: linear-gradient(180deg, #507039 0%, #385126 100%);
+  border-color: rgb(220 232 198 / 45%);
+  color: #f4f1e6;
+  box-shadow: 0 4px 12px rgb(56 81 38 / 38%);
+}
+.karo-jump-current-btn {
+  flex: 0 0 auto;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  font-size: .82rem !important;
+  white-space: nowrap;
+}
+
+.karo-journey-stream {
+  display: grid;
+  gap: 0;
+  margin-top: 22px;
+  padding-bottom: 32px;
+}
+
+.karo-stage-bridge {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  pointer-events: none;
+}
+.karo-stage-bridge-line {
+  width: 2px;
+  height: 100%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgb(240 234 220 / 22%) 0px,
+    rgb(240 234 220 / 22%) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+.karo-stage-bridge.is-lit .karo-stage-bridge-line {
+  width: 3px;
+  background: linear-gradient(180deg, #3c5929 0%, #7da059 50%, #3c5929 100%);
+  box-shadow: 0 0 12px rgb(104 138 72 / 55%);
+}
+
+.karo-puzzle-chapter {
+  scroll-margin-top: 76px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgb(240 234 220 / 10%);
+  background: #101415;
+  box-shadow: 0 16px 38px rgb(0 0 0 / 34%);
+  transition: border-color .2s ease;
+}
+.karo-puzzle-chapter.is-current {
+  border-color: rgb(118 152 84 / 44%);
+}
+.karo-puzzle-chapter.is-complete {
+  border-color: rgb(104 138 72 / 34%);
+}
+.karo-puzzle-chapter.is-finale-stage {
+  border-color: rgb(138 172 96 / 38%);
+  box-shadow: 0 20px 52px rgb(0 0 0 / 48%);
+}
+
+.karo-puzzle-chapter-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 148px;
+  display: flex;
+  align-items: flex-end;
+  background: #0d1112;
+  border-bottom: 1px solid rgb(240 234 220 / 8%);
+}
+.karo-puzzle-chapter.is-finale-stage .karo-puzzle-chapter-hero {
+  min-height: 188px;
+}
+.karo-puzzle-chapter-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .92;
+  pointer-events: none;
+  transition: transform .5s ease;
+}
+.karo-puzzle-chapter:hover .karo-puzzle-chapter-img {
+  transform: scale(1.025);
+}
+.karo-puzzle-chapter-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0d1112 0%, rgb(13 17 18 / 96%) 38%, rgb(13 17 18 / 78%) 54%, rgb(13 17 18 / 18%) 78%, rgb(13 17 18 / 6%) 100%),
+    linear-gradient(0deg, rgb(13 17 18 / 82%) 0%, rgb(13 17 18 / 0%) 56%);
+  pointer-events: none;
+}
+#puzzle-stage-10 .karo-puzzle-chapter-img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 51%, #000 68%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 51%, #000 68%, #000 100%);
+}
+#puzzle-stage-10 .karo-puzzle-chapter-scrim {
+  background:
+    linear-gradient(90deg, #0d1112 0%, #0d1112 52%, rgb(13 17 18 / 62%) 64%, rgb(13 17 18 / 14%) 82%, rgb(13 17 18 / 6%) 100%),
+    linear-gradient(0deg, rgb(13 17 18 / 82%) 0%, rgb(13 17 18 / 0%) 56%);
+}
+.karo-puzzle-chapter-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+}
+.karo-puzzle-chapter-copy {
+  display: grid;
+  gap: 4px;
+  max-width: 560px;
+}
+.karo-puzzle-chapter-title {
+  margin: 0;
+  font-size: clamp(1.22rem, 2.3vw, 1.65rem);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  color: #f5f2e8;
+  text-wrap: balance;
+}
+.karo-puzzle-chapter-sub {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+  color: #b8beb8;
+}
+.karo-puzzle-chapter-meta {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  min-width: 138px;
+}
+.karo-puzzle-chapter-count {
+  font-size: .82rem;
+  font-weight: 700;
+  color: #cbe0b1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.karo-chapter-stage-prog {
+  width: 138px !important;
+  margin-top: 0 !important;
+}
+
+.karo-chapter-route {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 22px 24px 32px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(104 138 72 / 9%) 0%, transparent 62%),
+    #101415 !important;
+}
+.karo-serpentine-stage.is-single {
+  max-width: 560px;
+  margin-inline: auto;
+}
+.karo-serpentine-stage.is-pair {
+  max-width: 780px;
+  margin-inline: auto;
+}
+.karo-puzzle-chapter.is-finale-stage .karo-serpentine-nodes .karo-route-medallion {
+  width: 66px !important;
+  height: 66px !important;
+  font-size: 1.2rem !important;
+}
+
+@media (max-width: 760px) {
+  .karo-stage-jump-bar {
+    gap: 8px;
+    padding: 8px 10px;
+    top: 0;
+  }
+  .karo-stage-jump-track {
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 84%, transparent 100%);
+  }
+  .karo-stage-jump-btn {
+    width: 32px;
+    height: 32px;
+    font-size: .78rem;
+  }
+  .karo-jump-current-btn {
+    padding: 0 10px !important;
+    font-size: .75rem !important;
+  }
+  .karo-puzzle-chapter {
+    scroll-margin-top: 62px;
+    border-radius: 14px;
+  }
+  .karo-puzzle-chapter-hero {
+    min-height: 136px;
+  }
+  .karo-puzzle-chapter-scrim {
+    background:
+      linear-gradient(90deg, #0d1112 0%, rgb(13 17 18 / 92%) 56%, rgb(13 17 18 / 38%) 100%),
+      linear-gradient(0deg, rgb(13 17 18 / 86%) 0%, rgb(13 17 18 / 12%) 68%);
+  }
+  #puzzle-stage-10 .karo-puzzle-chapter-scrim {
+    background:
+      linear-gradient(90deg, #0d1112 0%, rgb(13 17 18 / 95%) 56%, rgb(13 17 18 / 58%) 78%, rgb(13 17 18 / 28%) 100%),
+      linear-gradient(0deg, rgb(13 17 18 / 88%) 0%, rgb(13 17 18 / 22%) 72%);
+  }
+  .karo-puzzle-chapter-body {
+    padding: 18px 18px;
+    gap: 10px;
+  }
+  .karo-puzzle-chapter-meta {
+    justify-items: start;
+    width: 100%;
+  }
+  .karo-chapter-stage-prog {
+    width: 100% !important;
+    max-width: 220px !important;
+  }
+  .karo-chapter-route {
+    padding: 14px 10px 26px !important;
+  }
+  .karo-stage-bridge {
+    height: 32px;
+  }
+}
+
+/* ==========================================================================
+   Karo Interactive Antique Hardcover Chess Books
+   (Das Rätselbuch & Das Lehrbuch — Aged & Singed Parchment Edition)
+   ========================================================================== */
+
+:root {
+  --karo-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.28  0 0 0 0 0.19  0 0 0 0 0.09  0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.karo-book-stage {
+  display: grid;
+  gap: 11px;
+  width: 100%;
+  margin-inline: auto;
+  font-family: inherit;
+}
+
+/* ---------- Closed Hardcover Book Pedestal ---------- */
+.karo-book-stage.is-closed {
+  justify-items: center;
+  padding: 20px 0 36px;
+}
+
+.karo-book-pedestal {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 18px 16px 26px;
+  perspective: 2400px;
+}
+
+.karo-closed-book {
+  position: relative;
+  width: min(100%, 368px);
+  aspect-ratio: 3 / 4.05;
+  transform-style: preserve-3d;
+  transform: rotateY(-8deg) rotateX(2deg);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 32px 52px rgb(0 0 0 / 68%));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.karo-closed-book:hover:not(.is-opening) {
+  transform: rotateY(-13deg) rotateX(2.5deg) translateY(-4px);
+}
+
+.karo-closed-backboard {
+  position: absolute;
+  inset: 2px -12px -4px 6px;
+  border-radius: 6px 12px 12px 6px;
+  background: linear-gradient(135deg, #1a1510 0%, #0d0a07 100%);
+  border: 1px solid rgb(186 156 102 / 22%);
+  box-shadow: 0 24px 48px rgb(0 0 0 / 70%);
+}
+
+/* Aged, yellowed, slightly foxed page block */
+.karo-closed-pages {
+  position: absolute;
+  top: 7px;
+  bottom: 6px;
+  right: -9px;
+  width: 24px;
+  border-radius: 0 5px 5px 0;
+  background:
+    linear-gradient(180deg, rgb(48 28 10 / 55%) 0%, transparent 16%, transparent 82%, rgb(42 24 8 / 60%) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #ccb283 0px,
+      #b79764 1px,
+      #dcc498 2px,
+      #9d7d4d 3px
+    );
+  box-shadow: inset 4px 0 9px rgb(34 18 6 / 42%), 2px 0 8px rgb(0 0 0 / 45%);
+}
+
+.karo-closed-peek {
+  position: absolute;
+  inset: 8px 0 8px 6px;
+  border-radius: 4px 9px 9px 4px;
+  background:
+    var(--karo-paper-grain),
+    radial-gradient(ellipse at 50% 45%, #ebd9b4 0%, #cfb483 78%, #8f6b3d 100%);
+  color: #241910;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px;
+  text-align: center;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  box-shadow:
+    inset 18px 0 32px rgb(42 24 8 / 38%),
+    inset 0 0 26px rgb(48 26 8 / 46%);
+}
+.karo-closed-peek-vol {
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #5c4328;
+}
+.karo-closed-peek-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #23180f;
+}
+.karo-closed-peek-sub {
+  margin: 0;
+  font-size: .92rem;
+  color: #4d3822;
+}
+
+.karo-closed-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px 12px 12px 6px;
+  overflow: hidden;
+  cursor: grab;
+  background: #17130f;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 0 0 1px rgb(198 172 118 / 28%),
+    inset 14px 0 24px rgb(0 0 0 / 54%),
+    6px 10px 26px rgb(0 0 0 / 56%);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.karo-closed-cover:active { cursor: grabbing; }
+.karo-closed-cover:focus-visible {
+  outline: 2px solid #96b870;
+  outline-offset: 6px;
+}
+
+.karo-closed-cover-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.karo-closed-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  transform: scale(1.18);
+  filter: contrast(1.04) brightness(0.94);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-learn-book .karo-closed-cover-img {
+  object-position: center 46%;
+  transform: scale(1.16);
+}
+
+.karo-closed-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(12 10 8 / 60%) 0%, rgb(12 10 8 / 0%) 24%, rgb(12 10 8 / 0%) 56%, rgb(10 8 6 / 86%) 100%),
+    linear-gradient(90deg, rgb(0 0 0 / 54%) 0%, rgb(0 0 0 / 0%) 10%, rgb(0 0 0 / 0%) 94%, rgb(0 0 0 / 34%) 100%);
+  pointer-events: none;
+}
+
+.karo-closed-spine-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: 3px;
+  background: linear-gradient(180deg, rgb(255 240 206 / 14%) 0%, rgb(0 0 0 / 58%) 50%, rgb(255 240 206 / 12%) 100%);
+  pointer-events: none;
+}
+
+.karo-closed-drag-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 72%) 0%, transparent 48%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.karo-closed-cover-top {
+  position: absolute;
+  top: 9%;
+  left: 10%;
+  right: 10%;
+  text-align: center;
+  pointer-events: none;
+}
+.karo-closed-volume {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #e2cfa1;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 80%);
+}
+
+.karo-closed-cover-bottom {
+  position: absolute;
+  bottom: 10%;
+  left: 10%;
+  right: 10%;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+.karo-closed-title {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .01em;
+  color: #f0dfba;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 88%);
+}
+.karo-closed-progress {
+  margin: 0;
+  font-size: .82rem;
+  color: #d2c5ae;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 84%);
+}
+
+/* Silk moss-olive bookmark ribbon */
+.karo-book-ribbon {
+  display: block;
+  width: 22px;
+  background: linear-gradient(180deg, #324a21 0%, #4b6933 60%, #2d441e 100%);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 52%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  border: 0;
+  padding: 0;
+}
+.karo-book-ribbon.is-closed-ribbon {
+  position: absolute;
+  bottom: -24px;
+  left: 34%;
+  height: 44px;
+  z-index: 1;
+}
+.karo-book-ribbon.is-open-ribbon {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 48px;
+  z-index: 9;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+.karo-book-ribbon.is-open-ribbon:hover {
+  transform: translateX(-50%) translateY(4px);
+}
+
+.karo-book-open-hint {
+  margin: 0;
+  font-size: .86rem;
+  color: #a9b0aa;
+  letter-spacing: .01em;
+}
+
+.karo-book-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Quiet Single-Row Open Book Toolbar ---------- */
+.karo-book-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgb(240 230 206 / 8%);
+  background: rgb(14 18 19 / 76%);
+}
+.karo-book-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.karo-book-tool-btn {
+  min-height: 34px !important;
+  padding: 0 11px !important;
+  font-size: .8rem !important;
+  white-space: nowrap;
+  border-color: rgb(240 230 206 / 12%) !important;
+  background: transparent !important;
+  color: #cfc8b8 !important;
+}
+.karo-book-tool-btn:hover:not(:disabled) {
+  border-color: rgb(150 184 112 / 44%) !important;
+  background: rgb(76 109 53 / 18%) !important;
+  color: #f0ead9 !important;
+}
+.karo-book-tool-btn.is-active {
+  border-color: rgb(118 152 84 / 52%) !important;
+  background: rgb(76 109 53 / 24%) !important;
+  color: #e4f0d6 !important;
+}
+.karo-book-chapter-select {
+  min-height: 34px;
+  max-width: 230px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgb(240 230 206 / 12%);
+  background: #131718;
+  color: #dfd8c7;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.karo-book-chapter-select:focus-visible {
+  outline: 2px solid #96b870;
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile Single-Page Switcher ---------- */
+.karo-book-mobile-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid rgb(240 234 220 / 11%);
+  background: #121718;
+}
+.karo-book-mobile-tab {
+  min-height: 40px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #a9b0aa;
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.karo-book-mobile-tab.is-active {
+  background: linear-gradient(180deg, #507039 0%, #385126 100%);
+  color: #f4f1e6;
+}
+
+/* ---------- Open Antique Hardcover Two-Page Spread ---------- */
+.karo-open-book-shell {
+  width: 100%;
+  perspective: 2500px;
+  padding: 4px 8px 2px;
+}
+
+.karo-open-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  min-height: 528px;
+  border-radius: 14px;
+  padding: 11px 16px 15px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #2a2219 0%, #17120d 72%, #0e0b08 100%);
+  border: 1px solid rgb(186 154 96 / 28%);
+  box-shadow:
+    0 30px 68px rgb(0 0 0 / 68%),
+    0 8px 20px rgb(0 0 0 / 48%),
+    inset 0 1px 0 rgb(255 236 196 / 12%);
+  transform-style: preserve-3d;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-learn-book .karo-open-book {
+  background:
+    radial-gradient(ellipse at 50% 0%, #22261e 0%, #131610 72%, #0c0e0a 100%);
+}
+.karo-open-book.is-entering-open {
+  animation: karoBookSettleOpen 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes karoBookSettleOpen {
+  from { opacity: .65; transform: scale(0.975) rotateX(2deg); }
+  to { opacity: 1; transform: scale(1) rotateX(0deg); }
+}
+
+.karo-open-book.is-locked-nudge {
+  animation: karoBookLockedNudge 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes karoBookLockedNudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  88% { transform: translateX(2px); }
+}
+
+.karo-open-book.is-dragging-page,
+.karo-open-book.is-flipping {
+  cursor: grabbing;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Aged, darkened stacked page edges peeking beneath nibbled/burned leaves */
+.karo-open-book::before,
+.karo-open-book::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  bottom: 19px;
+  width: 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+.karo-open-book::before {
+  left: 5px;
+  border-radius: 4px 0 0 4px;
+  background:
+    linear-gradient(180deg, rgb(28 14 4 / 72%) 0%, transparent 18%, transparent 82%, rgb(24 12 3 / 74%) 100%),
+    repeating-linear-gradient(90deg, #6e502c 0px, #a58454 2px, #583e20 3px);
+}
+.karo-open-book::after {
+  right: 5px;
+  border-radius: 0 4px 4px 0;
+  background:
+    linear-gradient(180deg, rgb(28 14 4 / 72%) 0%, transparent 18%, transparent 82%, rgb(24 12 3 / 74%) 100%),
+    repeating-linear-gradient(90deg, #583e20 0px, #a58454 2px, #6e502c 3px);
+}
+
+/* Deep worn spine gutter shadow */
+.karo-book-gutter {
+  position: absolute;
+  top: 11px;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66px;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    90deg,
+    rgb(44 26 10 / 0%) 0%,
+    rgb(44 26 10 / 16%) 28%,
+    rgb(26 14 5 / 46%) 50%,
+    rgb(44 26 10 / 16%) 72%,
+    rgb(44 26 10 / 0%) 100%
+  );
+}
+
+/* ---------- Aged, Singed / Slightly Burned Antique Parchment Pages ---------- */
+.karo-book-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 500px;
+  padding: 20px 30px 14px;
+  color: #241910;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  z-index: 2;
+  touch-action: pan-y;
+  overflow: hidden;
+  backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Soft antique scorch/burn patina & tea-stained foxing (varied per spread via [data-wear]) */
+.karo-book-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 30% 22% at 0% 0%, rgb(42 22 6 / 42%) 0%, rgb(84 48 18 / 16%) 45%, transparent 78%),
+    radial-gradient(ellipse 28% 20% at 100% 100%, rgb(38 19 6 / 46%) 0%, rgb(80 46 16 / 18%) 44%, transparent 76%),
+    radial-gradient(circle at 24% 72%, rgb(134 94 46 / 14%) 0%, transparent 24%);
+}
+
+/* Unique nibbled/eaten outer silhouettes + matching charred scorch marks per variant */
+.karo-book-page-right[data-wear="0"] { clip-path: url(#karo-wear-r-0); }
+.karo-book-page-right[data-wear="1"] { clip-path: url(#karo-wear-r-1); }
+.karo-book-page-right[data-wear="2"] { clip-path: url(#karo-wear-r-2); }
+.karo-book-page-right[data-wear="3"] { clip-path: url(#karo-wear-r-3); }
+.karo-book-page-right[data-wear="4"] { clip-path: url(#karo-wear-r-4); }
+.karo-book-page-right[data-wear="5"] { clip-path: url(#karo-wear-r-5); }
+
+.karo-book-page-left[data-wear="0"] { clip-path: url(#karo-wear-l-0); }
+.karo-book-page-left[data-wear="1"] { clip-path: url(#karo-wear-l-1); }
+.karo-book-page-left[data-wear="2"] { clip-path: url(#karo-wear-l-2); }
+.karo-book-page-left[data-wear="3"] { clip-path: url(#karo-wear-l-3); }
+.karo-book-page-left[data-wear="4"] { clip-path: url(#karo-wear-l-4); }
+.karo-book-page-left[data-wear="5"] { clip-path: url(#karo-wear-l-5); }
+
+.karo-book-page-right[data-wear="0"]::before {
+  background:
+    radial-gradient(ellipse 26% 18% at 98% 2%, rgb(28 12 3 / 72%) 0%, rgb(92 46 14 / 36%) 42%, transparent 78%),
+    radial-gradient(ellipse 14% 12% at 100% 17%, rgb(38 18 5 / 56%) 0%, transparent 72%),
+    radial-gradient(ellipse 20% 14% at 76% 100%, rgb(62 34 12 / 38%) 0%, transparent 74%),
+    radial-gradient(circle at 30% 78%, rgb(134 92 42 / 15%) 0%, transparent 24%);
+}
+.karo-book-page-right[data-wear="1"]::before {
+  background:
+    radial-gradient(ellipse 34% 26% at 96% 96%, rgb(20 9 2 / 86%) 0%, rgb(76 36 10 / 48%) 38%, rgb(118 72 26 / 18%) 62%, transparent 84%),
+    radial-gradient(ellipse 18% 12% at 74% 0%, rgb(58 32 10 / 40%) 0%, transparent 72%),
+    radial-gradient(circle at 64% 42%, rgb(126 84 36 / 14%) 0%, transparent 26%),
+    radial-gradient(circle at 18% 24%, rgb(112 72 30 / 12%) 0%, transparent 20%);
+}
+.karo-book-page-right[data-wear="2"]::before {
+  background:
+    radial-gradient(ellipse 18% 16% at 100% 31%, rgb(22 10 3 / 78%) 0%, rgb(88 44 12 / 40%) 44%, transparent 78%),
+    radial-gradient(ellipse 24% 15% at 92% 0%, rgb(40 20 6 / 54%) 0%, transparent 74%),
+    radial-gradient(ellipse 18% 14% at 62% 100%, rgb(52 28 10 / 44%) 0%, transparent 76%),
+    radial-gradient(circle at 72% 76%, rgb(120 78 32 / 17%) 0%, transparent 22%);
+}
+.karo-book-page-right[data-wear="3"]::before {
+  background:
+    radial-gradient(ellipse 32% 24% at 98% 4%, rgb(22 10 2 / 84%) 0%, rgb(82 40 12 / 46%) 40%, rgb(122 76 28 / 18%) 64%, transparent 84%),
+    radial-gradient(ellipse 20% 14% at 96% 96%, rgb(46 24 8 / 50%) 0%, transparent 74%),
+    radial-gradient(circle at 26% 62%, rgb(138 96 42 / 16%) 0%, transparent 24%),
+    radial-gradient(circle at 78% 58%, rgb(104 68 28 / 14%) 0%, transparent 18%);
+}
+.karo-book-page-right[data-wear="4"]::before {
+  background:
+    linear-gradient(270deg, rgb(42 22 6 / 48%) 0%, rgb(92 54 20 / 16%) 7%, transparent 16%),
+    radial-gradient(ellipse 22% 16% at 81% 100%, rgb(24 11 3 / 76%) 0%, rgb(86 44 14 / 38%) 42%, transparent 78%),
+    radial-gradient(circle at 38% 18%, rgb(128 88 38 / 16%) 0%, transparent 26%),
+    radial-gradient(circle at 66% 84%, rgb(118 78 32 / 16%) 0%, transparent 22%);
+}
+.karo-book-page-right[data-wear="5"]::before {
+  background:
+    radial-gradient(ellipse 18% 14% at 100% 21%, rgb(22 10 3 / 78%) 0%, rgb(86 44 14 / 38%) 42%, transparent 76%),
+    radial-gradient(ellipse 20% 16% at 100% 72%, rgb(24 11 3 / 76%) 0%, rgb(88 44 14 / 36%) 44%, transparent 78%),
+    radial-gradient(ellipse 18% 12% at 68% 0%, rgb(58 32 10 / 42%) 0%, transparent 72%),
+    radial-gradient(circle at 28% 82%, rgb(126 84 36 / 16%) 0%, transparent 25%);
+}
+
+.karo-book-page-left[data-wear="0"]::before {
+  background:
+    radial-gradient(ellipse 26% 18% at 2% 2%, rgb(28 12 3 / 72%) 0%, rgb(92 46 14 / 36%) 42%, transparent 78%),
+    radial-gradient(ellipse 14% 12% at 0% 17%, rgb(38 18 5 / 56%) 0%, transparent 72%),
+    radial-gradient(ellipse 20% 14% at 24% 100%, rgb(62 34 12 / 38%) 0%, transparent 74%),
+    radial-gradient(circle at 72% 76%, rgb(134 92 42 / 15%) 0%, transparent 24%);
+}
+.karo-book-page-left[data-wear="1"]::before {
+  background:
+    radial-gradient(ellipse 34% 26% at 4% 96%, rgb(20 9 2 / 86%) 0%, rgb(76 36 10 / 48%) 38%, rgb(118 72 26 / 18%) 62%, transparent 84%),
+    radial-gradient(ellipse 18% 12% at 26% 0%, rgb(58 32 10 / 40%) 0%, transparent 72%),
+    radial-gradient(circle at 38% 44%, rgb(126 84 36 / 14%) 0%, transparent 26%),
+    radial-gradient(circle at 82% 22%, rgb(112 72 30 / 12%) 0%, transparent 20%);
+}
+.karo-book-page-left[data-wear="2"]::before {
+  background:
+    radial-gradient(ellipse 18% 16% at 0% 31%, rgb(22 10 3 / 78%) 0%, rgb(88 44 12 / 40%) 44%, transparent 78%),
+    radial-gradient(ellipse 24% 15% at 8% 0%, rgb(40 20 6 / 54%) 0%, transparent 74%),
+    radial-gradient(ellipse 18% 14% at 38% 100%, rgb(52 28 10 / 44%) 0%, transparent 76%),
+    radial-gradient(circle at 28% 74%, rgb(120 78 32 / 17%) 0%, transparent 22%);
+}
+.karo-book-page-left[data-wear="3"]::before {
+  background:
+    radial-gradient(ellipse 32% 24% at 2% 4%, rgb(22 10 2 / 84%) 0%, rgb(82 40 12 / 46%) 40%, rgb(122 76 28 / 18%) 64%, transparent 84%),
+    radial-gradient(ellipse 20% 14% at 4% 96%, rgb(46 24 8 / 50%) 0%, transparent 74%),
+    radial-gradient(circle at 74% 62%, rgb(138 96 42 / 16%) 0%, transparent 24%),
+    radial-gradient(circle at 22% 58%, rgb(104 68 28 / 14%) 0%, transparent 18%);
+}
+.karo-book-page-left[data-wear="4"]::before {
+  background:
+    linear-gradient(90deg, rgb(42 22 6 / 48%) 0%, rgb(92 54 20 / 16%) 7%, transparent 16%),
+    radial-gradient(ellipse 22% 16% at 19% 100%, rgb(24 11 3 / 76%) 0%, rgb(86 44 14 / 38%) 42%, transparent 78%),
+    radial-gradient(circle at 62% 18%, rgb(128 88 38 / 16%) 0%, transparent 26%),
+    radial-gradient(circle at 34% 84%, rgb(118 78 32 / 16%) 0%, transparent 22%);
+}
+.karo-book-page-left[data-wear="5"]::before {
+  background:
+    radial-gradient(ellipse 18% 14% at 0% 21%, rgb(22 10 3 / 78%) 0%, rgb(86 44 14 / 38%) 42%, transparent 76%),
+    radial-gradient(ellipse 20% 16% at 0% 72%, rgb(24 11 3 / 76%) 0%, rgb(88 44 14 / 36%) 44%, transparent 78%),
+    radial-gradient(ellipse 18% 12% at 32% 0%, rgb(58 32 10 / 42%) 0%, transparent 72%),
+    radial-gradient(circle at 72% 82%, rgb(126 84 36 / 16%) 0%, transparent 25%);
+}
+
+/* Faint antique inner margin rule, kept well clear of torn outer edges */
+.karo-book-page::after {
+  content: "";
+  position: absolute;
+  inset: 16px 20px;
+  pointer-events: none;
+  z-index: 0;
+  border: 1px solid rgb(78 52 24 / 9%);
+  border-radius: 2px;
+}
+
+.karo-book-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.karo-book-page-left {
+  border-radius: 4px 0 0 4px;
+  padding-right: 36px;
+  background:
+    var(--karo-paper-grain),
+    radial-gradient(ellipse at 28% 36%, #f0e1be 0%, #e1ca9b 56%, #cbb07e 86%, #a6804d 100%);
+  border-right: 1px solid rgb(42 24 8 / 34%);
+  box-shadow:
+    inset 12px 0 28px rgb(44 23 7 / 38%),
+    inset 0 8px 18px rgb(54 30 10 / 26%),
+    inset 0 -10px 22px rgb(40 20 6 / 34%),
+    inset 2px 0 4px rgb(24 12 3 / 52%);
+}
+.karo-book-page-right {
+  border-radius: 0 4px 4px 0;
+  padding-left: 36px;
+  background:
+    var(--karo-paper-grain),
+    radial-gradient(ellipse at 72% 34%, #efe0bd 0%, #dfc797 56%, #c8ac79 86%, #a17a47 100%);
+  box-shadow:
+    inset -12px 0 28px rgb(44 23 7 / 38%),
+    inset 0 8px 18px rgb(54 30 10 / 26%),
+    inset 0 -10px 22px rgb(40 20 6 / 34%),
+    inset -2px 0 4px rgb(24 12 3 / 52%);
+}
+
+/* Subtle interactive outer-edge affordance (no cluttered arrows!) */
+.karo-book-page-left.can-flip-prev { cursor: w-resize; }
+.karo-book-page-right.can-flip-next { cursor: e-resize; }
+.karo-book-page-left [data-book-no-flip],
+.karo-book-page-right [data-book-no-flip],
+.karo-book-page button,
+.karo-book-page select,
+.karo-book-page input,
+.karo-book-page a {
+  cursor: auto;
+}
+.karo-book-page button { cursor: pointer; }
+
+.karo-book-running-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-bottom: 7px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgb(68 44 20 / 24%);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #5a4228;
+}
+.karo-book-running-head.is-right {
+  justify-content: flex-end;
+}
+
+.karo-book-page-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Clean antique centered folio numeral — zero corner arrows */
+.karo-book-folio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding-top: 7px;
+  border-top: 1px solid rgb(68 44 20 / 16%);
+}
+.karo-book-folio-num {
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+  color: #5b442b;
+}
+
+/* ---------- Editorial Book Typography on Aged Parchment ---------- */
+.karo-book-kicker {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: #3c5429;
+}
+.karo-book-title {
+  margin: 0;
+  font-size: clamp(1.42rem, 2.3vw, 1.98rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -.015em;
+  color: #21160d;
+  text-wrap: balance;
+}
+.karo-book-title.is-compact {
+  font-size: clamp(1.22rem, 1.85vw, 1.52rem);
+}
+.karo-book-title.is-prompt {
+  font-size: clamp(1.06rem, 1.5vw, 1.24rem);
+  line-height: 1.32;
+}
+.karo-book-prose {
+  margin: 0;
+  font-size: .96rem;
+  line-height: 1.62;
+  color: #2f2216;
+  max-width: 58ch;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.karo-book-prose.is-reading {
+  font-size: 1rem;
+  line-height: 1.68;
+}
+.karo-book-prose.is-small {
+  font-size: .88rem;
+  line-height: 1.52;
+}
+.karo-book-prose.is-muted-ink {
+  color: #523d27;
+}
+.karo-book-meta-line {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .78rem;
+  color: #533f28;
+  font-variant-numeric: tabular-nums;
+}
+.karo-book-turn-note {
+  margin: 2px 0 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .82rem;
+  font-weight: 600;
+  color: #354c24;
+}
+
+/* ---------- Borderless Feathered Archival Illustrations Melting Into Parchment ---------- */
+.karo-book-plate {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Softly dissolve all four edges & corners directly into the parchment grain */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%),
+    radial-gradient(ellipse 68% 66% at 50% 50%, #000 44%, rgb(0 0 0 / 72%) 68%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%),
+    radial-gradient(ellipse 68% 66% at 50% 50%, #000 44%, rgb(0 0 0 / 72%) 68%, transparent 100%);
+  mask-composite: intersect;
+}
+.karo-book-plate.is-hero-plate { aspect-ratio: 16 / 9; }
+.karo-book-plate.is-chapter-plate { aspect-ratio: 16 / 10; }
+.karo-book-plate.is-vignette-plate {
+  aspect-ratio: 16 / 5.4;
+  max-height: 112px;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 26%, #000 74%, transparent 100%),
+    radial-gradient(ellipse 62% 68% at 50% 50%, #000 38%, rgb(0 0 0 / 68%) 68%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 26%, #000 74%, transparent 100%),
+    radial-gradient(ellipse 62% 68% at 50% 50%, #000 38%, rgb(0 0 0 / 68%) 68%, transparent 100%);
+}
+.karo-book-plate-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(0.55) contrast(1.16) brightness(1.06) saturate(0.58);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.karo-book-plate.is-fallback .karo-book-plate-img { display: none; }
+.karo-book-caption {
+  margin: 2px 0 0;
+  font-style: italic;
+  font-size: .82rem;
+  color: #543e26;
+  text-align: center;
+}
+
+/* ---------- Progress Bar & Aged Ink Callouts ---------- */
+.karo-book-progress-block {
+  display: grid;
+  gap: 5px;
+  margin-top: 3px;
+}
+.karo-book-progress {
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(58 38 18 / 18%);
+  appearance: none;
+}
+.karo-book-progress::-webkit-progress-bar { background: rgb(58 38 18 / 18%); border-radius: 999px; }
+.karo-book-progress::-webkit-progress-value { background: linear-gradient(90deg, #354e24 0%, #5b7b41 100%); border-radius: 999px; }
+.karo-book-progress::-moz-progress-bar { background: linear-gradient(90deg, #354e24 0%, #5b7b41 100%); border-radius: 999px; }
+
+.karo-book-explain-box {
+  display: grid;
+  gap: 5px;
+  padding: 11px 13px;
+  border-radius: 4px;
+  border: 1px solid rgb(64 42 18 / 24%);
+  background: rgb(236 220 186 / 46%);
+  box-shadow: inset 0 0 12px rgb(68 42 16 / 10%);
+}
+.karo-book-solution-line {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .86rem;
+  font-weight: 600;
+  color: #293e1b;
+}
+.karo-book-feedback {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 4px;
+  border: 1px solid rgb(104 52 24 / 30%);
+  background: rgb(148 76 34 / 12%);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .84rem;
+  font-weight: 600;
+  color: #4f2813;
+}
+.karo-book-feedback.is-success {
+  border-color: rgb(54 84 32 / 36%);
+  background: rgb(72 102 48 / 15%);
+  color: #263c18;
+}
+.karo-book-feedback.is-info {
+  border-color: rgb(64 42 18 / 26%);
+  background: rgb(236 220 186 / 58%);
+  color: #3f2f1f;
+}
+
+.karo-book-hints {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: .86rem;
+  color: #382a1c;
+}
+.karo-book-goals {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: .9rem;
+  color: #322417;
+}
+
+.karo-book-intro,
+.karo-book-chapter-opener {
+  display: grid;
+  gap: 10px;
+}
+.karo-book-chapter-foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.karo-book-cta-row,
+.karo-book-help-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.karo-book-cta-row.is-centered {
+  justify-content: center;
+}
+.karo-book-page-cta {
+  justify-self: start;
+  margin-top: 4px;
+}
+.karo-book-inline-btn {
+  min-height: 30px !important;
+  padding: 0 9px !important;
+  font-size: .8rem !important;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif !important;
+  color: #3d2c1b !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-bottom: 1px solid rgb(64 42 18 / 28%) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.karo-book-inline-btn:hover {
+  background: rgb(134 94 46 / 10%) !important;
+  border-bottom-color: #466330 !important;
+  color: #1f2e15 !important;
+}
+.karo-book-inline-btn.button-primary {
+  padding: 0 13px !important;
+  min-height: 34px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  color: #f4eedf !important;
+  background: linear-gradient(180deg, #4b6935 0%, #334a22 100%) !important;
+  border: 1px solid #263918 !important;
+  border-radius: 4px !important;
+}
+
+/* ---------- Table of Contents on Aged Parchment ---------- */
+.karo-book-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.karo-book-toc-group {
+  margin-top: 7px;
+  padding: 2px 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #5f472c;
+}
+.karo-book-toc-group:first-child { margin-top: 0; }
+.karo-book-toc-link {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 0;
+  border-bottom: 1px dashed rgb(64 42 18 / 22%);
+  background: transparent;
+  color: #261a10;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: .92rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.karo-book-toc-link:hover {
+  background: rgb(68 98 46 / 14%);
+  color: #192910;
+}
+.karo-book-toc-link.is-complete .karo-book-toc-count {
+  color: #344f22;
+  font-weight: 700;
+}
+.karo-book-toc-label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+.karo-book-toc-num {
+  color: #5f482e;
+  font-variant-numeric: tabular-nums;
+  font-size: .84rem;
+}
+.karo-book-toc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.karo-book-toc-count {
+  flex: 0 0 auto;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
+  color: #5d472e;
+}
+
+.karo-book-lesson-list {
+  display: grid;
+  gap: 2px;
+}
+
+/* Chapter Puzzle Number Index Grid */
+.karo-book-num-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 5px;
+  margin-top: 4px;
+}
+.karo-book-num-cell {
+  min-height: 34px;
+  border-radius: 4px;
+  border: 1px solid rgb(62 40 18 / 28%);
+  background: rgb(240 225 192 / 54%);
+  color: #2c1f13;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 120ms ease, background 140ms ease, border-color 140ms ease;
+}
+.karo-book-num-cell:hover {
+  border-color: #44612e;
+  background: rgb(72 104 48 / 16%);
+  transform: translateY(-1px);
+}
+.karo-book-num-cell.is-complete {
+  background: rgb(72 104 48 / 24%);
+  border-color: rgb(54 84 32 / 48%);
+  color: #263c18;
+}
+.karo-book-num-cell.is-next {
+  background: linear-gradient(180deg, #4b6935 0%, #334a22 100%);
+  border-color: #263918;
+  color: #f4eedf;
+}
+
+/* ---------- Inlaid Antique Chessboard Directly on Aged Parchment ---------- */
+.karo-book-board-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-block: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.karo-book-board-caption {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-style: italic;
+  font-size: .88rem;
+  font-weight: 600;
+  color: #4b3722;
+}
+.karo-book-board-frame {
+  width: min(100%, 384px);
+  padding: 7px;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #322416 0%, #1d140b 100%);
+  border: 1px solid rgb(186 152 94 / 44%);
+  outline: 1px solid rgb(56 35 16 / 34%);
+  outline-offset: 3px;
+  box-shadow:
+    inset 0 0 10px rgb(0 0 0 / 55%),
+    0 10px 22px rgb(34 19 6 / 36%),
+    0 2px 6px rgb(24 12 4 / 30%);
+}
+.karo-book-board-frame.is-checkmate {
+  border-color: #82a85c;
+  box-shadow: 0 0 0 2px rgb(98 138 66 / 65%), 0 14px 30px rgb(46 72 28 / 38%);
+}
+.karo-book-board {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  aspect-ratio: 1 / 1;
+  filter: sepia(0.20) contrast(1.03) brightness(0.96);
+}
+
+.karo-book-move-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .82rem;
+  color: #362719;
+}
+.karo-book-move-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.karo-book-move-select {
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 4px;
+  border: 1px solid rgb(62 40 18 / 34%);
+  background: #ead9b6;
+  color: #23180e;
+  font-size: .82rem;
+}
+.karo-book-board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- True Two-Sided 3D Page-Turning Leaf Animation ---------- */
+.karo-book-hold-page {
+  position: absolute;
+  top: 11px;
+  bottom: 15px;
+  width: calc(50% - 16px);
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+.karo-book-hold-page.is-left {
+  left: 16px;
+  border-radius: 6px 0 0 6px;
+}
+.karo-book-hold-page.is-right {
+  right: 16px;
+  border-radius: 0 6px 6px 0;
+}
+.karo-book-hold-page > .karo-book-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.karo-book-turning-leaf {
+  position: absolute;
+  top: 11px;
+  bottom: 15px;
+  width: calc(50% - 16px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 14;
+  will-change: transform;
+}
+.karo-book-turning-leaf.is-next {
+  left: 50%;
+  transform-origin: left center;
+}
+.karo-book-turning-leaf.is-prev {
+  right: 50%;
+  transform-origin: right center;
+}
+
+.karo-turning-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgb(16 9 3 / 44%);
+}
+.karo-turning-face.is-front {
+  border-radius: 0 6px 6px 0;
+}
+.karo-book-turning-leaf.is-prev .karo-turning-face.is-front {
+  border-radius: 6px 0 0 6px;
+}
+.karo-turning-face.is-back {
+  transform: rotateY(180deg);
+  border-radius: 6px 0 0 6px;
+}
+.karo-book-turning-leaf.is-prev .karo-turning-face.is-back {
+  border-radius: 0 6px 6px 0;
+}
+.karo-turning-face.is-vellum-blank {
+  background:
+    var(--karo-paper-grain),
+    radial-gradient(ellipse at 50% 45%, #ecdbb6 0%, #d2b684 78%, #9c7748 100%);
+  box-shadow: inset 0 0 28px rgb(46 25 8 / 38%), 0 12px 34px rgb(16 9 3 / 44%);
+}
+.karo-turning-face > .karo-book-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Dynamic moving curve highlight/shadow sweeping across the turning leaf */
+.karo-turning-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.karo-turning-sheen.is-front {
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(22 12 4 / 36%) 0%,
+    rgb(255 244 214 / 16%) 28%,
+    rgb(255 244 214 / 0%) 56%,
+    rgb(26 14 5 / 24%) 100%
+  );
+}
+.karo-turning-sheen.is-back {
+  opacity: 0.65;
+  background: linear-gradient(
+    270deg,
+    rgb(22 12 4 / 36%) 0%,
+    rgb(255 244 214 / 16%) 28%,
+    rgb(255 244 214 / 0%) 56%,
+    rgb(26 14 5 / 24%) 100%
+  );
+}
+
+/* Cast shadow falling across the newly uncovered page underneath */
+.karo-book-under-shade {
+  position: absolute;
+  top: 11px;
+  bottom: 15px;
+  width: calc(50% - 16px);
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0;
+}
+.karo-book-under-shade.is-next {
+  left: 50%;
+  background: linear-gradient(90deg, rgb(22 11 3 / 48%) 0%, rgb(22 11 3 / 18%) 34%, transparent 78%);
+}
+.karo-book-under-shade.is-prev {
+  right: 50%;
+  background: linear-gradient(270deg, rgb(22 11 3 / 48%) 0%, rgb(22 11 3 / 18%) 34%, transparent 78%);
+}
+
+/* ---------- Ultra-Clean Minimal Pager Beneath Book ---------- */
+.karo-book-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 10px 0;
+}
+.karo-book-pager-link {
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  color: #b7b3a8;
+  font-size: .82rem;
+  font-family: inherit;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: color 150ms ease, opacity 150ms ease;
+}
+.karo-book-pager-link:hover:not(:disabled) {
+  color: #f0ead8;
+}
+.karo-book-pager-link:disabled {
+  opacity: .24;
+  cursor: default;
+}
+.karo-book-pager-link.is-locked {
+  opacity: .48;
+  cursor: not-allowed;
+}
+.karo-book-pager-link:focus-visible {
+  outline: 2px solid #96b870;
+  border-radius: 4px;
+}
+.karo-book-pager-pos {
+  font-size: .78rem;
+  color: #8f8c82;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: .03em;
+  transition: color 180ms ease;
+}
+.karo-book-pager-pos.is-lock-msg {
+  color: #d6b67c;
+  font-weight: 500;
+}
+
+/* ---------- Companion Library Views ---------- */
+.karo-book-library {
+  display: grid;
+  gap: 18px;
+}
+.karo-library-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- Responsive Mobile Single-Page Book (<= 860px) ---------- */
+@media (max-width: 860px) {
+  .karo-closed-book {
+    width: min(88vw, 310px);
+    transform: rotateY(-5deg);
+  }
+  .karo-open-book-shell { padding: 4px 0; }
+  .karo-open-book {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 8px 8px 12px;
+  }
+  .karo-open-book::before,
+  .karo-open-book::after,
+  .karo-book-gutter,
+  .karo-book-ribbon.is-open-ribbon {
+    display: none;
+  }
+  .karo-book-page {
+    min-height: 0;
+    padding: 18px 18px 14px;
+    border-radius: 6px !important;
+    border-right: 0 !important;
+    cursor: auto !important;
+    clip-path: none !important;
+  }
+  .karo-book-page[hidden] { display: none !important; }
+  .karo-book-board-frame {
+    width: 100%;
+    max-width: 318px;
+  }
+  .karo-book-toolbar {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .karo-book-toolbar-group {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .karo-book-chapter-select {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+  .karo-book-pager {
+    gap: 8px;
+    padding-inline: 2px;
+  }
+  .karo-book-pager-link {
+    font-size: .78rem;
+    padding: 6px 4px;
+  }
+  .karo-book-pager-pos {
+    font-size: .74rem;
+  }
+  .karo-open-book.is-mobile-enter-next {
+    animation: karoBookMobileSlideNext 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .karo-open-book.is-mobile-enter-prev {
+    animation: karoBookMobileSlidePrev 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes karoBookMobileSlideNext {
+  from { opacity: .55; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes karoBookMobileSlidePrev {
+  from { opacity: .55; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karo-closed-book,
+  .karo-closed-cover,
+  .karo-book-turning-leaf,
+  .karo-book-under-shade,
+  .karo-open-book.is-entering-open {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+

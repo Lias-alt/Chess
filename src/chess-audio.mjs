@@ -152,6 +152,115 @@ function playWoodClick(ctx, out, startAt, freq = 172, peak = 0.60, dur = 0.105) 
   body.stop(impactAt + dur);
 }
 
+function makeDryBurst(ctx, out, startAt, { dur = 0.04, freq = 2600, q = 2.4, gain = 0.14, hpFreq = 900, pitchEnd = null } = {}) {
+  const sr = ctx.sampleRate;
+  const len = Math.max(8, Math.ceil(sr * dur));
+  const buf = ctx.createBuffer(1, len, sr);
+  const d = buf.getChannelData(0);
+  // Sparse micro-crinkle texture (dry paper fiber impulses rather than hiss)
+  let prev = 0;
+  for (let i = 0; i < len; i++) {
+    const u = i / len;
+    const env = Math.pow(Math.sin(Math.PI * u), 0.7) * Math.exp(-u * 2.1);
+    const r = Math.random() * 2 - 1;
+    const crinkle = Math.random() < 0.18 ? r * 1.6 : r * 0.42;
+    const diff = crinkle - prev * 0.52;
+    prev = crinkle;
+    d[i] = diff * env;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.setValueAtTime(hpFreq, startAt);
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.setValueAtTime(freq, startAt);
+  if (pitchEnd !== null) bp.frequency.exponentialRampToValueAtTime(Math.max(180, pitchEnd), startAt + dur);
+  bp.Q.setValueAtTime(q, startAt);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, startAt);
+  g.gain.linearRampToValueAtTime(gain, startAt + Math.min(0.006, dur * 0.2));
+  g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+  src.connect(hp);
+  hp.connect(bp);
+  bp.connect(g);
+  g.connect(out);
+  src.start(startAt);
+  src.stop(startAt + dur + 0.01);
+}
+
+function playPaperRustle(ctx, out, startAt, { mode = "flip", peak = 0.40 } = {}) {
+  const jitter = 0.90 + Math.random() * 0.20;
+  const t = startAt;
+
+  if (mode === "close") {
+    // 1. Gathering pages
+    makeDryBurst(ctx, out, t, { dur: 0.055, freq: 1450 * jitter, q: 1.6, gain: peak * 0.34, hpFreq: 480, pitchEnd: 780 * jitter });
+    makeDryBurst(ctx, out, t + 0.028, { dur: 0.075, freq: 760 * jitter, q: 1.1, gain: peak * 0.26, hpFreq: 260, pitchEnd: 380 * jitter });
+    // 2. Soft muffled leather cover settle
+    const thudAt = t + 0.068;
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(98 * jitter, thudAt);
+    osc.frequency.exponentialRampToValueAtTime(46, thudAt + 0.075);
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = "lowpass";
+    lpf.frequency.setValueAtTime(220, thudAt);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(0.0001, thudAt);
+    tg.gain.linearRampToValueAtTime(peak * 0.46, thudAt + 0.008);
+    tg.gain.exponentialRampToValueAtTime(0.0001, thudAt + 0.095);
+    osc.connect(lpf);
+    lpf.connect(tg);
+    tg.connect(out);
+    osc.start(thudAt);
+    osc.stop(thudAt + 0.11);
+    return;
+  }
+
+  if (mode === "open") {
+    // Soft leather lift creak + thick parchment sheet settling flat
+    makeDryBurst(ctx, out, t, { dur: 0.05, freq: 920 * jitter, q: 1.8, gain: peak * 0.28, hpFreq: 320, pitchEnd: 620 * jitter });
+    makeDryBurst(ctx, out, t + 0.042, { dur: 0.11, freq: 2150 * jitter, q: 1.9, gain: peak * 0.30, hpFreq: 950, pitchEnd: 1380 * jitter });
+    makeDryBurst(ctx, out, t + 0.125, { dur: 0.10, freq: 1650 * jitter, q: 1.3, gain: peak * 0.22, hpFreq: 680, pitchEnd: 880 * jitter });
+    // Muted flat settle against table
+    const settleAt = t + 0.19;
+    makeDryBurst(ctx, out, settleAt, { dur: 0.068, freq: 520 * jitter, q: 0.9, gain: peak * 0.34, hpFreq: 180, pitchEnd: 290 * jitter });
+    makeDryBurst(ctx, out, settleAt + 0.012, { dur: 0.042, freq: 2900 * jitter, q: 2.2, gain: peak * 0.16, hpFreq: 1400 });
+    return;
+  }
+
+  // Natural dry book page flip (3 intimate physical phases — zero windy hiss):
+  // Phase 1: Crisp finger-edge lift (2 tiny dry parchment crinkles)
+  makeDryBurst(ctx, out, t, { dur: 0.022, freq: 3400 * jitter, q: 2.8, gain: peak * 0.28, hpFreq: 1650 });
+  makeDryBurst(ctx, out, t + 0.018, { dur: 0.038, freq: 2450 * jitter, q: 2.1, gain: peak * 0.24, hpFreq: 1180, pitchEnd: 1750 * jitter });
+
+  // Phase 2: Short dry fiber rustle as page arcs smoothly past the spine
+  const rubCount = 3;
+  for (let i = 0; i < rubCount; i++) {
+    const rt = t + 0.044 + i * (0.044 + Math.random() * 0.012);
+    const rf = (1580 + i * 260) * jitter;
+    makeDryBurst(ctx, out, rt, {
+      dur: 0.056,
+      freq: rf,
+      q: 1.65,
+      gain: peak * (0.20 - i * 0.02),
+      hpFreq: 860,
+      pitchEnd: (rf * 0.72),
+    });
+  }
+
+  // Phase 3: Hollow soft parchment touch-down slap + tiny corner brush
+  const landAt = t + 0.185 + Math.random() * 0.02;
+  makeDryBurst(ctx, out, landAt, { dur: 0.055, freq: 560 * jitter, q: 0.95, gain: peak * 0.34, hpFreq: 200, pitchEnd: 310 * jitter });
+  makeDryBurst(ctx, out, landAt + 0.014, { dur: 0.032, freq: 2250 * jitter, q: 2.4, gain: peak * 0.16, hpFreq: 1100, pitchEnd: 1350 * jitter });
+}
+
 function playTone(ctx, out, startAt, freq, peak = 0.24, dur = 0.22, type = "triangle") {
   const osc = ctx.createOscillator();
   osc.type = type;
@@ -192,6 +301,15 @@ function scheduleSound(ctx, out, kind, opponentTurn, piecePlaced) {
     return;
   }
   switch (kind) {
+    case "bookFlip":
+      playPaperRustle(ctx, out, now, { mode: "flip", peak: 0.44 });
+      break;
+    case "bookOpen":
+      playPaperRustle(ctx, out, now, { mode: "open", peak: 0.48 });
+      break;
+    case "bookClose":
+      playPaperRustle(ctx, out, now, { mode: "close", peak: 0.40 });
+      break;
     case "capture":
       playWoodClick(ctx, out, now, 165, 0.68);
       playWoodClick(ctx, out, now + 0.019, 192, 0.22);
@@ -237,13 +355,15 @@ function scheduleSound(ctx, out, kind, opponentTurn, piecePlaced) {
 export function playChessSound(kind = "move", { enabled = true, win = globalThis, opponentTurn = false, piecePlaced = false } = {}) {
   const player = players.get(win);
   const ctx = player?.ctx;
+  const isBook = kind === "bookFlip" || kind === "bookOpen" || kind === "bookClose";
   const group = uiEvents.has(kind) ? "ui" : "game";
   const level = soundVolume(win, group);
   if (!enabled || !level || !ctx || ctx.state === "closed" || win.document?.hidden) return false;
   const prev = player.active;
   const elapsed = ctx.currentTime - (prev?.at ?? -1);
-  if (prev?.kind === kind && elapsed < (kind === "notification" ? 1 : 0.12)) return false;
-  if (prev?.group === "game" && group === "ui" && elapsed < 0.4) return false;
+  if (!isBook && prev?.kind === kind && elapsed < (kind === "notification" ? 1 : 0.12)) return false;
+  if (!isBook && prev?.group === "game" && group === "ui" && elapsed < 0.4) return false;
+  if (isBook && prev?.kind === kind && elapsed < 0.11) return false;
   if (kind === "taskStart" && elapsed < 0.35) return false;
   try {
     silence(player);

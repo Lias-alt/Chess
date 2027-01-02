@@ -7,6 +7,7 @@ import { readOpeningData, saveOpeningData, makeCollection, addRepertoireLine, fi
 import { AnalysisTree } from "./analysis-tree.mjs";
 import { importPgn, exportPgn } from "./analysis-pgn.mjs";
 import { queueAnalysisPgn } from "./profile-history.mjs";
+import { STUDIO_MEDIA } from "./path-visuals.mjs";
 
 export function initOpenings(doc=document, storage=window.localStorage) {
  const root=doc.querySelector("#opening-module"); if(!root||root.dataset.ready)return; root.dataset.ready="true";
@@ -28,7 +29,28 @@ export function initOpenings(doc=document, storage=window.localStorage) {
   const back=btn("‹ Lernen",()=>{});
   back.className="opening-back-link";
   back.dataset.backToCourses="true";
-  root.append(back,nav);
+  const hero=el("header","","karo-studio-hero karo-page-hero karo-openings-hero");
+  const heroImg=doc.createElement("img");
+  heroImg.src=STUDIO_MEDIA.openingsHero;
+  heroImg.alt="";
+  heroImg.loading="eager";
+  heroImg.decoding="async";
+  heroImg.className="karo-studio-hero-img";
+  heroImg.style.objectPosition="72% 62%";
+  heroImg.setAttribute("referrerpolicy","no-referrer");
+  heroImg.onerror=()=>heroImg.remove();
+  const scrim=el("div","","karo-studio-hero-scrim");
+  scrim.setAttribute("aria-hidden","true");
+  const body=el("div","","karo-studio-hero-body");
+  const copy=el("div","","karo-studio-hero-copy");
+  copy.append(
+   el("p","Eröffnungsstudio · Bibliothek & Repertoire","karo-studio-eyebrow"),
+   el("h2","Eröffnungen mit Ideen","karo-studio-hero-title"),
+   el("p","Varianten nachschlagen, im eigenen Repertoire sammeln und direkt am Brett trainieren.","karo-studio-hero-lead")
+  );
+  body.append(copy);
+  hero.append(heroImg,scrim,body);
+  root.append(back,hero,nav);
   if(message) {
    const status=el("p",message,"status-message");
    status.setAttribute("role","status");
